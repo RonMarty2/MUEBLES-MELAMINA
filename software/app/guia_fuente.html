@@ -472,6 +472,7 @@ __PASOS3D_CSS__
               <label class="muestra"><input type="radio" name="estilo" value="x"><span>Con X y malla</span></label>
             </div>
           </fieldset>
+          <p class="intro" id="comparacion-estilos"></p>
           <h2 class="seccion-titulo">Extras</h2>
           <div class="botones-extras" id="botones-extras"></div>
           <p class="aviso-tope" id="aviso-huecos" hidden></p>
@@ -580,6 +581,7 @@ __THREE_JS__
 <script>
 __MOTOR_METAL__
 __ESTILO_X__
+__FABRICACION__
 </script>
 <script>
 __COMPRAS_JS__
@@ -618,7 +620,7 @@ __ARMADO_PANTALLA_JS__
     brazo: { lado: "der", largo: 1200, fondo: 600 },
   };
   const PASOS_BRAZO = { largo: 50, fondo: 50 };
-  const TEXTO_PREVIA = "Vista previa. Las compras y los pasos todavía son del estilo sencillo, sin extras. No compres ni mandes a soldar.";
+  const TEXTO_PREVIA = "Antes de comprar o soldar: que un soldador revise la hoja y mide tu cuarto.";
   const EXTRAS = [
     ["estante", "Estante de la CPU", true],
     ["elevador", "Elevador de monitores", true],
@@ -626,22 +628,25 @@ __ARMADO_PANTALLA_JS__
     ["repisaPared", "Repisa de pared con plantas", false],
   ];
   function describirPieza(nombre) {
-    if (nombre === "Costado: X" || nombre === "Punta: X") return "La X: dos barras delgadas cruzadas, de esquina a esquina.";
-    if (nombre.startsWith("Costado: pata")) return "Pata del costado: tubo ancho de 8 × 4 cm, con la cara ancha a la vista.";
-    if (nombre.startsWith("Costado: barra")) return "Barra ancha del costado: con las dos patas forma un marco cerrado.";
-    if (nombre.startsWith("Punta: pata")) return "Pata de la punta: tubo ancho de 8 × 4 cm.";
-    if (nombre.startsWith("Punta: barra")) return "Barra ancha de la punta: cierra el marco.";
+    if (/^(Costado \(\w+\)|Brazo): X /.test(nombre)) return "La X: dos barras delgadas cruzadas, de esquina a esquina.";
+    if (/^Costado .*pata/.test(nombre)) return "Pata del costado: tubo ancho de 8 × 4 cm, con la cara ancha a la vista.";
+    if (/^Costado .*barra/.test(nombre)) return "Barra ancha del costado: con las dos patas forma un marco cerrado.";
+    if (nombre.startsWith("Brazo: pata de la punta")) return "Pata de la punta: tubo ancho de 8 × 4 cm.";
+    if (nombre.startsWith("Brazo: barra ancha")) return "Barra ancha de la punta: cierra el marco.";
     if (nombre.startsWith("Pata regulable")) return "Pata regulable: se enrosca para que el escritorio no baile en un piso desparejo.";
     if (nombre.startsWith("Malla: marco")) return "Marco de la malla: barras delgadas de metal.";
     if (nombre.startsWith("Malla de rombos")) return "Malla de metal con rombos: tapa los cables que pasan por detrás.";
-    if (nombre.startsWith("Soporte del estante")) return "Soporte del estante de la CPU: barras soldadas al marco.";
+    if (nombre.startsWith("Estante: ")) return "Marquito del estante de la CPU: soldado a las patas del costado, con 2 patas cortas propias.";
+    if (nombre.startsWith("Malla: pestaña")) return "Pestaña con agujero: por aquí se atornilla el marco de la malla.";
     if (nombre === "Estante de la CPU") return "Estante de la CPU: tabla de melamina que la levanta del piso.";
     if (nombre === "CPU") return "Tu CPU DeepCool CG530: 28,5 cm de ancho, 44 de fondo y 39,9 de alto.";
     if (nombre === "Elevador de monitores") return "Elevador: tabla que sube tus monitores 12 cm.";
-    if (nombre === "Elevador: apoyo") return "Apoyo del elevador: hay cuatro para que la tabla no se hunda.";
+    if (nombre.startsWith("Elevador: escuadra")) return "Escuadra chica: une las tablas del elevador.";
+    if (nombre === "Elevador: travesaño de atrás") return "Tira de atrás del elevador: no deja que se mueva de costado.";
+    if (nombre.startsWith("Elevador: apoyo")) return "Apoyo del elevador: hay cuatro para que la tabla no se hunda.";
     if (nombre === "Luz LED") return "Tira de luz cálida: alumbra suave la pared, sin parpadear.";
     if (nombre === "Repisa de pared") return "Repisa en la pared, encima de los monitores.";
-    if (nombre === "Repisa de pared: escuadra") return "Escuadra: la pieza en forma de L que sostiene la repisa en la pared.";
+    if (nombre.startsWith("Repisa de pared: escuadra")) return "Escuadra: la pieza en forma de L que sostiene la repisa en la pared.";
     if (nombre.startsWith("Brazo: travesaño de unión")) return "Aquí el brazo se atornilla al escritorio con 2 pernos.";
     if (nombre.startsWith("Brazo: travesaño")) return "Barra del brazo: sostiene la tapa de la parte corta.";
     if (nombre.startsWith("Brazo: barra")) return "Barra larga del brazo: une la punta con la parte que se atornilla al escritorio.";
@@ -735,9 +740,10 @@ __ARMADO_PANTALLA_JS__
 
   const estado = cargarEstado();
   const conX = () => estado.estilo === "x";
-  const enPrevia = () => conX() || Object.values(estado.extras).some(Boolean);
   const colorActivo = () => (conX() ? estado.colorX : estado.receta.material.color);
   const opciones = () => ({ estiloX: conX(), ...estado.extras });
+  // La receta que se compra: la madera del estilo elegido
+  const recetaElegida = () => ({ ...estado.receta, material: { color: colorActivo() } });
   let piezasVista = [];
   const vista = {
     tapaArriba: false,
@@ -797,7 +803,8 @@ __ARMADO_PANTALLA_JS__
     $("btn-cables").setAttribute("aria-pressed", "false");
     elAyuda.textContent = AYUDA_DEFECTO;
   }
-  let ultimoDespiece = null;
+  let ultimoDespiece = null;   // el del motor: lo usa la vista 3D principal
+  let ultimoCompleto = null;   // con estilo y extras: lo usan el panel, las compras y los pasos
 
   const $ = id => document.getElementById(id);
   const elVisor = $("visor");
@@ -1277,7 +1284,9 @@ __ARMADO_PANTALLA_JS__
       const cy = (p.pos[2] + p.dim[2] / 2) / 1000;
       const cz = (P / 2 - (p.pos[1] + p.dim[1] / 2)) / 1000;
       const grupo = /^(Elevador|Luz LED)/.test(p.nombre) ? grupoTapa : /^Repisa de pared/.test(p.nombre) ? grupoEnPared : grupoMarco;
-      if (p.material === "metal") poner(grupo, geometriaTubo(dx, dz, dy), matMetal, cx, cy, cz, p.nombre);
+      if (p.material === "metal" || p.material === "planchuela" || /^Planchuela/.test(p.material)) {
+        poner(grupo, geometriaTubo(dx, dz, dy), matMetal, cx, cy, cz, p.nombre);
+      }
       else if (p.material === "goma") {
         poner(grupo, new THREE.CylinderGeometry(dx / 2 * 0.95, dx / 2 * 1.08, dz, 18), matGoma, cx, cy, cz, p.nombre);
       } else if (p.material === "malla") {
@@ -1287,7 +1296,12 @@ __ARMADO_PANTALLA_JS__
           alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.45 });
         poner(grupo, new THREE.PlaneGeometry(dx, dz), mat, cx, cy, cz, p.nombre).castShadow = false;
       } else if (p.material === "melamina") poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matMadera, cx, cy, cz, p.nombre);
-      else if (p.material === "escuadra") poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matEscuadra, cx, cy, cz, p.nombre);
+      else if (p.material === "escuadrita") poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matEscuadra, cx, cy, cz, p.nombre);
+      else if (p.material === "escuadra") {
+        // En L: una chapa contra la pared y otra bajo la tabla
+        poner(grupo, new THREE.BoxGeometry(dx, dz, 0.004), matEscuadra, cx, cy, cz - dy / 2 + 0.002, p.nombre);
+        poner(grupo, new THREE.BoxGeometry(dx, 0.004, dy), matEscuadra, cx, cy + dz / 2 - 0.002, cz, p.nombre);
+      }
       else if (p.material === "luz") {
         const matLuz = new THREE.MeshBasicMaterial({ color: 0xffc978, toneMapped: false });
         poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matLuz, cx, cy, cz, p.nombre).castShadow = false;
@@ -2383,7 +2397,7 @@ __ARMADO_PANTALLA_JS__
       });
     }
 
-    const kgTotal = d.kgMarco + d.kgTapa + d.kgBandeja;
+    const kgTotal = ultimoCompleto.kgMarco + ultimoCompleto.kgTapa + ultimoCompleto.kgBandeja;
     if (brazo) {
       $("dato-peso").textContent = `Pesa unos ${kgTotal} kg en total. Son dos partes unidas con 2 pernos: se arma y se muda por partes.`;
       $("dato-pared").hidden = false;
@@ -2415,7 +2429,8 @@ __ARMADO_PANTALLA_JS__
     });
     const aviso = $("aviso-previa-panel");
     aviso.textContent = TEXTO_PREVIA;
-    aviso.hidden = !enPrevia();
+    aviso.hidden = false;
+    $("comparacion-estilos").textContent = Compras.hojaPrecio(recetaElegida(), estado.extras).resumen;
     const huecos = [];
     if (estado.extras.estante) {
       const lista = EstiloX.piezas(estado.receta, d, opciones());
@@ -2431,6 +2446,7 @@ __ARMADO_PANTALLA_JS__
     estado.receta.bandeja = true;
     estado.receta.pasacables.cantidad = esL() ? 3 : 2;
     ultimoDespiece = MotorMetal.despiece(estado.receta);
+    ultimoCompleto = Fabricacion.despiece(recetaElegida(), opciones());
     actualizarPanel(ultimoDespiece);
     actualizarPrevia(ultimoDespiece);
     construirEscritorio(ultimoDespiece);
@@ -2636,7 +2652,7 @@ __ARMADO_PANTALLA_JS__
     elArmado.innerHTML = "";
     const aviso = $("aviso-previa-pantalla");
     aviso.textContent = TEXTO_PREVIA;
-    aviso.hidden = !(enPrevia() && ["comprar", "preparar", "armar"].includes(nombre));
+    aviso.hidden = !["comprar", "preparar", "armar"].includes(nombre);
     PANTALLAS.forEach(n => {
       const boton = $("paso-" + n), activo = n === nombre;
       boton.parentElement.classList.toggle("activo", activo);
@@ -2648,10 +2664,10 @@ __ARMADO_PANTALLA_JS__
     if (r.left < c.left + 14) camino.scrollLeft -= c.left + 14 - r.left;
     else if (r.right > c.right - 14) camino.scrollLeft += r.right - c.right + 14;
 
-    const datos = { receta: estado.receta, metal: estado.metal, d: ultimoDespiece };
+    const datos = { receta: recetaElegida(), metal: estado.metal, d: ultimoCompleto };
     if (nombre === "mueble") ajustarTamano(false);
     else if (nombre === "comprar") {
-      Compras.montar(elCompras, { ...datos, hoja: "maderera", alVolver: () => irA("mueble"), alPreparar: () => irA("preparar") });
+      Compras.montar(elCompras, { ...datos, extras: estado.extras, hoja: "maderera", alVolver: () => irA("mueble"), alPreparar: () => irA("preparar") });
       elCompras.scrollTop = 0;
     } else Armado.montar(elArmado, {
       ...datos,
@@ -2659,7 +2675,7 @@ __ARMADO_PANTALLA_JS__
       pasoInicial,
       irA,
       taller3d,
-      tonos: { tapa: colorHex(COLORES_TAPA, estado.receta.material.color), metal: colorHex(COLORES_METAL, estado.metal) },
+      tonos: { tapa: colorHex(COLORES_TAPA, colorActivo()), metal: colorHex(COLORES_METAL, estado.metal) },
     });
   }
   PANTALLAS.forEach(n => $("paso-" + n).addEventListener("click", () => irA(n)));

@@ -3,10 +3,10 @@
  "controles": {
   "calzan": {
    "estado": "pendiente",
-   "evidencia": "test_motor_metal (4296), test_sistema (210), test_armado y test_compras pasaban el 2026-12-26, antes de sumar el estante de la CPU",
+   "evidencia": "2026-12-26: pasan las 7 pruebas con los dos estilos y todas las combinaciones de extras (test_fabricacion: 96 combinaciones): lo dibujado, lo comprado, la hoja y los pasos coinciden",
    "quien": "programa",
    "fecha": "2026-12-26",
-   "falta": "volver a pasar las pruebas con el estante de la CPU y los extras incluidos"
+   "falta": "comprobar con las medidas reales de los monitores, el NAS y el cuarto"
   },
   "uniones": {
    "estado": "pendiente",
@@ -62,7 +62,7 @@
    "evidencia": "",
    "quien": "",
    "fecha": "",
-   "falta": "un soldador revisa la hoja y contesta PREGUNTAS_SOLDADOR.html (11 preguntas)"
+   "falta": "un soldador revisa la hoja y contesta PREGUNTAS_SOLDADOR.html (16 preguntas)"
   },
   "retazo": {
    "estado": "pendiente",
@@ -80,13 +80,14 @@
   }
  },
  "dudas_estilo_x": [
-  "Estante de la CPU: la barra de adelante sale 34 cm en el aire y apoya apenas 20 mm. Es el punto más débil: rediseñar el apoyo antes de preguntarle al soldador",
-  "Tubo 80×40 y malla: sin confirmar grueso, venta local ni cómo se fija la malla (los tornillos no están dibujados)",
-  "Patas de los marcos nuevos a 20 mm del piso y no a 15: ver que la pata regulable lo cubra",
-  "Elevador: 4 apoyos sin fijar, puede bambolear; agregar tornillos o escuadras",
-  "Repisa de pared: falta saber de qué es la pared y el peso",
-  "CPU: comprobar por dónde toma aire; quedan 11 cm hasta la malla",
-  "La malla cubre solo de 29 a 59 cm del piso: tapa una parte de los cables",
+  "RESUELTO EN EL DIBUJO: estante de la CPU con marco propio y 2 patas cortas al piso; elevador con escuadras y travesaño; patas al mismo alto",
+  "Grueso del tubo 80×40 (2 mm) y del 20×20 (1,5 mm): supuestos, confirmar con el soldador. Hay alternativa con 40×40",
+  "Malla: no se sabe cuál se vende ni cómo la soldará; el tubo delgado se perfora fácil",
+  "Puntas de las X: se ajustan sobre el marco ya armado",
+  "Estante: la tabla se atornilla desde abajo, a unos 13 cm del piso (incómodo)",
+  "Repisa de pared: falta saber de qué es la pared; los 15 kg por escuadra son supuestos",
+  "LED: hasta 10 W por metro es supuesto. CPU: no se comprobó por dónde toma aire",
+  "Ninguna resistencia está calculada ni probada",
   "Error viejo del escritorio recto de 200 cm (no el de Ronald): una plaquita invade 5 mm un pasacables"
  ]
 }

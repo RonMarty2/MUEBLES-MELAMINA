@@ -142,6 +142,7 @@ const Pasos3D = (() => {
 
   const AIRE_MARCOS = 300;   // mm entre los dos marcos sueltos (igual que en armado.js)
   const esTuboDe = p => p.material.startsWith("Tubo");
+  const fab = () => (typeof Fabricacion !== "undefined" ? Fabricacion : require("./fabricacion.js"));
   const ejeLargo = p => p.dim.indexOf(Math.max(...p.dim));
   const finDe = (p, k) => p.pos[k] + p.dim[k];
 
@@ -195,28 +196,22 @@ const Pasos3D = (() => {
     return lineas;
   }
 
+  // Extras que tienen su propio paso 3D: las piezas entran de a una sobre el escritorio armado
+  const EXTRAS_3D = {
+    estante: { extra: "estante", desde: [0, 0.3, 0], frases: ["Así queda el marquito del estante, con sus 2 patas cortas.", "La tabla baja sobre el marquito y se atornilla desde abajo.", "Así queda el estante: nada queda en el aire."] },
+    elevador: { extra: "elevador", desde: [0, 0.35, 0], frases: ["Este es el escritorio con la tapa puesta.", "El elevador ya armado se apoya encima, sin agujerear la tapa.", "Así queda: la tira de atrás mira a la pared."] },
+    malla: { extra: "malla", desde: [0, 0.35, 0], frases: ["Este es el marco del escritorio, sin la malla.", "El marco de la malla se apoya en la barra baja de atrás y se atornilla.", "Así queda la malla, tapando los cables."] },
+  };
+
   function guionPreparar(d, receta) {
-    const tubos = d.piezas.filter(esTuboDe);
+    const tubos = d.piezas.filter(p => esTuboDe(p) && !p.diagonal && p.extra !== "malla");
+    const diagonales = d.piezas.filter(p => p.diagonal);
     const plaquitas = d.piezas.filter(p => p.nombre.startsWith("Oreja"));
     const corta = p => esDeParteCorta(p);
     const zMarco = receta.dimensiones.alto - d.espesorTapa;
     const larguero = tubos.find(p => p.nombre === "Larguero superior delantero");
-    // Puntas que quedan abiertas: ningún tubo las tapa. La de abajo de las patas lleva su base soldada.
-    const puntas = [];
-    tubos.forEach(p => {
-      const k = ejeLargo(p);
-      [-1, 1].forEach(dir => {
-        if (k === 2 && dir < 0) return;
-        const plano = dir > 0 ? finDe(p, k) : p.pos[k];
-        const [i, j] = [0, 1, 2].filter(n => n !== k);
-        const tapada = tubos.some(o => o !== p && Math.abs((dir > 0 ? o.pos[k] : finDe(o, k)) - plano) < 0.5 &&
-          comun(p, o, i) > 1 && comun(p, o, j) > 1);
-        if (tapada) return;
-        const pos = [0, 1, 2].map(n => p.pos[n] + p.dim[n] / 2);
-        pos[k] = plano;
-        puntas.push({ tubo: p.nombre, eje: k, dir, pos });
-      });
-    });
+    // Puntas que quedan abiertas (misma cuenta que la compra de tapones). El marco de la malla va aparte.
+    const puntas = fab().puntas(d).filter(q => tubos.some(t => t.nombre === q.tubo));
 
     // Caras donde se apoya algo: arriba la tapa, el tapón en la punta abierta y, en la parte corta, la barra de adelante
     const planosDe = (p, otro) => {
@@ -266,13 +261,19 @@ const Pasos3D = (() => {
     const nombresDe = l => l.map(p => p.nombre);
     const principales = tubos.filter(p => !corta(p));
     const costados = [];
-    ["izq", "der"].forEach(l => ["Pata delantera", "Pata trasera", "Travesaño inferior"].forEach(n => costados.push(`${n} (${l})`)));
+    ["izq", "der"].forEach(l => ["Pata delantera", "Pata trasera", "Travesaño inferior", `Costado (${l}): pata de adelante`,
+      `Costado (${l}): pata de atrás`, `Costado (${l}): barra baja`, `Costado (${l}): barra de arriba`].forEach(n => {
+      const nombre = n.startsWith("Costado") ? n : `${n} (${l})`;
+      if (principales.some(p => p.nombre === nombre)) costados.push(nombre);
+    }));
     const largas = nombresDe(principales.filter(p => p.nombre.startsWith("Larguero")));
     const medio = nombresDe(principales.filter(p => /^Travesaño (superior|intermedio)/.test(p.nombre)));
+    const estante = nombresDe(principales.filter(p => p.nombre.startsWith("Estante")));
     const parte = tubos.filter(corta);
-    const grado = p => [/: pata/, /barra baja|soporte/, /frente/, /barra larga/, /travesaño/].findIndex(r => r.test(p.nombre));
+    const grado = p => [/: pata/, /barra baja|soporte|ancha baja/, /frente/, /barra larga/, /travesaño|ancha de arriba/].findIndex(r => r.test(p.nombre));
     const cortas = nombresDe(parte.slice().sort((a, b) => grado(a) - grado(b)));
-    const orden = { costados, largas: largas.concat(medio), cortas };
+    const equis = { principal: nombresDe(diagonales.filter(p => !corta(p))), corta: nombresDe(diagonales.filter(corta)) };
+    const orden = { costados, largas: largas.concat(medio), estante, equis: equis.principal, cortas: cortas.concat(equis.corta) };
     const plaq = { principal: nombresDe(plaquitas.filter(p => !corta(p))), corta: nombresDe(plaquitas.filter(corta)) };
 
     const pantalla = (id, frase, duracion, primerPlano, etiquetas) =>
@@ -286,8 +287,10 @@ const Pasos3D = (() => {
         pantalla("largas", "Después, las barras largas unen los dos costados.", Math.max(6, orden.largas.length * 1.2), false),
         pantalla("soldar", "Dos tubos se tocan y el soldador derrite metal justo en la línea.", 9, true, ["pata", "barra", "cordón", "aquí derrite"]),
         pantalla("union", "Así se ve la unión: un cordón de metal alrededor, sin huecos.", 4, true, ["cordón", "tubo"]),
+      ].concat(estante.length ? [pantalla("estante", "Se suelda el marquito del estante de la CPU, con sus 2 patas cortas.", Math.max(6, estante.length * 1.1), false)] : [],
+        equis.principal.length ? [pantalla("equis", "Las X: una barra entera y la otra en dos mitades.", 7, false)] : [], [
         pantalla("plaquitas", "Luego se sueldan las plaquitas, donde se atornilla la tapa.", nPlaq * 0.9 + 4, true, ["plaquita", "tubo", "cordón"]),
-      ].concat(cortas.length ? [pantalla("corta", "Con la parte corta se hace lo mismo, aparte.", (cortas.length + plaq.corta.length) * 0.6 + 2, false)] : [])
+      ], orden.cortas.length ? [pantalla("corta", "Con la parte corta se hace lo mismo, aparte.", (orden.cortas.length + plaq.corta.length) * 0.6 + 2, false)] : [])
         .concat([pantalla("listo", "Así queda el marco: revisa que no se vea ningún hueco en las uniones.", 12, false, ["cordón"])]),
     };
 
@@ -311,6 +314,14 @@ const Pasos3D = (() => {
     const res = { unir: null, tapa: null, marco: null, tapones: null };
     if (!d || !receta || !receta.dimensiones) return res;
     Object.assign(res, guionPreparar(d, receta));
+    for (const [id, e] of Object.entries(EXTRAS_3D)) {
+      const lista = d.piezas.filter(p => p.extra === e.extra).map(p => p.nombre);
+      if (!lista.length) continue;
+      // En el estante, las barras ya soldadas se ven primero; la tabla es lo que se mueve
+      const marco = id === "estante" ? d.piezas.filter(p => /^Estante: /.test(p.nombre)).map(p => p.nombre) : [];
+      res[id] = { paso: id, desde: e.desde, piezas: lista, marco, pantallas: e.frases.map((frase, i) =>
+        ({ id: ["antes", "entra", "listo"][i], frase, duracion: i === 1 ? 5 : 4, primerPlano: false, vueltas: 0, etiquetas: [] })) };
+    }
 
     const espTapa = d.espesorTapa || (receta.tapa && receta.tapa.tipo === "doble_18" ? 36 : 18);
     const H = receta.dimensiones.alto;
@@ -441,7 +452,7 @@ const Pasos3D = (() => {
       const zCabTop = zArandelaBot;
       const zCabBot = zCabTop - MEDIDAS.tornilloCabezaAlt;
       const zPunta = zCabTop + MEDIDAS.tornilloLargo;
-      const tuboIzq = d.piezas.some(t => t.nombre.startsWith("Travesaño") &&
+      const tuboIzq = d.piezas.some(t => esTuboDe(t) && !t.diagonal && /^(Travesaño|Costado|Brazo: (travesaño|barra ancha))/.test(t.nombre) &&
         Math.abs(t.pos[0] + t.dim[0] - (p.x - 20)) < 0.6 && t.pos[2] + t.dim[2] > zMarco - 1);
       return {
         indice: idx,
@@ -541,6 +552,7 @@ const Pasos3D = (() => {
   function tiene(id, d) {
     if (id === "tapa" || id === "marco" || id === "tapones") return true;
     if (id === "unir") return d === undefined ? true : Boolean(d && d.brazo && d.uniones && d.uniones.length);
+    if (EXTRAS_3D[id]) return Boolean(d && d.piezas.some(p => p.extra === EXTRAS_3D[id].extra));
     return false;
   }
 
@@ -903,12 +915,16 @@ const Pasos3D = (() => {
     const matDentro = material({ color: colorLineal("#23282c"), roughness: 0.85, metalness: 0.2, side: THREE.DoubleSide });
 
     const piezas = {};
-    d.piezas.filter(p => esTuboDe(p) || p.nombre.startsWith("Oreja")).forEach(p => {
+    d.piezas.filter(p => (esTuboDe(p) && p.extra !== "malla") || p.nombre.startsWith("Oreja")).forEach(p => {
       const esCorta = esDeParteCorta(p);
       const centro = a3(p.pos[0] + p.dim[0] / 2, p.pos[1] + p.dim[1] / 2, p.pos[2] + p.dim[2] / 2, esCorta);
       const obj = new THREE.Group();
       let mesh;
-      if (esTuboDe(p)) {
+      if (p.diagonal) {
+        const [q0, q1] = p.puntos.map(q => a3(q[0], q[1], q[2], esCorta));
+        mesh = new THREE.Mesh(extruirCentrado(formaTubo(p.grosor / 1000, 0.003, p.grosor / 1000 - 0.003, 0.002), q0.distanceTo(q1)), matTubo);
+        obj.quaternion.setFromUnitVectors(V(0, 0, 1), q1.clone().sub(q0).normalize());
+      } else if (esTuboDe(p)) {
         const k = ejeLargo(p), largo = p.dim[k] / 1000;
         mesh = new THREE.Mesh(extruirCentrado(formaTubo(0.04, 0.005, 0.036, 0.003), largo), matTubo);
         const dentro = new THREE.Mesh(extruirCentrado(formaTubo(0.0359, 0.003, 0.035, 0.0028), largo - 0.004), matDentro);
@@ -920,6 +936,9 @@ const Pasos3D = (() => {
         });
         if (k === 0) obj.rotation.y = Math.PI / 2;
         if (k === 2) obj.rotation.x = Math.PI / 2;
+        // La sección real de cada tubo (40×40, 80×40 o 20×20)
+        const [sx, sy] = k === 0 ? [p.dim[1], p.dim[2]] : k === 2 ? [p.dim[0], p.dim[1]] : [p.dim[0], p.dim[2]];
+        obj.children.concat(mesh).forEach(m => { if (m.geometry.type !== "PlaneGeometry") m.scale.set(sx / 40, sy / 40, 1); });
       } else {
         const s = formaTubo(0.04, 0.003);
         const agujero = new THREE.Path();
@@ -964,6 +983,10 @@ const Pasos3D = (() => {
     const apartado = o => {
       const n = o.p.nombre, c = o.centro;
       if (o.p.nombre.startsWith("Oreja")) return V(0, 0.16, 0);
+      if (o.p.diagonal) return o.corta ? V(0, 0, 0.25) : V(Math.sign(c.x) * 0.25, 0, 0);
+      if (n.startsWith("Estante")) return V(0, 0.3, 0);
+      if (/^Costado .*barra de arriba/.test(n)) return V(0, 0.28, 0);
+      if (n.startsWith("Costado")) return V(Math.sign(c.x) * 0.25, 0, /pata/.test(n) ? Math.sign(c.z) * 0.12 : 0);
       if (o.corta) {
         if (/pata|barra larga|soporte/.test(n)) return V(Math.sign((o.p.pos[0] + o.p.dim[0] / 2) - (d.brazo.x + d.brazo.ancho / 2)) * 0.22, /barra larga/.test(n) ? 0.25 : 0, 0);
         return V(0, 0.25, 0.08);
@@ -1003,7 +1026,8 @@ const Pasos3D = (() => {
       Object.values(piezas).forEach(o => {
         if (o.corta && !incluirCorta) return;
         const c = o.centro.clone().addScaledVector(o.aparte, aparta || 0);
-        const half = [o.p.dim[0] / 2000, o.p.dim[2] / 2000, o.p.dim[1] / 2000];
+        const half = o.p.dim.map(v => v / 2000);
+        [half[1], half[2]] = [half[2], half[1]];
         [c.x, c.y, c.z].forEach((v, i) => { min[i] = Math.min(min[i], v - half[i]); max[i] = Math.max(max[i], v + half[i]); });
       });
       return { min, max };
@@ -1017,14 +1041,16 @@ const Pasos3D = (() => {
     const lado = L && d.brazo.lado === "izq" ? -1 : 1;
 
     /* ----- pieza y unión de los primeros planos del soldador ----- */
-    const barraFoco = `Travesaño inferior (${lado > 0 ? "izq" : "der"})`;
-    const pataFoco = `Pata delantera (${lado > 0 ? "izq" : "der"})`;
+    // Con X, el costado a la vista lleva tubo ancho y a ras: de cerca no se entiende. Se muestra la unión del otro costado.
+    const ladoF = piezas[`Costado (${lado > 0 ? "izq" : "der"}): barra baja`] ? -lado : lado;
+    const lf = ladoF > 0 ? "izq" : "der";
+    const barraFoco = `Travesaño inferior (${lf})`, pataFoco = `Pata delantera (${lf})`;
     const unionFoco = soldaduras.find(s => s.u.punta === barraFoco && s.u.base === pataFoco);
     const yFoco = unionFoco.u.contacto.plano, cFoco = unionFoco.u.contacto;
     const esquina = a3((cFoco.lo[0] + cFoco.hi[0]) / 2, yFoco, (cFoco.lo[2] + cFoco.hi[2]) / 2);
     // Recorrido del soldador: arriba, costado de adentro, abajo, costado de afuera
     const orientada = (n, signo) => unionFoco.mallas.find(m => m.userData.afuera.getComponent(n) * signo > 0.5);
-    const recorrido = [orientada(1, 1), orientada(0, lado), orientada(1, -1), orientada(0, -lado)];
+    const recorrido = [orientada(1, 1), orientada(0, ladoF), orientada(1, -1), orientada(0, -ladoF)];
 
     const brillo = document.createElement("canvas");
     brillo.width = brillo.height = 64;
@@ -1048,6 +1074,8 @@ const Pasos3D = (() => {
     const matTapon = material({ color: colorLineal("#3d4449"), roughness: 0.6, metalness: 0.05 });
     const tapones = id === "tapones" ? puntas.map(q => {
       const t = crearTapon(matTapon);
+      if (q.tipo === "80x40") t.scale.set(1, 2, 1);
+      if (q.tipo === "20x20") t.scale.set(0.5, 0.5, 1);
       const esCorta = esDeParteCorta(piezas[q.tubo].p);
       const cara = a3(q.pos[0], q.pos[1], q.pos[2], esCorta);
       const n = V(0, 0, 0);
@@ -1067,15 +1095,23 @@ const Pasos3D = (() => {
 
     function marcoEn(pIdx, t) {
       const scr = info.marco.pantallas[pIdx];
-      const o = marco.orden, todos = o.costados.concat(o.largas, o.cortas, marco.plaquitas.principal, marco.plaquitas.corta);
+      const o = marco.orden, todos = o.costados.concat(o.largas, o.estante, o.equis, o.cortas, marco.plaquitas.principal, marco.plaquitas.corta);
       const poner = (lista, falta, visible) => lista.forEach(n => situar(n, falta, visible));
       poner(todos, 0, false);
       punto.visible = false;
       luz.intensity = 0;
       const etiquetas = [], zonas = [];
-      const principal = o.costados.concat(o.largas);
-      const nPrin = principal.length;
-      if (scr.id === "sueltos") {
+      const base = o.costados.concat(o.largas);
+      // Lo que ya está armado del marco grande cuando llegan las plaquitas y la parte corta
+      const principal = base.concat(o.estante, o.equis);
+      const nPrin = base.length;
+      if (scr.id === "estante" || scr.id === "equis") {
+        const lista = scr.id === "estante" ? o.estante : o.equis;
+        poner(scr.id === "estante" ? base : base.concat(o.estante), 0);
+        entran(lista, clamp01(t / 0.9), 0, lista.length, false);
+        verSoldaduras();
+        general(caja(false, 0.5), -lado * 0.9, 0.55, 1.05);
+      } else if (scr.id === "sueltos") {
         poner(principal, 1);
         verSoldaduras(() => false);
         general(caja(false, 1), -lado * lerp(0.62, 0.42, ease(t)), 0.75, 1.1);
@@ -1087,6 +1123,7 @@ const Pasos3D = (() => {
         general(caja(false, 1), -lado * 0.62, 0.65, 1.16);
       } else if (scr.id === "largas") {
         poner(o.costados, 0);
+        poner(o.estante.concat(o.equis), 0, false);
         entran(o.largas, t, o.costados.length, nPrin);
         verSoldaduras(() => false);
         general(caja(false, 0.8), -lado * 0.55, 0.7, 1.14);
@@ -1107,19 +1144,19 @@ const Pasos3D = (() => {
         }
         puntoAccion.copy(esquina);
         camLookBase.copy(esquina);
-        if (soldando) camPosBase.set(esquina.x + 0.14 * lado, esquina.y + 0.11, esquina.z - 0.115);
-        else camPosBase.set(esquina.x + 0.12 * lado, esquina.y + 0.075, esquina.z - 0.09);
-        const sobre = V(esquina.x + 0.004 * lado, esquina.y + 0.022, esquina.z);
+        if (soldando) camPosBase.set(esquina.x + 0.14 * ladoF, esquina.y + 0.11, esquina.z - 0.115);
+        else camPosBase.set(esquina.x + 0.12 * ladoF, esquina.y + 0.075, esquina.z - 0.09);
+        const sobre = V(esquina.x + 0.004 * ladoF, esquina.y + 0.022, esquina.z);
         if (soldando) {
-          etiquetas.push({ texto: "pata", pos: V(esquina.x + 0.012 * lado, esquina.y + 0.05, esquina.z + 0.02) },
-            { texto: "barra", pos: V(esquina.x + 0.012 * lado, esquina.y - 0.012, esquina.z - 0.055) });
-          if (avance > 0.6) etiquetas.push({ texto: "cordón", pos: V(esquina.x + 0.022 * lado, esquina.y + 0.021, esquina.z - 0.001) });
+          etiquetas.push({ texto: "pata", pos: V(esquina.x + 0.012 * ladoF, esquina.y + 0.05, esquina.z + 0.02) },
+            { texto: "barra", pos: V(esquina.x + 0.012 * ladoF, esquina.y - 0.012, esquina.z - 0.055) });
+          if (avance > 0.6) etiquetas.push({ texto: "cordón", pos: V(esquina.x + 0.022 * ladoF, esquina.y + 0.021, esquina.z - 0.001) });
           if (punto.visible) etiquetas.push({ texto: "aquí derrite", pos: cabeza });
           if (punto.visible) zonas.push({ pos: cabeza, r: 0.012 });
         } else {
-          etiquetas.push({ texto: "cordón", pos: V(esquina.x + 0.021 * lado, esquina.y + 0.021, esquina.z - 0.002) },
-            { texto: "tubo", pos: V(esquina.x + 0.02 * lado, esquina.y + 0.052, esquina.z + 0.02) },
-            { texto: "tubo", pos: V(esquina.x + 0.02 * lado, esquina.y - 0.01, esquina.z - 0.05) });
+          etiquetas.push({ texto: "cordón", pos: V(esquina.x + 0.021 * ladoF, esquina.y + 0.021, esquina.z - 0.002) },
+            { texto: "tubo", pos: V(esquina.x + 0.02 * ladoF, esquina.y + 0.052, esquina.z + 0.02) },
+            { texto: "tubo", pos: V(esquina.x + 0.02 * ladoF, esquina.y - 0.01, esquina.z - 0.05) });
         }
         zonas.push({ pos: sobre, r: 0.018 }, { pos: esquina, r: 0.02 });
       } else if (scr.id === "plaquitas") {
@@ -1176,7 +1213,7 @@ const Pasos3D = (() => {
     function taponesEn(pIdx, t) {
       const scr = info.tapones.pantallas[pIdx];
       const o = marco.orden;
-      o.costados.concat(o.largas, o.cortas, marco.plaquitas.principal, marco.plaquitas.corta).forEach(n => situar(n, 0));
+      o.costados.concat(o.largas, o.estante, o.equis, o.cortas, marco.plaquitas.principal, marco.plaquitas.corta).forEach(n => situar(n, 0));
       verSoldaduras();
       punto.visible = false;
       martillo.visible = false;
@@ -1426,6 +1463,7 @@ const Pasos3D = (() => {
     grupoMiniMarca.add(esferaMini);
     grupoMiniMarca.visible = false;
 
+    const matMalla = new THREE.MeshStandardMaterial({ color: colorLineal(infoMetal.hex), roughness: 0.45, metalness: 0.45, transparent: true, opacity: 0.55 });
     const orejas = [];
     const tubosUnion = [];
 
@@ -1438,10 +1476,24 @@ const Pasos3D = (() => {
     };
 
     const deMarco = id === "marco" || id === "tapones";
+    const deExtra = Boolean(EXTRAS_3D[id]);
+    const moviles = [];   // piezas que entran en el paso de un extra: {mesh, base}
     d.piezas.forEach(p => {
       if (deMarco) return;
       if (p.nombre.startsWith("Tapa") || p.nombre.startsWith("Brazo: tapa") || p.nombre === "Brazo: repisa") return;
+      const movil = deExtra && infoPaso.piezas.includes(p.nombre);
+      // La malla y la tabla del estante se ponen en los primeros pasos: en los siguientes ya se ven puestas
+      const puesto = (p.extra === "malla" && ["estante", "elevador", "unir", "tapa"].includes(id)) ||
+        (p.extra === "estante" && ["elevador", "unir", "tapa"].includes(id));
+      if (p.extra && !movil && !puesto) return;
       const destino = esDeParteCorta(p) ? grupoBrazo : grupoEscritorio;
+      if (p.diagonal) {
+        const [q0, q1] = p.puntos.map(q => a3D(q[0], q[1], q[2]));
+        const barra = malla(new THREE.BoxGeometry(p.grosor / 1000, p.grosor / 1000, q0.distanceTo(q1)), matMetal, destino);
+        barra.position.copy(q0).add(q1).multiplyScalar(0.5);
+        barra.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), q1.clone().sub(q0).normalize());
+        return;
+      }
       const [px, py, pz] = p.pos;
       const [dx, dy, dz] = p.dim;
       const sx = dx / 1000, sy = dz / 1000, sz = dy / 1000;
@@ -1463,9 +1515,14 @@ const Pasos3D = (() => {
         return;
       }
       const esOreja = p.nombre.startsWith("Oreja");
-      const geom = esOreja ? geometriaOreja(sx, sy, sz, MEDIDAS.agujeroOreja / 2000) : geometriaTubo(sx, sy, sz);
-      const mesh = malla(geom, matMetal, destino);
+      const liso = p.extra && !esTuboDe(p);
+      const geom = esOreja ? geometriaOreja(sx, sy, sz, MEDIDAS.agujeroOreja / 2000)
+        : liso ? new THREE.BoxGeometry(sx, sy, sz) : geometriaTubo(sx, sy, sz);
+      const matPieza = /^Melamina/.test(p.material) ? matTapa : /^Escuadra/.test(p.material) ? matGalv
+        : /^Malla de/.test(p.material) ? matMalla : matMetal;
+      const mesh = malla(geom, matPieza, destino);
       mesh.position.set(cx, cy, cz);
+      if (movil) moviles.push({ mesh, base: mesh.position.clone() });
       if (esOreja) orejas.push({ mesh, p });
       if (p.nombre === "Brazo: travesaño de unión" || p.nombre === "Larguero superior delantero") tubosUnion.push({ mesh, p });
       if (p.nombre.startsWith("Pata") || p.nombre.startsWith("Brazo: pata")) {
@@ -1627,6 +1684,24 @@ const Pasos3D = (() => {
       const xDe = i => infoPaso.plaquitas[i].x, atras = i => infoPaso.plaquitas[i].y > P / 2;
       resto.sort((a, b) => atras(a) - atras(b) || (atras(a) ? xDe(b) - xDe(a) : xDe(a) - xDe(b)));
       objetosTapa = { tornillos, llave, flecha, focoIdx, resto, posFoco: tornillos[focoIdx].p3.clone() };
+    }
+
+    if (deExtra) {
+      grupoCorte.visible = false;
+      grupoTapa.visible = id === "elevador";
+      pared.visible = id === "elevador";
+      if (d.brazo && d.brazo.repisa && id === "elevador") {
+        // La repisa de abajo y la tapa de la parte corta también están puestas
+        const [rx, ry, rz] = d.brazo.repisa.pos, [rdx, rdy, rdz] = d.brazo.repisa.dim;
+        const rep = malla(new THREE.BoxGeometry(rdx / 1000, rdz / 1000, rdy / 1000), matTapa, grupoBrazo);
+        rep.position.set((rx + rdx / 2 - A / 2) / 1000, (rz + rdz / 2) / 1000, (P / 2 - (ry + rdy / 2)) / 1000);
+        const t = d.piezas.filter(p => /^Brazo: tapa/.test(p.nombre));
+        const x0 = d.brazo.x, F = d.brazo.ancho, B = d.brazo.largo;
+        if (t.length) {
+          const corta = malla(new THREE.BoxGeometry(F / 1000, espM, B / 1000), matTapa, grupoTapa);
+          corta.position.set((x0 + F / 2 - A / 2) / 1000, altoM - espM / 2, (P / 2 + B / 2) / 1000);
+        }
+      }
     }
 
     let prep = null;
@@ -1849,6 +1924,27 @@ const Pasos3D = (() => {
         const r = prep.estado(pIdx, t);
         etiquetasActuales = r.etiquetas;
         zonasActuales = r.zonas;
+      } else if (deExtra) {
+        const falta = scr.id === "entra" ? 1 - ease(clamp01(t / 0.7)) : 0;
+        const [dx, dy, dz] = infoPaso.desde;
+        moviles.forEach(m => {
+          m.mesh.visible = scr.id !== "antes";
+          m.mesh.position.set(m.base.x + dx * falta, m.base.y + dy * falta, m.base.z + dz * falta);
+        });
+        if (scr.id === "entra") marcarPiezas(...moviles.map(m => m.mesh));
+        // El estante se mira desde su costado; la malla y el elevador, de frente
+        const giro = scr.id === "listo" ? lerp(-0.25, 0.25, eT) : 0;
+        const ang = (id === "estante" ? lado * 0.6 : -lado * 0.35) + giro;
+        // El estante es chico: la cámara se acerca a él y lo mira desde el hueco de las rodillas
+        let caja = cajaMueble(0, altoM + (id === "elevador" ? 0.3 : 0.05));
+        if (id === "estante" && moviles.length) {
+          const xs = moviles.map(m => m.base.x), zs = moviles.map(m => m.base.z);
+          caja = { min: [Math.min(...xs) - 0.4, 0, Math.min(...zs) - 0.5], max: [Math.max(...xs) + 0.4, 0.55, Math.max(...zs) + 0.5] };
+        }
+        const g = encuadrar(caja, [Math.sin(ang), id === "malla" ? 0.45 : 0.6, Math.cos(ang)], 0.96);
+        camPosBase.copy(g.pos);
+        camLookBase.copy(g.mira);
+        puntoAccion.set(0, 0.4, 0);
       } else {
         // Paso TAPA
         const { tornillos, llave, flecha, focoIdx, resto, posFoco } = objetosTapa;
@@ -2255,7 +2351,8 @@ void main() {
     window.addEventListener("resize", redimensionar);
     limpiarEventos.push(() => window.removeEventListener("resize", redimensionar));
 
-    activo = { renderer, scene, rafId, limpiarEventos, ro, recursos };
+    // rafId cambia en cada cuadro: destruir() tiene que leer el de ahora para cortar la animación
+    activo = { renderer, scene, get rafId() { return rafId; }, limpiarEventos, ro, recursos };
     redimensionar();
     arrancarLoop();
 

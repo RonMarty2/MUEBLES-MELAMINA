@@ -5,6 +5,7 @@
 const Compras = (() => {
   "use strict";
   const motor = () => (typeof MotorMetal !== "undefined" ? MotorMetal : require("./motor_metal.js"));
+  const fab = () => (typeof Fabricacion !== "undefined" ? Fabricacion : require("./fabricacion.js"));
 
   const PLACA = { largo: 2600, ancho: 1830, separacion: 4 };
   const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -41,13 +42,19 @@ const Compras = (() => {
   const lindo = nombre => LINDO.reduce((s, [re, to]) => s.replace(re, to), nombre);
   // Nombre corto para escribir dentro de la tabla dibujada sobre la placa
   const cortoNombre = pieza => {
+    if (/^Repisa de pared/.test(pieza)) return "Repisa de pared";
+    if (/^Estante/.test(pieza)) return "Estante";
+    if (/^Elevador de/.test(pieza)) return "Elevador";
+    if (/^Elevador: apoyo/.test(pieza)) return "Apoyo";
+    if (/^Elevador: trave/.test(pieza)) return "Travesaño";
     if (/^Repisa/.test(pieza)) return "Repisa";
     if (/^Parte corta/.test(pieza)) return /abajo/.test(pieza) ? "Parte corta de abajo" : "Parte corta";
     return /abajo/.test(pieza) ? "Tapa de abajo" : "Tapa";
   };
 
   const esTapa = p => /^(Melamina|Aglomerado)/.test(p.material);
-  const esTubo = p => p.material === motor().MATERIAL_TUBO;
+  const esTubo = p => /^Tubo/.test(p.material);
+  const esDeMalla = p => p.extra === "malla";
   const esPlaquita = p => /^Oreja/.test(p.nombre);
   const ESPESOR_PLAQUITA = 3, LADO_PLAQUITA = 40;
 
@@ -55,11 +62,12 @@ const Compras = (() => {
   function cortesDe(d, color) {
     return d.piezas.filter(esTapa).map(p => {
       const melamina = /^Melamina/.test(p.material);
+      const lados = [...p.dim].sort((a, b) => b - a);        // una tabla parada (apoyo, travesaño) también se corta acostada
       return {
         pieza: lindo(p.nombre),
         corto: cortoNombre(lindo(p.nombre)),
-        largo: Math.max(p.dim[0], p.dim[1]),
-        ancho: Math.min(p.dim[0], p.dim[1]),
+        largo: Math.round(lados[0]),
+        ancho: Math.round(lados[1]),
         material: melamina ? `Melamina de 18 mm, color ${color}` : "Aglomerado crudo de 18 mm",
         cantidad: 1,
         veta: melamina && COLORES_CON_VETA.includes(color),
@@ -75,18 +83,26 @@ const Compras = (() => {
     const cual = capa || "visible";
     const orden = cortesDe(d, "").filter(c => c.capa === cual)
       .sort((a, b) => b.ancho - a.ancho || b.largo - a.largo);
-    const filas = [];
+    // Cortes de lado a lado (así trabaja la sierra de la maderera): cada tabla ocupa la esquina de un retazo
+    // libre y el resto queda partido en dos retazos rectangulares.
+    const S = PLACA.separacion;
+    let libres = [{ x: 0, y: 0, w: PLACA.largo + S, h: PLACA.ancho + S }];
+    let sobra = 0;                                             // si algo no entra, se dibuja fuera y la prueba falla
     return orden.map(c => {
-      const fila = filas[filas.length - 1];
+      const w = c.largo + S, h = c.ancho + S;
+      const i = libres.reduce((m, f, k) => (w <= f.w && h <= f.h && (m < 0 || f.y < libres[m].y ||
+        (f.y === libres[m].y && f.x < libres[m].x)) ? k : m), -1);
       let x, y;
-      if (fila && fila.x + c.largo <= PLACA.largo && c.ancho <= fila.alto) {
-        x = fila.x;
-        y = fila.y;
-        fila.x += c.largo + PLACA.separacion;
-      } else {
-        y = fila ? fila.y + fila.alto + PLACA.separacion : 0;
+      if (i < 0) {
         x = 0;
-        filas.push({ x: c.largo + PLACA.separacion, y, alto: c.ancho });
+        y = PLACA.ancho + S + sobra;
+        sobra += h;
+      } else {
+        const f = libres.splice(i, 1)[0];
+        x = f.x;
+        y = f.y;
+        const derecha = { x: f.x + w, y: f.y, w: f.w - w, h: h }, encima = { x: f.x, y: f.y + h, w: f.w, h: f.h - h };
+        libres.push(...[derecha, encima].filter(r => r.w > S && r.h > S));
       }
       return {
         pieza: c.pieza, corto: c.corto, piezas: c.piezas, veta: c.veta,
@@ -118,18 +134,20 @@ const Compras = (() => {
   function tubos(d) {
     const grupos = new Map();
     d.piezas.filter(esTubo).forEach(p => {
-      const largo = Math.round(p.largo);
-      if (!grupos.has(largo)) grupos.set(largo, []);
-      grupos.get(largo).push(p);
+      const clave = `${p.material}|${Math.round(p.largo)}|${p.angulo || ""}`;
+      if (!grupos.has(clave)) grupos.set(clave, []);
+      grupos.get(clave).push(p);
     });
-    return [...grupos.keys()].sort((a, b) => b - a).map((largo, i) => {
-      const ps = grupos.get(largo);
-      return {
-        letra: LETRAS[i], largo, cantidad: ps.length,
+    const orden = Object.keys(fab().TUBOS);
+    const tipo = ps => fab().tipoTubo(ps[0]);
+    return [...grupos.values()]
+      .sort((a, b) => orden.indexOf(tipo(a)) - orden.indexOf(tipo(b)) || Boolean(a[0].diagonal) - Boolean(b[0].diagonal) || b[0].largo - a[0].largo)
+      .map((ps, i) => ({
+        letra: LETRAS[i] || `Z${i - 25}`, largo: Math.round(ps[0].largo), cantidad: ps.length,
+        tipo: tipo(ps), diagonal: Boolean(ps[0].diagonal), angulo: ps[0].angulo,
         piezas: ps.map(p => p.nombre),
         donde: ps.map(p => lindo(p.nombre)),
-      };
-    });
+      }));
   }
 
   function letrasDeTubos(d) {
@@ -141,7 +159,7 @@ const Compras = (() => {
   // Dónde se suelda cada plaquita, para el soldador. Medidas al CENTRO de cada plaquita, en mm, salidas de las
   // posiciones reales de piezas (L derecha, L izquierda y recto). Devuelve [{texto, medidas}].
   function plaquitasDe(d) {
-    const orejas = d.piezas.filter(esPlaquita);
+    const orejas = d.piezas.filter(p => esPlaquita(p) && !p.estante);
     const zTope = Math.max(...orejas.map(p => p.pos[2]));                 // al ras de arriba del marco
     const esTope = p => p.pos[2] === zTope;
     const centroX = p => p.pos[0] + p.dim[0] / 2;
@@ -153,7 +171,7 @@ const Compras = (() => {
     const adel = d.piezas.find(p => p.nombre === "Larguero superior delantero");
     const atras = d.piezas.find(p => p.nombre === "Larguero superior trasero");
     const caraAdel = adel.pos[1], caraAtras = atras.pos[1] + atras.dim[1];   // caras de afuera de los tubos de adelante y de atrás
-    const travesanos = d.piezas.filter(p => esTubo(p) && /^Travesaño (superior|intermedio)/.test(p.nombre));
+    const travesanos = d.piezas.filter(p => esTubo(p) && /^Travesaño (superior|intermedio)|^Costado .*barra de arriba/.test(p.nombre));
     travesanos.forEach(t => {
       const ps = orejas.filter(p => esTope(p) && p.pos[1] >= 0 && (
         Math.abs(p.pos[0] - (t.pos[0] + t.dim[0])) < 0.5 || Math.abs(p.pos[0] + p.dim[0] - t.pos[0]) < 0.5))
@@ -172,7 +190,7 @@ const Compras = (() => {
     if (largas.length === 2) {
       const izqX = Math.min(...largas.map(p => p.pos[0]));
       const derX = Math.max(...largas.map(p => p.pos[0] + p.dim[0]));
-      const travBrazo = d.piezas.filter(p => esTubo(p) && /^Brazo: travesaño/.test(p.nombre));
+      const travBrazo = d.piezas.filter(p => esTubo(p) && /^Brazo: (travesaño|barra ancha de arriba)/.test(p.nombre));
       travBrazo.forEach(t => {
         const ps = orejas.filter(p => esTope(p) && p.pos[1] < 0 && (
           Math.abs(p.pos[1] - (t.pos[1] + t.dim[1])) < 0.5 || Math.abs(p.pos[1] + p.dim[1] - t.pos[1]) < 0.5))
@@ -217,8 +235,12 @@ const Compras = (() => {
     for (const r of rects) {
       const yS = A - (r.y + r.h);            // la placa se dibuja con la base abajo
       const cx = r.x + r.w / 2, cy = yS + r.h / 2;
-      const letra = Math.min(fs, r.w / 8.5);
+      const letra = Math.min(fs, r.w / 8.5, r.h * 0.8);
       g += `<rect x="${r.x}" y="${yS}" width="${r.w}" height="${r.h}" class="corte${r.fuera ? " fuera" : ""}"/>`;
+      if (r.h < 250) {
+        g += `<text x="${cx}" y="${cy + letra * 0.35}" font-size="${Math.min(letra, r.w / 6)}" text-anchor="middle" class="txt">${esc(r.corto)}</text>`;
+        continue;
+      }
       g += `<text x="${cx}" y="${cy - fs * 0.15}" font-size="${letra}" text-anchor="middle" class="txt">${esc(r.corto)}</text>`;
       g += `<text x="${cx}" y="${cy + fs * 0.95}" font-size="${letra}" text-anchor="middle" class="txt">${cmTxt(r.w)} × ${cmTxt(r.h)} cm</text>`;
     }
@@ -238,21 +260,45 @@ const Compras = (() => {
     const y0 = Math.min(...cajas.map(c => c.y)), y1 = Math.max(...cajas.map(c => c.y + c.h));
     const m = 120, fs = Math.max(70, (x1 - x0) / 34), fc = Math.max(60, fs * 0.85);
     let g = "";
+    // Una diagonal vista de frente a su X es una barra inclinada, no la caja que la encierra
+    const inclinada = c => c.p.diagonal && c.p.puntos[0][vista.h] !== c.p.puntos[1][vista.h] && c.p.puntos[0][vista.v] !== c.p.puntos[1][vista.v];
     for (const c of cajas) {
-      g += `<rect x="${c.x}" y="${-(c.y + c.h)}" width="${c.w}" height="${c.h}" class="${esTubo(c.p) ? "tubo" : "plaquita"}"/>`;
+      if (inclinada(c)) {
+        const [a, b] = c.p.puntos.map(q => [q[vista.h], -q[vista.v]]);
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l * c.p.grosor / 2, ny = (b[0] - a[0]) / l * c.p.grosor / 2;
+        g += `<polygon class="tubo" points="${[[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]]
+          .map(q => q.map(Math.round).join(",")).join(" ")}"/>`;
+      } else g += `<rect x="${c.x}" y="${-(c.y + c.h)}" width="${c.w}" height="${c.h}" class="${esTubo(c.p) ? "tubo" : "plaquita"}"/>`;
     }
-    // Primero los tubos vistos de punta; los largos corren su letra a lo largo del tubo para no tapar otra
-    const puestas = [], largoDe = c => Math.max(c.w, c.h);
-    for (const c of cajas.filter(k => letras[k.p.nombre]).sort((a, b) => largoDe(a) - largoDe(b))) {
+    // Las letras van FUERA del dibujo (arriba o a la derecha) y una línea guía lleva a cada tubo
+    const arribaDe = -Math.max(...cajas.map(c => c.y + c.h)), derechaDe = x1;
+    const marcas = [];
+    for (const c of cajas.filter(k => letras[k.p.nombre] && !(vista.sinLetra || []).includes(k.p))) {
       const letra = letras[c.p.nombre];
-      const sitios = (largoDe(c) > fs * 2 ? [0, 0.12, -0.12, 0.2, -0.2, 0.28, -0.28, 0.36, -0.36, 0.42, -0.42] : [0]).map(t =>
-        [c.x + c.w / 2 + (c.w >= c.h ? t * c.w : 0), -(c.y + c.h / 2) + (c.h > c.w ? t * c.h : 0)]);
-      const cerca = (s, o) => Math.hypot(s[0] - o.x, s[1] - o.y) < fs * 1.3;
-      if (puestas.some(o => o.letra === letra && Math.hypot(sitios[0][0] - o.x0, sitios[0][1] - o.y0) < 1)) continue;   // un tubo igual justo detrás
-      const [cx, cy] = sitios.find(s => !puestas.some(o => cerca(s, o))) || sitios[0];
-      puestas.push({ letra, x: cx, y: cy, x0: sitios[0][0], y0: sitios[0][1] });
-      g += `<circle cx="${cx}" cy="${cy}" r="${fs * 0.62}" class="marca"/>`;
-      g += `<text x="${cx}" y="${cy + fs * 0.34}" font-size="${fs}" class="letra">${letra}</text>`;
+      let punto, lado;
+      if (inclinada(c)) {
+        const q = c.p.puntos[0].map((v, i) => v + (c.p.puntos[1][i] - v) * 0.3);
+        punto = [q[vista.h], -q[vista.v]]; lado = "der";
+      } else if (c.w >= c.h) {
+        punto = [c.x + c.w - Math.min(c.w * 0.3, 90), -(c.y + c.h / 2)]; lado = "der";
+      } else {
+        punto = [c.x + c.w / 2, -(c.y + c.h) + Math.min(c.h * 0.3, 90)]; lado = "arr";
+      }
+      if (marcas.some(o => o.letra === letra && Math.hypot(o.punto[0] - punto[0], o.punto[1] - punto[1]) < 1)) continue;   // un tubo igual justo detrás
+      marcas.push({ letra, punto, lado });
+    }
+    const paso = fs * 1.6, puestas = [];
+    for (const [lado, eje] of [["arr", 0], ["der", 1]]) {
+      let previo = -Infinity;
+      marcas.filter(m => m.lado === lado).sort((a, b) => a.punto[eje] - b.punto[eje]).forEach(m => {
+        previo = Math.max(m.punto[eje], previo + paso);
+        const en = lado === "arr" ? [previo, arribaDe - fs * 1.8] : [derechaDe + fs * 1.8, previo];
+        puestas.push(en);
+        g += `<path d="M${m.punto[0]} ${m.punto[1]}L${en[0]} ${en[1]}" fill="none" stroke="#56656b" stroke-width="${fs * 0.07}"/>`;
+        g += `<circle class="punto" cx="${m.punto[0]}" cy="${m.punto[1]}" r="${fs * 0.13}" fill="#56656b"/>`;
+        g += `<circle cx="${en[0]}" cy="${en[1]}" r="${fs * 0.62}" class="marca"/>`;
+        g += `<text x="${en[0]}" y="${en[1] + fs * 0.34}" font-size="${fs}" class="letra">${m.letra}</text>`;
+      });
     }
     // Cotas en mm: la horizontal bajo el dibujo, la vertical a la izquierda; fuera del dibujo, sin encimarse con las letras
     const NOMBRE_EJE = ["ancho", "fondo", "alto"];           // eje 0 = x, 1 = y, 2 = z
@@ -265,7 +311,9 @@ const Compras = (() => {
     const cyV = -(y0 + y1) / 2;
     g += `<text x="${baseV}" y="${cyV}" font-size="${fc}" class="cota-txt" text-anchor="middle" transform="rotate(-90 ${baseV} ${cyV})">${NOMBRE_EJE[vista.v]} ${Math.round(cotaV)} mm</text>`;
     const izq = m + fc * 1.6 + 40, abajo = m + fc * 1.8 + 40;
-    return svg([x0 - izq, -y1 - m, x1 - x0 + izq + m, y1 - y0 + m + abajo], g, vista.titulo);
+    const cajaX1 = Math.max(x1 + m, ...puestas.map(q => q[0] + fs)), cajaY0 = Math.min(-y1 - m, ...puestas.map(q => q[1] - fs));
+    const cajaY1 = Math.max(-y0 + abajo, ...puestas.map(q => q[1] + fs));
+    return svg([x0 - izq, cajaY0, cajaX1 - x0 + izq, cajaY1 - cajaY0], g, vista.titulo);
   }
 
   // Medidas de un marco (solo tubos y plaquitas de esa parte)
@@ -274,18 +322,15 @@ const Compras = (() => {
     const ancho = Math.max(...cajas.map(c => c.x + c.w)) - Math.min(...cajas.map(c => c.x));
     const fondo = Math.max(...cajas.map(c => c.y + c.h)) - Math.min(...cajas.map(c => c.y));
     const alto = Math.max(...cajas.map(c => c.z + c.k)) - Math.min(...cajas.map(c => c.z));
-    // Altura de las barras bajas: desde la punta de abajo de la pata (el tubo nace sobre la pata regulable)
-    const bajos = [...new Set(piezas.filter(p => esTubo(p) && /inferior|barra baja/i.test(p.nombre))
-      .map(p => Math.round(p.pos[2] - motor().ALTO_NIVELADOR)))].sort((a, b) => a - b);
-    const trav = piezas.filter(p => esTubo(p) && /travesaño/i.test(p.nombre) && !/inferior/i.test(p.nombre));
-    const ejeX = new Set(trav.map(p => p.pos[0])).size > 1;
+    // Cada barra acostada que no es del marco de arriba, con la altura de su cara de abajo medida desde la punta
+    // de abajo de la pata (el tubo nace sobre la pata regulable)
+    const bajos = piezas.filter(p => esTubo(p) && !p.diagonal && p.pos[2] < 500 && p.dim[2] <= Math.max(p.dim[0], p.dim[1]))
+      .map(p => ({ nombre: p.nombre, alto: Math.round(p.pos[2] - motor().ALTO_NIVELADOR) }));
+    const trav = piezas.filter(p => esTubo(p) && /travesaño|^Costado .*barra de arriba|barra ancha de arriba/i.test(p.nombre) && !/inferior/i.test(p.nombre));
+    const ejeX = trav.every(p => p.dim[1] > p.dim[0]);      // los travesaños corren hacia el fondo: se separan de lado a lado
     const vals = [...new Set(trav.map(p => Math.round(ejeX ? p.pos[0] : p.pos[1])))].sort((a, b) => a - b);
     const huecos = vals.slice(1).map((v, i) => v - vals[i] - e);
-    const parejos = huecos.every(h => h === huecos[0]);
-    return {
-      ancho, fondo, alto, bajos,
-      huecos: parejos ? [huecos[0]] : huecos,
-    };
+    return { ancho, fondo, alto, bajos, huecos };
   }
 
   // Perfil de la bandeja (chapa de 1,5 mm): labio 40, fondo 150, pared 80, pestaña 40
@@ -372,6 +417,9 @@ const Compras = (() => {
     const cortes = cortesDe(d, color);
     const orejas = d.piezas.filter(esPlaquita);
     const bandeja = d.bandeja;
+    const conX = d.estilo === "x";
+    const de = re => d.piezas.filter(p => re.test(p.nombre)).map(p => p.nombre);
+    const hayExtra = k => d.piezas.some(p => p.extra === k);
 
     // ----- 1. Maderera -----
     const madRen = sinNulos([
@@ -391,6 +439,10 @@ const Compras = (() => {
         cantidad: metrosDeCanto(d.cantos.repisa), unidad: "metros",
         paraQue: "Es el borde de la repisa de la parte corta.",
         comoPedirlo: "La misma cinta que la del borde de la tapa, en el ancho de 2,2 cm.", dibujo: ICONOS.canto, piezas: [] } : null,
+      d.cantos.extras ? { id: "mad-canto-extras", codigo: "H-09", nombre: "Cinta de PVC de 2 mm para las tablas de los extras, 2,2 cm de ancho",
+        cantidad: metrosDeCanto(d.cantos.extras), unidad: "metros",
+        paraQue: "Es el borde de las tablas chicas: estante, elevador y repisa de pared, según lo que elegiste.",
+        comoPedirlo: "La misma cinta de 2,2 cm de ancho.", dibujo: ICONOS.canto, piezas: [] } : null,
       R("H-04", { id: "mad-tornillos", nombre: "Tornillo para aglomerado de 4 × 30 mm", unidad: "tornillos",
         paraQue: "Une las dos capas de la tapa: se atornilla desde la cara de abajo, que no se ve, con cola de carpintero (la cola para madera) entre las dos capas.",
         comoPedirlo: "Se vende en cajas; pide esta cantidad o la caja más cercana.", dibujo: ICONOS.tornillo, piezas: [] }),
@@ -412,7 +464,7 @@ const Compras = (() => {
         { tipo: "placas", id: "placas", titulo: "Cómo cortar cada placa",
           figuras: [{ titulo: doble ? "Placa 1: melamina (la que se ve)" : "Placa: melamina",
               svg: svgPlaca(plano),
-              notas: ["La tapa va acostada abajo; encima la parte corta, y al lado la repisa. Cada tabla lleva su nombre y su medida."] }]
+              notas: ["Cada tabla lleva su nombre y su medida (las muy angostas, solo el nombre: la medida está en la tabla de cortes). La maderera puede acomodarlas de otra forma: lo que no cambia son las medidas y que ninguna se gire."] }]
             .concat(doble ? [{ titulo: "Placa 2: aglomerado (la de abajo)", svg: svgPlaca(planoAbajo),
               notas: ["Estas son las tablas que van debajo, sin color."] }] : []) },
         { tipo: "lista", id: "pasos-madera", titulo: "Pasos en la maderera", ordenada: true,
@@ -454,8 +506,33 @@ const Compras = (() => {
       { id: "her-nivel", nombre: "Nivel chico", cantidad: 1, unidad: "nivel", paraQue: "Para ver que la tapa quede pareja.", comoPedirlo: "Si alguien te lo presta, mejor.", dibujo: ICONOS.nivel, codigo: null, piezas: [] },
       cortaSi ? { id: "her-llaves-13", nombre: "Llave de 13 mm", cantidad: 2, unidad: "llaves", paraQue: "Para apretar los dos pernos grandes que unen las dos partes (tuerca y tornillo M8).", comoPedirlo: "Si alguien te las presta, mejor.", dibujo: ICONOS.llave, codigo: null, piezas: [] } : null,
     ].filter(Boolean);
-    const patasMain = d.piezas.filter(p => /^Pata /.test(p.nombre)).length;
-    const patasCorta = d.piezas.filter(p => /^Brazo: pata/.test(p.nombre)).length;
+    const patasMain = d.patas ? d.patas.marco : d.piezas.filter(p => /^Pata /.test(p.nombre)).length;
+    const patasCorta = d.patas ? d.patas.corta : d.piezas.filter(p => /^Brazo: pata/.test(p.nombre)).length;
+    const extrasFerre = sinNulos([
+      R("T-25", { id: "fer-tapon-ancho", nombre: "Tapón plástico de 80 × 40 mm", unidad: "tapones",
+        paraQue: "Van en las dos puntas de la barra de arriba de cada marco de los costados.",
+        comoPedirlo: "Pide tapones para tubo rectangular de 80 × 40 mm. Si usas el tubo de 40 × 40, no hacen falta: son más tapones de 40 × 40.", dibujo: ICONOS.tapon, piezas: [] }),
+      R("T-22", { id: "fer-tapon-chico", nombre: "Tapón plástico de 20 × 20 mm", unidad: "tapones",
+        paraQue: "Van en las puntas abiertas de las barras delgadas.", comoPedirlo: "Pide tapones para tubo cuadrado de 20 × 20 mm.", dibujo: ICONOS.tapon, piezas: [] }),
+      R("E-01", { id: "fer-escuadrita", nombre: "Escuadra chica de metal de 25 × 25 mm", unidad: "escuadras",
+        paraQue: "Sujetan las tablas del elevador de monitores entre sí. Ningún tornillo atraviesa la cara que se ve.",
+        comoPedirlo: "Pide escuadras chicas con 2 agujeros por lado.", dibujo: ICONOS.plaquita, piezas: de(/^Elevador: escuadra/) }),
+      R("E-02", { id: "fer-tornillo-14", nombre: "Tornillo para madera de 3,5 × 14 mm", unidad: "tornillos",
+        paraQue: "Para las escuadras del elevador. Es corto a propósito: la tabla tiene 18 mm y no la atraviesa.",
+        comoPedirlo: "Pide de 14 mm, no más largos.", dibujo: ICONOS.tornillo, piezas: [] }),
+      R("E-03", { id: "fer-fieltro", nombre: "Topes de fieltro autoadhesivos", unidad: "topes",
+        paraQue: "Van debajo de los 4 apoyos del elevador para que no raye la tapa ni resbale.", comoPedirlo: "Pide fieltros para patas de muebles.", dibujo: ICONOS.base, piezas: [] }),
+      R("R-01", { id: "fer-escuadra-repisa", nombre: "Escuadra para repisa de 15 × 16 cm", unidad: "escuadras",
+        paraQue: "Sostienen la repisa de pared.", comoPedirlo: "Pide escuadras para repisa que aguanten unos 15 kg cada una (supuesto).", dibujo: ICONOS.plaquita, piezas: de(/^Repisa de pared: escuadra/) }),
+      R("R-02", { id: "fer-tornillo-escuadra", nombre: "Tornillo para madera de 4 × 16 mm", unidad: "tornillos",
+        paraQue: "Unen la repisa a sus escuadras desde abajo, sin atravesarla.", comoPedirlo: "Pide de 16 mm, no más largos.", dibujo: ICONOS.tornillo, piezas: [] }),
+      R("R-03", { id: "fer-tarugo", nombre: "Tarugo (taco) de 8 mm con su tornillo", unidad: "juegos",
+        paraQue: "Sujetan las escuadras a la pared.", comoPedirlo: "Primero mira de qué es tu pared (ladrillo, cemento o panel de yeso): para panel de yeso se usa otro taco.", dibujo: ICONOS.tornillo, piezas: [] }),
+      R("L-01", { id: "fer-led", nombre: "Tira de luz LED de 12 voltios, luz cálida", unidad: "metros",
+        paraQue: "Alumbra suave la pared de atrás.", comoPedirlo: "Se corta solo en las marcas de la tira. Pide que sea de no más de 10 vatios por metro.", dibujo: ICONOS.regleta, piezas: de(/^Luz LED/) }),
+      d.led ? R("L-02", { id: "fer-led-fuente", nombre: `Fuente de 12 voltios y ${coma(d.led.amperios)} amperios, con interruptor`, unidad: "fuente",
+        paraQue: "Da corriente a la tira de luz; se enchufa en la regleta.", comoPedirlo: "Muestra la tira y pide la fuente y el conector que le corresponden.", dibujo: ICONOS.regleta, piezas: [] }) : null,
+    ]);
     const ferreteria = {
       id: "ferreteria",
       titulo: "Ferretería: tornillos y piezas",
@@ -472,7 +549,7 @@ const Compras = (() => {
             paraQue: `Son las patas que se ajustan para que el escritorio no baile. Van una en la punta de abajo de cada pata del marco: ${patasMain} del escritorio${cortaSi ? ` y ${patasCorta} de la parte corta` : ""}.`,
             comoPedirlo: "Llévaselo al soldador: la base con tuerca se suelda al tubo.", dibujo: ICONOS.pata, piezas: [] }),
           R("H-25", { id: "fer-tapon", nombre: "Tapón plástico de 40 × 40 mm", unidad: "tapones",
-            paraQue: `Van en las puntas abiertas de las barras de arriba del escritorio${cortaSi ? ", la punta de la parte corta y los soportes de la repisa" : ""}, para que no entre polvo ni humedad.`,
+            paraQue: `Van en las puntas abiertas de las barras${cortaSi ? ", también en los soportes de la repisa" : ""}${d.extras && d.extras.estante ? " y en el marco del estante" : ""}, para que no entre polvo ni humedad.`,
             comoPedirlo: "Pide tapones para tubo cuadrado de 40 × 40 mm.", dibujo: ICONOS.tapon, piezas: [] }),
           R("H-26", { id: "fer-pintura", nombre: `Pintura para metal: anticorrosiva y de esmalte, color ${metal}`, unidad: "juego",
             paraQue: `Pinta el marco y las patas. La pintura anticorrosiva protege el metal y el esmalte le da color: ${metal}.`,
@@ -493,6 +570,7 @@ const Compras = (() => {
             paraQue: "Se pega debajo de la tapa o en la bandeja para sujetar los cables. No se ve.",
             comoPedirlo: "Pide bases adhesivas con precinto para cable. Lleva un par más, por si una se despega.", dibujo: ICONOS.base, piezas: [] }),
         ]) },
+        ...(extrasFerre.length ? [{ titulo: "Para el estilo y los extras", renglones: extrasFerre }] : []),
         { titulo: "Para prepararlo y armarlo", nota: "De las herramientas di: «Si alguien te las presta, mejor».", renglones: herr },
       ],
       secciones: [],
@@ -501,9 +579,21 @@ const Compras = (() => {
     // ----- 3. Soldador -----
     const sold = sinNulos([
       R("H-20", { id: "sol-barras", nombre: "Barra de tubo de acero de 40 × 40 × 2 mm, de 6 metros", unidad: "barras",
-        paraQue: `Con estas barras salen todos los tubos de la tabla de tubos. En total son ${coma(d.metrosTubo)} metros de tubo, con los cortes ya contados.`,
+        paraQue: `Con estas barras salen todos los tubos de 40 × 40 de la tabla de tubos. En total son ${coma(d.tubos ? d.tubos["40x40"].metros : d.metrosTubo)} metros de tubo, con los cortes ya contados.`,
         comoPedirlo: "Pide barras enteras de 6 metros. El soldador las corta en los largos de la tabla.", dibujo: ICONOS.barra,
         piezas: [] }),
+      conX ? R("T-80", { id: "sol-barras-anchas", nombre: "Barra de tubo de acero de 80 × 40 × 2 mm, de 6 metros", unidad: "barras",
+        paraQue: `Para los marcos de los costados, con la cara de 8 cm a la vista. Son ${coma(d.tubos["80x40"].metros)} metros.`,
+        comoPedirlo: "La pared de 2 mm está por confirmar con el soldador. Si no se consigue este tubo, usa la lista «Si no hay tubo de 80 × 40».", dibujo: ICONOS.barra, piezas: [] }) : null,
+      conX ? R("T-20", { id: "sol-barras-finas", nombre: "Barra de tubo de acero de 20 × 20 × 1,5 mm, de 6 metros", unidad: "barras",
+        paraQue: `Para las X y el marco de la malla. Son ${coma(d.tubos["20x20"].metros)} metros.`,
+        comoPedirlo: "El grueso de 1,5 mm está por confirmar con el soldador.", dibujo: ICONOS.barra, piezas: [] }) : null,
+      R("M-01", { id: "sol-malla", nombre: d.malla ? `Malla de metal con rombos: una tira de al menos ${cmTxt(d.malla.largo)} × ${cmTxt(d.malla.alto)} cm` : "", unidad: "metros de largo",
+        paraQue: d.malla ? `Tapa los cables por detrás. Se corta en ${d.malla.partes.length} partes de ${cmTxt(d.malla.partes[0].largo)} × ${cmTxt(d.malla.partes[0].alto)} cm (déjale 1 cm más por lado para soldarla).` : "",
+        comoPedirlo: "Pide malla expandida (de rombos) delgada. Que el soldador confirme cuál consigue.", dibujo: ICONOS.aglomerado, piezas: de(/^Malla de rombos/) }),
+      R("P-01", { id: "sol-pestanas", nombre: "Pestaña de planchuela de 40 × 3 mm con un agujero de 5 mm", unidad: "pestañas",
+        paraQue: "Se sueldan al marco de la malla: por ellas se atornilla al escritorio.",
+        comoPedirlo: "Las hace el soldador con la misma planchuela de las plaquitas.", dibujo: ICONOS.plaquita, piezas: de(/^Malla: pestaña/) }),
       R("H-21", { id: "sol-plaquitas", nombre: "Plaquita de 40 × 40 × 3 mm con agujero de 7 mm", unidad: "plaquitas",
         paraQue: "Se suelda al marco. Por su agujero entra el tornillo que sujeta la tapa.",
         comoPedirlo: "Pide plaquitas ya cortadas y con el agujero hecho; el soldador las suelda.", dibujo: ICONOS.plaquita,
@@ -518,24 +608,116 @@ const Compras = (() => {
         piezas: ["Bandeja de cables"] }) : null,
     ]);
     const marcos = [];
-    const partePrincipal = d.piezas.filter(p => (esTubo(p) || esPlaquita(p)) && p.pos[1] >= 0);
-    const parteCorta = d.piezas.filter(p => (esTubo(p) || esPlaquita(p)) && p.pos[1] < 0);
-    const dibujosDe = (piezas, titulo) => {
+    const soldada = p => (esTubo(p) || esPlaquita(p)) && !esDeMalla(p);
+    const partePrincipal = d.piezas.filter(p => soldada(p) && p.pos[1] >= 0);
+    const parteCorta = d.piezas.filter(p => soldada(p) && p.pos[1] < 0);
+    const marcoMalla = d.piezas.filter(p => esDeMalla(p) && (esTubo(p) || /pestaña/.test(p.nombre)));
+    // Las barras que van a la misma altura y con la misma letra se dicen juntas
+    const bajasTxt = bajos => {
+      const g = new Map();
+      bajos.forEach(b => {
+        const k = `${letras[b.nombre]}|${b.alto}`;
+        if (!g.has(k)) g.set(k, { letra: letras[b.nombre], alto: b.alto, donde: [] });
+        g.get(k).donde.push(lindo(b.nombre));
+      });
+      return [...g.values()].sort((a, b) => a.alto - b.alto || a.letra.localeCompare(b.letra)).map(x =>
+        `Barra ${x.letra} (${x.donde.join("; ")}): ${x.alto === 0 ? "al ras de la punta de abajo de sus patas" : `su cara de abajo a ${mmTxt(x.alto)} de la punta de abajo de la pata`}.`);
+    };
+    const huecosTxt = h => h.every(v => v === h[0])
+      ? `Arriba, los ${h.length} huecos entre un travesaño y el siguiente miden ${mmTxt(h[0])} libres cada uno.`
+      : `Arriba, los huecos entre un travesaño y el siguiente miden, en orden, ${h.map(mmTxt).join(", ")} libres.`;
+    // Cada dibujo lleva solo las piezas de un plano, para que las letras se lean
+    const planos = (piezas, esCorta) => {
+      const tubosDe = piezas.filter(esTubo);
+      const menor = e => Math.min(...tubosDe.map(p => p.pos[e])), mayor = e => Math.max(...tubosDe.map(p => p.pos[e] + p.dim[e]));
+      const x0 = menor(0), x1 = mayor(0), y0 = menor(1), y1 = mayor(1), zTope = mayor(2);
+      const esEstante = p => /^Estante/.test(p.nombre);
+      const centro = (p, e) => p.pos[e] + p.dim[e] / 2;
+      const lista = [];
+      // «dePunta» son las barras que cruzan el plano: se dibuja su corte, sin letra, para que se vea dónde apoya cada pata
+      const figura = (titulo, ps, v, dePunta = []) => {
+        if (ps.some(esTubo)) lista.push({ titulo, svg: svgVista(dePunta.concat(ps), letras, { ...VISTAS[v], titulo, sinLetra: dePunta }) });
+      };
+      figura("Marco de arriba, visto desde arriba (adelante abajo)", piezas.filter(p => !p.diagonal && !p.estante && p.pos[2] + p.dim[2] === zTope), 2);
+      if (!esCorta) {
+        const delCostado = lado => tubosDe.filter(p => !esEstante(p) && p.dim[0] < 200 && (lado < 0 ? centro(p, 0) < x0 + 100 : centro(p, 0) > x1 - 100));
+        figura("Costado izquierdo, visto de lado", delCostado(-1), 1);
+        figura("Costado derecho, visto de lado", delCostado(1), 1);
+        const atras = tubosDe.filter(p => !esEstante(p) && p.pos[1] + p.dim[1] >= y1 - 0.5);
+        figura("Lado de atrás, visto de frente", atras.filter(p => p.dim[1] < 200), 0, atras.filter(p => p.dim[1] >= 200));
+        const estante = tubosDe.filter(esEstante);
+        if (estante.length) {
+          const lado = centro(estante[0], 0) < (x0 + x1) / 2 ? -1 : 1;
+          const comparte = estante.some(p => p.nombre === "Estante: barra de afuera") ? []
+            : delCostado(lado).filter(p => /^Travesaño inferior/.test(p.nombre));
+          figura("Estante de la CPU, visto desde arriba", estante.filter(p => !/pata corta/.test(p.nombre)).concat(comparte), 2,
+            delCostado(lado).filter(p => /pata/i.test(p.nombre)));
+          figura("Estante de la CPU, visto de frente", estante.filter(p => /adelante/.test(p.nombre)), 0);
+        }
+      } else {
+        figura("La punta, vista de frente", tubosDe.filter(p => p.dim[1] < 200 && centro(p, 1) < y0 + 70), 0);
+        const lado = tubosDe.filter(p => centro(p, 0) - p.dim[0] / 2 < x0 + 0.5);
+        figura("Un lado largo, visto de lado (los dos son iguales)", lado.filter(p => p.dim[0] < 200), 1, lado.filter(p => p.dim[0] >= 200));
+        figura("Repisa de abajo, vista desde arriba", tubosDe.filter(p => /repisa|barra baja de la punta/.test(p.nombre)), 2,
+          tubosDe.filter(p => /pata/i.test(p.nombre)));
+      }
+      return lista;
+    };
+    const dibujosDe = (piezas, titulo, esCorta) => {
       const m = medidasMarco(piezas, motor().TUBO);
       return {
         titulo,
         medidas: [
           `Ancho ${mmTxt(m.ancho)}, fondo ${mmTxt(m.fondo)}, alto ${mmTxt(m.alto)}. El alto es sin la pata regulable: se mide desde la punta de abajo del tubo de la pata.`,
-          `Barras bajas: desde la punta de abajo de la pata hasta la cara de abajo de la barra, ${m.bajos.map(mmTxt).join(" y ")}.`,
-          ...(m.bajos.length > 1 ? ["La barra más baja va en los dos costados; la más alta, atrás."] : []),
-          `Entre un travesaño y el siguiente hay ${m.huecos.map(mmTxt).join(", ")} libres.`,
+          ...bajasTxt(m.bajos),
+          huecosTxt(m.huecos),
         ],
-        figuras: VISTAS.map(v => ({ titulo: v.titulo, svg: svgVista(piezas, letras, v) })),
+        figuras: planos(piezas, esCorta),
       };
     };
-    marcos.push(dibujosDe(cortaSi ? partePrincipal : d.piezas.filter(p => esTubo(p) || esPlaquita(p)),
+    marcos.push(dibujosDe(cortaSi ? partePrincipal : d.piezas.filter(soldada),
       cortaSi ? "Escritorio (la parte larga)" : "Marco completo"));
-    if (cortaSi) marcos.push(dibujosDe(parteCorta, "Parte corta (es un marco aparte)"));
+    if (cortaSi) marcos.push(dibujosDe(parteCorta, "Parte corta (es un marco aparte)", true));
+    if (marcoMalla.length) {
+      marcos.push({ titulo: "Marco de la malla (se suelda aparte y va atornillado)",
+        medidas: [`Ancho ${mmTxt(d.malla.largo)}, alto del marco ${mmTxt(d.malla.alto)}, en tubo de 20 × 20. Tiene ${d.malla.partes.length} huecos para la malla.`,
+          `En el dibujo el alto dice ${mmTxt(d.malla.alto + 20)} porque cuenta los 20 mm que las pestañas de abajo cuelgan por debajo del marco.`,
+          "La malla va soldada por puntos dentro de cada hueco.",
+          `Pestañas: ${d.compras["P-01"]}. Las 4 de abajo cuelgan 2 cm por debajo del marco; las 2 de los costados salen hacia atrás, a 10 cm del borde de abajo.`],
+        figuras: [{ titulo: "De frente", svg: svgVista(marcoMalla, letras, VISTAS[0]) }] });
+    }
+    // Lo que hay que decirle al soldador además de los largos
+    const diag = tubos(d).filter(g => g.diagonal);
+    const notasCorte = conX ? [
+      "Todos los tubos se cortan rectos (a 90°), menos las barras de las X.",
+      ...diag.map(g => `Barra ${g.letra} (de la X): ${mmTxt(g.largo)} de punta a punta, inclinada ${coma(g.angulo)}° respecto del piso. La punta que entra en una esquina lleva dos cortes: uno a ${coma(g.angulo)}° y otro a ${coma(+(90 - g.angulo).toFixed(1))}° respecto del largo del tubo.`),
+      "En cada X una barra va entera y la otra en dos mitades que llegan a ella. Córtalas 5 mm más largas y ajústalas sobre el marco ya armado.",
+    ] : ["Todos los tubos se cortan rectos (a 90°)."];
+    const lijar = sinNulos([
+      "Toda la cara de arriba del marco, donde apoya la tapa: ningún cordón sobresale.",
+      conX ? "La cara de afuera de los marcos de los costados y de las X: es lo que se ve." : "Las uniones de las patas que quedan a la vista.",
+      cortaSi ? "La cara donde se tocan los dos marcos (la de los pernos)." : null,
+      d.extras && d.extras.estante ? "La cara de arriba de las barras del estante, donde apoya la tabla." : null,
+      marcoMalla.length ? "La cara de atrás de la barra baja y de las patas, donde se apoyan las pestañas de la malla." : null,
+    ]);
+    const estanteTxt = d.extras && d.extras.estante ? [
+      "El estante tiene marco propio: la barra de adelante y la de atrás se sueldan a las dos patas del costado, con la cara de arriba a 13 cm del piso sin la pata regulable.",
+      "El lado de adentro apoya en 2 patas cortas, con su base para pata regulable, igual que las otras.",
+      `Sus 4 plaquitas van al ras de arriba: 2 en ${conX ? "la barra de afuera" : "la barra baja del costado"} y 2 en la barra de adentro, mirándose.`,
+    ] : [];
+    const alternativa = conX ? (() => {
+      const alt = fab().despiece(receta, { ...d.extras, estiloX: true }, 40);
+      const cambia = n => /Costado|de la punta|ancha/.test(n);
+      const filas = [];
+      tubos(alt).filter(g => g.tipo === "40x40").forEach(g => {
+        const donde = g.donde.filter(cambia);
+        if (donde.length) filas.push(["40 × 40", mmTxt(g.largo), String(donde.length), donde.join("; ")]);
+      });
+      tubos(alt).filter(g => g.diagonal).forEach(g =>
+        filas.push(["20 × 20 (barras de las X)", `${mmTxt(g.largo)}, inclinada ${coma(g.angulo)}°`, String(g.cantidad), g.donde.join("; ")]));
+      const barras = Object.entries(alt.tubos).map(([k, t]) => [k.replace("x", " × "), String(t.barras), `${coma(t.metros)} m`]);
+      return { filas, barras: barras.concat([["80 × 40", "0", "ninguna"]]) };
+    })() : null;
     const pernos = cortaSi ? (() => {
       const pr = d.piezas.find(p => p.nombre === "Larguero superior delantero");
       const pc = d.piezas.find(p => p.nombre === "Brazo: travesaño de unión");
@@ -544,14 +726,22 @@ const Compras = (() => {
     const soldador = {
       id: "soldador",
       titulo: "Soldador: el marco de metal",
-      frase: "Necesito este marco soldado con tubo de 40 × 40 × 2 mm, a escuadra y con las soldaduras lijadas.",
+      frase: conX ? "Necesito estos marcos soldados con tubo de 80 × 40, 40 × 40 y 20 × 20, a escuadra y con las soldaduras lijadas."
+        : "Necesito este marco soldado con tubo de 40 × 40 × 2 mm, a escuadra y con las soldaduras lijadas.",
       nota: "Aquí las medidas van en milímetros, porque así trabaja el soldador.",
       grupos: [{ renglones: sold }],
       secciones: [
         { tipo: "tabla", id: "tubos", titulo: "Tabla de tubos",
           cabeza: ["Tubo", "Cuántos", "Dónde van"],
-          filas: tubos(d).map(g => [`${g.letra}: ${mmTxt(g.largo)}`, String(g.cantidad), g.donde.join("; ")]) },
+          filas: tubos(d).map(g => [`${g.letra}: ${mmTxt(g.largo)}${conX ? `, de ${g.tipo.replace("x", " × ")}` : ""}`, String(g.cantidad), g.donde.join("; ")]) },
+        { tipo: "lista", id: "cortes-tubo", titulo: "Cómo se cortan", items: notasCorte },
         { tipo: "marcos", id: "marcos", titulo: "Dibujos del marco", marcos },
+        estanteTxt.length ? { tipo: "lista", id: "estante", titulo: "Marco del estante de la CPU", items: estanteTxt } : null,
+        { tipo: "lista", id: "lijar", titulo: "Dónde lijar plano", items: lijar },
+        alternativa ? { tipo: "tabla", id: "alternativa", titulo: "Solo si NO hay tubo de 80 × 40: estas piezas cambian",
+          cabeza: ["Tubo", "Largo", "Cuántos", "Dónde van"], filas: alternativa.filas } : null,
+        alternativa ? { tipo: "tabla", id: "alternativa-barras", titulo: "Barras de 6 m en total si no hay 80 × 40",
+          cabeza: ["Tubo", "Barras de 6 m", "Metros"], filas: alternativa.barras } : null,
         { tipo: "lista", id: "plaquitas", titulo: "Dónde se suelda cada plaquita (medidas al centro de la plaquita)",
           items: plaquitasDe(d).map(x => x.texto) },
         cortaSi ? { tipo: "lista", id: "pernos", titulo: "Los 2 pernos que unen las dos partes", items: pernos } : null,
@@ -573,9 +763,40 @@ const Compras = (() => {
     const cubre = {
       cortes: cortes.reduce((a, t) => a.concat(t.piezas), []),
       tubos: tubos(d).reduce((a, g) => a.concat(g.piezas), []),
-      soldador: orejas.map(p => p.nombre).concat(bandeja ? ["Bandeja de cables"] : []),
+      soldador: orejas.map(p => p.nombre).concat(bandeja ? ["Bandeja de cables"] : [], de(/^Malla de rombos|^Malla: pestaña/)),
+      ferreteria: extrasFerre.reduce((a, r) => a.concat(r.piezas), []),
     };
     return { maderera, ferreteria, soldador, cubre };
+  }
+
+  // «Pide precio por los dos»: una hoja para que el soldador ponga su precio en cada estilo.
+  function hojaPrecio(receta, extras) {
+    const c = fab().comparar(receta, extras);
+    const s = c.sencillo, x = c.x;
+    const m = v => `${coma(v)} m`;
+    const fila = (t, a, b) => [t, a, b];
+    const de = (q, k) => (q.tubos[k] ? `${m(q.tubos[k].metros)} (${q.tubos[k].barras} ${q.tubos[k].barras === 1 ? "barra" : "barras"})` : "no lleva");
+    const masMetros = Math.round((x.metros - s.metros) * 10) / 10;
+    const barrasDe = q => Object.values(q.tubos).reduce((a, t) => a + t.barras, 0);
+    const barrasMas = barrasDe(x) - barrasDe(s);
+    return {
+      datos: c,
+      resumen: `«Con X y malla» lleva ${m(masMetros)} más de tubo que «Sencillo» (${Math.round(masMetros * 100 / s.metros)} % más), ${barrasMas} ${barrasMas === 1 ? "barra" : "barras"} de 6 m más, ${x.uniones - s.uniones} uniones soldadas más, unos ${x.kg - s.kg} kg más de tubo y la malla.`,
+      filas: [
+        fila("Tubo de 40 × 40", de(s, "40x40"), de(x, "40x40")),
+        fila("Tubo de 80 × 40", de(s, "80x40"), de(x, "80x40")),
+        fila("Tubo de 20 × 20", de(s, "20x20"), de(x, "20x20")),
+        fila("Total de tubo", m(s.metros), m(x.metros)),
+        fila("Piezas de tubo que cortar", String(s.piezas), String(x.piezas)),
+        fila("Plaquitas", String(s.plaquitas), String(x.plaquitas)),
+        fila("Uniones soldadas (aprox.)", String(s.uniones), String(x.uniones)),
+        fila("Kilos de tubo (aprox.)", `${s.kg} kg`, `${x.kg} kg`),
+        fila("Malla de rombos", "no lleva", x.malla ? `${cmTxt(x.malla.largo)} × ${cmTxt(x.malla.alto)} cm` : "no lleva"),
+        fila("Precio del soldador, con material", "", ""),
+        fila("Precio del soldador, solo trabajo", "", ""),
+        fila("Cuántos días tarda", "", ""),
+      ],
+    };
   }
 
   // ---------- Pantalla ----------
@@ -645,14 +866,25 @@ const Compras = (() => {
 </section>`;
   }
 
-  function pantallaHtml(H, marcas) {
-    const pestanas = ORDEN.map((k, i) => `<button type="button" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" class="pestana" data-hoja="${k}">${PESTANA[k]}</button>`).join("");
+  function precioHtml(p) {
+    return `<section class="hoja" role="tabpanel" id="panel-precio" aria-labelledby="tab-precio" hidden>
+  <header class="hoja-cabeza"><h2>Pide precio por los dos estilos</h2><p class="frase"><span class="frase-quien">Para decir al llegar:</span> «Deme precio por estos dos escritorios de metal, el mismo tamaño, con lo que lleva cada uno.»</p>
+  <p class="nota">${esc(p.resumen)}</p></header>
+  <section class="bloque"><div class="tabla-wrap"><table class="tabla"><thead><tr><th scope="col">Qué lleva</th><th scope="col">Sencillo</th><th scope="col">Con X y malla</th></tr></thead><tbody>${
+    p.filas.map(f => `<tr>${f.map((x, i) => (i && !x ? '<td style="height:2.6em">________</td>' : `<td>${esc(x)}</td>`)).join("")}</tr>`).join("")
+  }</tbody></table></div><p class="nota">Las medidas y los dibujos están en la hoja «Soldador» de cada estilo. Cambia el estilo en «Mi mueble» para imprimir la otra.</p></section>
+</section>`;
+  }
+
+  function pantallaHtml(H, marcas, precio) {
+    const hojasVistas = precio ? ORDEN.concat("precio") : ORDEN;
+    const pestanas = hojasVistas.map((k, i) => `<button type="button" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" class="pestana" data-hoja="${k}">${PESTANA[k] || "Precio por los dos"}</button>`).join("");
     return `<div class="compras-cuerpo">
   <h1 class="compras-titulo">Qué comprar</h1>
   <p class="compras-intro">Son tres lugares. Lleva la hoja de cada uno.</p>
   <p class="compras-sinprecio">Todavía no tengo precios de tu zona: anótalos en la hoja cuando preguntes.</p>
   <div class="compras-pestanas" role="tablist" aria-label="Lugares a donde ir">${pestanas}</div>
-  ${ORDEN.map(k => panelHtml(H[k], marcas)).join("")}
+  ${ORDEN.map(k => panelHtml(H[k], marcas)).join("")}${precio ? precioHtml(precio) : ""}
 </div>
 <div class="compras-pie">
   <button type="button" class="btn-principal" id="compras-imprimir">Imprimir esta hoja</button>
@@ -664,9 +896,11 @@ const Compras = (() => {
   // op: {receta, metal, d, alVolver, hoja}. Dibuja la pantalla dentro de «contenedor».
   function montar(contenedor, op) {
     const H = hojas(op.receta, op.metal, op.d);
-    contenedor.innerHTML = pantallaHtml(H, leerMarcas());
+    const precio = op.extras ? hojaPrecio(op.receta, op.extras) : null;
+    contenedor.innerHTML = pantallaHtml(H, leerMarcas(), precio);
+    const todas = precio ? ORDEN.concat("precio") : ORDEN;
     const elegir = (k, conFoco) => {
-      ORDEN.forEach(j => {
+      todas.forEach(j => {
         const activa = j === k;
         contenedor.querySelector(`#panel-${j}`).hidden = !activa;
         const pestana = contenedor.querySelector(`#tab-${j}`);
@@ -678,11 +912,11 @@ const Compras = (() => {
     contenedor.querySelectorAll('[role="tab"]').forEach(t => {
       t.addEventListener("click", () => elegir(t.dataset.hoja, false));
       t.addEventListener("keydown", e => {
-        const i = ORDEN.indexOf(t.dataset.hoja);
+        const i = todas.indexOf(t.dataset.hoja);
         let j = null;
-        if (e.key === "ArrowRight") j = (i + 1) % ORDEN.length;
-        if (e.key === "ArrowLeft") j = (i + ORDEN.length - 1) % ORDEN.length;
-        if (j !== null) { e.preventDefault(); elegir(ORDEN[j], true); }
+        if (e.key === "ArrowRight") j = (i + 1) % todas.length;
+        if (e.key === "ArrowLeft") j = (i + todas.length - 1) % todas.length;
+        if (j !== null) { e.preventDefault(); elegir(todas[j], true); }
       });
     });
     contenedor.querySelectorAll('input[type="checkbox"][data-clave]').forEach(cb => {
@@ -694,6 +928,6 @@ const Compras = (() => {
     elegir(op.hoja || "maderera", false);
   }
 
-  return { hojas, planoPlaca, tubos, plaquitas: plaquitasDe, montar, PLACA, ORDEN };
+  return { hojas, hojaPrecio, planoPlaca, cortes: cortesDe, tubos, plaquitas: plaquitasDe, montar, PLACA, ORDEN };
 })();
 if (typeof module !== "undefined") module.exports = Compras;

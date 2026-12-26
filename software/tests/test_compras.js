@@ -66,14 +66,18 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
     else if (Array.isArray(v)) { if (v.length === 3 && v.every(x => typeof x === "string")) filas.push(v); v.forEach(junta); }
     else if (v && typeof v === "object") Object.values(v).forEach(junta);
   })(H);
-  const vistas = svgs.filter(x => /aria-label="(De frente|De costado|Desde arriba)/.test(x));
-  verifica(vistas.length === (receta.brazo ? 6 : 3), `${nombre}: ${vistas.length} vistas del marco`);
-  vistas.forEach((v, k) => {
+  // Un dibujo por plano: cada marco trae arriba, los dos costados (o la punta y un lado) y atrás
+  const titulo = v => v.match(/aria-label="([^"]*)"/)[1];
+  const planos = ["Marco de arriba", "Costado izquierdo", "Costado derecho", "Lado de atrás"]
+    .concat(receta.brazo ? ["La punta", "Un lado largo"] : []);
+  planos.forEach(p => verifica(svgs.filter(v => titulo(v).startsWith(p)).length >= 1, `${nombre}: falta el dibujo «${p}»`));
+  svgs.forEach(v => {
     const c = [...v.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g)].map(m => m.slice(1).map(Number));
-    c.forEach((q, i) => c.slice(i + 1).forEach(o => verifica(Math.hypot(q[0] - o[0], q[1] - o[1]) > q[2] * 1.5, `${nombre}: vista ${k + 1}, dos letras encimadas`)));
+    c.forEach((q, i) => c.slice(i + 1).forEach(o => verifica(Math.hypot(q[0] - o[0], q[1] - o[1]) >= q[2] * 2, `${nombre}: ${titulo(v)}, dos letras encimadas`)));
   });
   const larga = filas.find(f => /Parte corta: barra larga/.test(f[2]));
-  if (receta.brazo) verifica(larga && vistas[4].includes(`>${larga[0][0]}</text>`), `${nombre}: de costado falta la letra de la barra larga`);
+  if (receta.brazo) verifica(larga && svgs.some(v => titulo(v).startsWith("Un lado largo") && v.includes(`>${larga[0][0]}</text>`)),
+    `${nombre}: de costado falta la letra de la barra larga`);
   const ctx = nombre;
 
   // 1. Cantidades: cada clave de d.compras en exactamente una hoja, con la misma cantidad
@@ -137,16 +141,15 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
 
   // 5. Altura de las barras bajas: desde la punta de abajo de la pata (pos[2] menos ALTO_NIVELADOR)
   const marcos = H.soldador.secciones.find(s => s.id === "marcos").marcos;
-  const bajosDe = piezas => [...new Set(piezas.filter(p => esTubo(p) && /inferior|barra baja/i.test(p.nombre))
-    .map(p => Math.round(p.pos[2] - ALTO_NIVELADOR)))].sort((a, b) => a - b);
-  const principal = d.piezas.filter(p => (esTubo(p) || esPlaquita(p)) && p.pos[1] >= 0);
-  const esperadoP = `Barras bajas: desde la punta de abajo de la pata hasta la cara de abajo de la barra, ${bajosDe(principal).map(v => `${v} mm`).join(" y ")}.`;
-  verifica(marcos[0].medidas.includes(esperadoP), `${ctx}: falta «${esperadoP}»`);
-  if (receta.brazo) {
-    const corta = d.piezas.filter(p => (esTubo(p) || esPlaquita(p)) && p.pos[1] < 0);
-    const esperadoC = `Barras bajas: desde la punta de abajo de la pata hasta la cara de abajo de la barra, ${bajosDe(corta).map(v => `${v} mm`).join(" y ")}.`;
-    verifica(marcos[1].medidas.includes(esperadoC), `${ctx}: falta en la parte corta «${esperadoC}»`);
-  }
+  // Cada barra baja se dice con su letra y su altura
+  const grupos = Compras.tubos(d);
+  const revisaBajas = (marco, piezas, donde) => piezas.filter(p => esTubo(p) && /inferior|barra baja/i.test(p.nombre)).forEach(p => {
+    const letra = grupos.find(g => g.piezas.includes(p.nombre)).letra, alto = Math.round(p.pos[2] - ALTO_NIVELADOR);
+    const medida = alto === 0 ? "al ras" : `a ${alto} mm`;
+    verifica(marco.medidas.some(t => t.startsWith(`Barra ${letra} (`) && t.includes(medida)), `${ctx}: ${donde} falta la barra ${letra} ${medida}`);
+  });
+  revisaBajas(marcos[0], d.piezas.filter(p => (esTubo(p) || esPlaquita(p)) && p.pos[1] >= 0), "parte larga:");
+  if (receta.brazo) revisaBajas(marcos[1], d.piezas.filter(p => (esTubo(p) || esPlaquita(p)) && p.pos[1] < 0), "parte corta:");
   verifica(marcos.every(m => m.medidas.some(t => t.includes("sin la pata regulable"))), `${ctx}: falta «sin la pata regulable»`);
 
   // 6. Plaquitas: medidas contra las posiciones reales

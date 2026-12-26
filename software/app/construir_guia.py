@@ -3,7 +3,7 @@
 Uso:  python software/app/construir_guia.py
 
 Toma software/app/guia_fuente.html, reemplaza los marcadores __THREE_JS__,
-__MOTOR_METAL__, __ESTILO_X__, __COMPRAS_JS__, __COMPRAS_CSS__, __ARMADO_JS__,
+__MOTOR_METAL__, __ESTILO_X__, __FABRICACION__, __COMPRAS_JS__, __COMPRAS_CSS__, __ARMADO_JS__,
 __ARMADO_PANTALLA_JS__, __ARMADO_CSS__, __PASOS3D_JS__, __PASOS3D_CSS__,
 __LETRA_400__ y __LETRA_700__ (como data:font/woff2;base64) y
 genera MI_ESCRITORIO.html en la raíz del repo. Si un marcador no aparece
@@ -19,6 +19,7 @@ FUENTE = APP / "guia_fuente.html"
 THREE = RAIZ / "software" / "salidas" / "recursos" / "three.min.js"
 MOTOR = APP / "motor_metal.js"
 ESTILO_X = APP / "estilo_x.js"
+FABRICACION = APP / "fabricacion.js"
 COMPRAS_JS = APP / "compras.js"
 COMPRAS_CSS = APP / "compras.css"
 ARMADO_JS = APP / "armado.js"
@@ -42,6 +43,7 @@ def construir():
         "__THREE_JS__": THREE.read_text(encoding="utf-8"),
         "__MOTOR_METAL__": MOTOR.read_text(encoding="utf-8"),
         "__ESTILO_X__": ESTILO_X.read_text(encoding="utf-8"),
+        "__FABRICACION__": FABRICACION.read_text(encoding="utf-8"),
         "__COMPRAS_JS__": COMPRAS_JS.read_text(encoding="utf-8"),
         "__COMPRAS_CSS__": COMPRAS_CSS.read_text(encoding="utf-8"),
         "__ARMADO_JS__": ARMADO_JS.read_text(encoding="utf-8"),

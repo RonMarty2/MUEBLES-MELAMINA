@@ -64,7 +64,14 @@ function revisar(etq, r, extras) {
   const unidas = new Set(metal.filter(p => /[Pp]ata/.test(p.nombre)));
   for (const p of unidas) metal.forEach(q => { if (!unidas.has(q) && seTocan(p, q)) unidas.add(q); });
   metal.forEach(p => ok(unidas.has(p), `${etq}: «${p.nombre}» flota`));
-  diagonales.forEach(g => g.puntos.forEach(q => ok(metal.some(c => c.marco === g.marco && puntoToca(q, c)), `${etq}: punta de «${g.nombre}» suelta`)));
+  // Una mitad de la X termina contra la barra entera de su mismo marco: se comprueba la distancia a su eje
+  const enLaEntera = (g, q) => {
+    if (!/X mitad/.test(g.nombre)) return false;
+    const [u, v] = diagonales.find(h => h.marco === g.marco && /X entera/.test(h.nombre)).puntos;
+    const w = v.map((x, i) => x - u[i]), k = w.reduce((s, x, i) => s + x * (q[i] - u[i]), 0) / w.reduce((s, x) => s + x * x, 0);
+    return k > 0 && k < 1 && Math.hypot(...w.map((x, i) => u[i] + x * k - q[i])) <= g.grosor / 2 + E;
+  };
+  diagonales.forEach(g => g.puntos.forEach(q => ok(metal.some(c => c.marco === g.marco && puntoToca(q, c)) || enLaEntera(g, q), `${etq}: punta de «${g.nombre}» suelta`)));
   cajas.filter(p => ["melamina", "luz", "escuadra", "cpu", "nas", "planta"].includes(p.material) && p.nuevo).forEach(p =>
     ok(p.nombre === "Repisa de pared" || cajas.some(q => q !== p && seTocan(p, q)) || p.pos[2] === 0 ||
        (p.nombre === "Luz LED" && !extras.elevador), `${etq}: «${p.nombre}» no se apoya en nada`));

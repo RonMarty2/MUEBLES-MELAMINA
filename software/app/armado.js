@@ -6,6 +6,8 @@ const Armado = (() => {
   "use strict";
   const motor = () => (typeof MotorMetal !== "undefined" ? MotorMetal : require("./motor_metal.js"));
 
+  const fab = () => (typeof Fabricacion !== "undefined" ? Fabricacion : require("./fabricacion.js"));
+
   // Datos de los herrajes y herramientas (no salen del despiece)
   const HONDO_TUERCA = 14, BROCA_AGRANDAR = 10, LARGO_PERNO = 100, LLAVE = 13, CABLE_M = 3, TOLERANCIA = 2;
 
@@ -22,7 +24,18 @@ const Armado = (() => {
   const caja = (p, inv) => {
     const [x, y, z] = p.pos, [dx, dy, dz] = p.dim;
     const y0 = inv ? -(y + dy) : y, z0 = inv ? -(z + dz) : z;       // media vuelta sobre el eje x
-    return { nombre: p.nombre, x0: x, x1: x + dx, y0, y1: y0 + dy, z0, z1: z0 + dz };
+    return { nombre: p.nombre, x0: x, x1: x + dx, y0, y1: y0 + dy, z0, z1: z0 + dz, barra: p.diagonal ? p : null };
+  };
+
+  // Una diagonal no es su caja: se dibuja como una cinta del ancho del tubo, de punta a punta
+  const cinta = (c, s, inv) => {
+    const [a, b] = c.barra.puntos, u = [0, 1, 2].map(i => b[i] - a[i]), l = Math.hypot(...u);
+    const n = a[0] === b[0] ? [0, -u[2] / l, u[1] / l] : [-u[2] / l, 0, u[0] / l];
+    const r = c.barra.grosor / 2;
+    return [[a, 1], [b, 1], [b, -1], [a, -1]].map(([q, k]) => {
+      const [x, y, z] = [0, 1, 2].map(i => q[i] + n[i] * r * k);
+      return proyectar(x, inv ? -y : y, inv ? -z : z, s);
+    });
   };
 
   // Contorno en pantalla (envolvente convexa de las 8 esquinas)
@@ -149,7 +162,7 @@ const Armado = (() => {
     }).join("");
     // Manta o cartones debajo, para que las partes sueltas no parezcan flotar
     const pisos = (op.pisos || []).map(f => poli("iso-pared", [[f.x0, f.y0, f.z], [f.x1, f.y0, f.z], [f.x1, f.y1, f.z], [f.x0, f.y1, f.z]].map(pantalla))).join("");
-    const real = new Map(op.real ? piezas.map(p => [p.nombre, esTabla(p) ? " iso-tabla" : " iso-metal"]) : []);
+    const real = new Map(op.real ? piezas.filter(p => p.extra !== "led").map(p => [p.nombre, esTabla(p) ? " iso-tabla" : " iso-metal"]) : []);
     // Piezas que un tubo de adelante tapa: se marcan encima con rayitas
     const dentroDe = (pt, poligono) => {
       const g = poligono.map((a, i) => { const b = poligono[(i + 1) % poligono.length]; return (b[0] - a[0]) * (pt[1] - a[1]) - (b[1] - a[1]) * (pt[0] - a[0]); });
@@ -163,7 +176,7 @@ const Armado = (() => {
     }).join("");
     const grupos = muros + pisos + orden.map(c => {
       const extra = real.has(c.nombre) ? real.get(c.nombre) : fantasma.has(c.nombre) ? " iso-fantasma" : resaltar.has(c.nombre) ? " iso-resaltada" : "";
-      const polis = caras(c, s).map(([clase, pts]) => {
+      const polis = (c.barra ? [["iso-frente", cinta(c, s, inv)]] : caras(c, s)).map(([clase, pts]) => {
         pts.forEach(p => sumar(geo, p[0], p[1], p[0], p[1]));
         return `<polygon class="${clase}${extra}" points="${pts.map(p => `${num(p[0])},${num(p[1])}`).join(" ")}"/>`;
       });
@@ -334,7 +347,7 @@ const Armado = (() => {
 
   // Medidas de afuera del marco del escritorio (sin la parte corta)
   function marcoDe(d) {
-    const t = d.piezas.filter(p => p.material === motor().MATERIAL_TUBO && !/^Brazo: /.test(p.nombre));
+    const t = d.piezas.filter(p => /^Tubo/.test(p.material) && !/^Brazo: /.test(p.nombre) && p.extra !== "malla");
     const de = i => Math.max(...t.map(p => p.pos[i] + p.dim[i])) - Math.min(...t.map(p => p.pos[i]));
     return { largo: de(0), fondo: de(1), diagonal: Math.hypot(de(0), de(1)) };
   }
@@ -367,10 +380,12 @@ const Armado = (() => {
   // Todo lo que se reparte del despiece, una sola vez
   function partes(d) {
     const corta = Boolean(d.brazo);
-    const tubos = d.piezas.filter(p => p.material === motor().MATERIAL_TUBO);
+    const tubos = d.piezas.filter(p => /^Tubo/.test(p.material) && p.extra !== "malla");
     const plaquitas = d.piezas.filter(p => /^Oreja/.test(p.nombre));
     const deCorta = p => (/^Oreja/.test(p.nombre) ? p.pos[1] < -20.5 : /^Brazo: /.test(p.nombre));
-    const tablas = d.piezas.filter(esTabla);
+    const tablas = d.piezas.filter(p => esTabla(p) && !p.extra);
+    const de = k => d.piezas.filter(p => p.extra === k);
+    const extra = { estante: de("estante"), elevador: de("elevador"), led: de("led"), repisaPared: de("repisaPared"), malla: de("malla") };
     const repisa = tablas.filter(p => /repisa/.test(p.nombre));
     const tapa = tablas.filter(p => !deCorta(p));
     const tapaCorta = tablas.filter(p => deCorta(p) && !/repisa/.test(p.nombre));
@@ -383,21 +398,14 @@ const Armado = (() => {
       corta, tubos, plaquitas, tablas, repisa, tapa, tapaCorta, bandeja, marco, marcoCorto,
       hTapa: enTablas(tapa), hCorta: enTablas(tapaCorta), hRepisa: enTablas(repisa),
       cables: d.perforaciones.filter(h => h.diametro >= 20),
-      patas: tubos.filter(p => /[Pp]ata/.test(p.nombre)),
+      patas: tubos.filter(p => !p.diagonal && /[Pp]ata/.test(p.nombre)),
+      extra, hEstante: enTablas(extra.estante), diagonales: tubos.filter(p => p.diagonal),
     };
   }
 
   // Dónde va cada tapón: en las puntas abiertas que no tocan otro tubo
   function tapones(d) {
-    const t = d.piezas.filter(p => p.material === motor().MATERIAL_TUBO);
-    const puntos = [];
-    const medio = (p, i) => p.pos[i] + p.dim[i] / 2;
-    t.filter(p => /^Larguero superior/.test(p.nombre)).forEach(p => {
-      for (const x of [p.pos[0], p.pos[0] + p.dim[0]]) puntos.push([x, medio(p, 1), medio(p, 2)]);
-    });
-    t.filter(p => /^Brazo: barra larga/.test(p.nombre)).forEach(p => puntos.push([medio(p, 0), p.pos[1], medio(p, 2)]));
-    t.filter(p => /^Brazo: soporte/.test(p.nombre)).forEach(p => puntos.push([medio(p, 0), p.pos[1] + p.dim[1], medio(p, 2)]));
-    return puntos;
+    return fab().puntas(d).map(q => q.pos);
   }
 
   const numerados = lista => lista.map((pos, i) => ({ pos, n: String(i + 1) }));
@@ -419,7 +427,11 @@ const Armado = (() => {
     const hoyos = q.cables.map(h => ({ x: h.x, y: h.y, r: h.diametro / 2, en: nombres(q.tapa.concat(q.tapaCorta).filter(p => h.x > p.pos[0] && h.x < p.pos[0] + p.dim[0] && h.y > p.pos[1] && h.y < p.pos[1] + p.dim[1])) }));
     const dibujo = (piezas, op) => iso(piezas, Object.assign({ lado, hoyos }, op));
     // Las paredes tocan el borde de la tapa; el marco queda 2 cm más adentro
-    const xLado = lado > 0 ? tablaV.pos[0] + tablaV.dim[0] : tablaV.pos[0], yFondo = tablaV.pos[1] + tablaV.dim[1], altoPared = zMarco + 250;
+    const xLado = lado > 0 ? tablaV.pos[0] + tablaV.dim[0] : tablaV.pos[0], yFondo = tablaV.pos[1] + tablaV.dim[1], altoPared = Math.max(zMarco + 250, ...q.extra.repisaPared.map(p => p.pos[2] + p.dim[2] + 100));
+    const conX = d.estilo === "x", conEstante = q.extra.estante.length > 0, conMalla = q.extra.malla.length > 0;
+    const pestanas = q.extra.malla.filter(p => /pestaña/.test(p.nombre));
+    const tablasExtra = d.piezas.filter(p => p.extra && esTabla(p));
+    const medidasTabla = p => { const m = [...p.dim].sort((a, b) => b - a); return `${cmTxt(m[0])} × ${cmTxt(m[1])} cm`; };
     const paredes = Object.assign({ x0: tablaV.pos[0], x1: tablaV.pos[0] + tablaV.dim[0], y: yFondo, alto: altoPared },
       L ? { costado: xLado, frente: -d.brazo.largo } : {});
     const enPared = { pos: [d.pared.larga / 2, yFondo, altoPared - 90], texto: "pared" };
@@ -471,7 +483,7 @@ const Armado = (() => {
     preparar.push(paso({
       id: "tablas", titulo: "Revisa las tablas de la maderera",
       agarra: q.tablas.filter(p => !(doble && /la de abajo/.test(nombreTabla(p.nombre)))).map(p => ag(`${nombreTabla(p.nombre).replace(/, la de arriba.*$/, " (dos capas ya pegadas)")}: ${cmTxt(Math.max(p.dim[0], p.dim[1]))} × ${cmTxt(Math.min(p.dim[0], p.dim[1]))} cm`, 1))
-        .concat([ag("Metro")]),
+        .concat(tablasExtra.map(p => ag(`${p.nombre.replace(/ \d$/, "")}: ${medidasTabla(p)}`, 1)), [ag("Metro")]),
       donde: "Sobre la manta, con el color hacia arriba.",
       como: [
         "Mide largo y ancho de cada una y compáralos con la lista.",
@@ -492,24 +504,30 @@ const Armado = (() => {
 
     // P3
     const usaMarco = { "H-20": H["H-20"], "H-21": H["H-21"], "H-27": H["H-27"] };
-    if (conBandeja) { usaMarco["H-29"] = H["H-29"]; usaMarco["H-30"] = H["H-30"]; }
+    const tornillosBandeja = (H["H-30"] || 0) - pestanas.length;
+    if (conBandeja) { usaMarco["H-29"] = H["H-29"]; usaMarco["H-30"] = tornillosBandeja; }
+    ["T-80", "T-20", "M-01", "P-01"].forEach(c => { if (H[c]) usaMarco[c] = H[c]; });
     preparar.push(paso({
       id: "marco", titulo: "Revisa el marco antes de pagarle al soldador", ayuda: true,
-      agarra: [ag("Marco del escritorio", 1)].concat(L ? [ag("Marco de la parte corta", 1)] : [], [ag("Metro")]),
+      agarra: [ag("Marco del escritorio", 1)].concat(L ? [ag("Marco de la parte corta", 1)] : [],
+        conMalla ? [ag("Marco de la malla", 1)] : [], [ag("Metro")]),
       donde: "En un piso parejo.",
       como: [
-        "Para el marco del escritorio sobre sus 4 patas y empújalo de una esquina: no debe bailar.",
+        "Para el marco del escritorio sobre sus patas y empújalo de una esquina: no debe bailar.",
+        conEstante && "Mira las 2 patas cortas del estante: llegan al piso igual que las otras, ninguna queda en el aire.",
+        conX && "Mira las X: cada una tiene una barra entera y la otra en dos mitades, bien pegadas en el medio.",
+        conMalla && "Mira el marco de la malla: la malla está soldada en sus huecos, sin puntas sueltas, y tiene sus 6 pestañas.",
         "Mide de esquina a esquina, en cruz (las diagonales): las dos medidas deben ser iguales.",
         `Cuenta las plaquitas (cuadraditos de metal con un agujero): son ${H["H-21"]}.`,
         "Pasa la mano con cuidado por las soldaduras: deben estar lisas.",
-        conBandeja && `La bandeja de los cables viene atornillada debajo de la barra de atrás con ${H["H-30"]} tornillos.`,
+        conBandeja && `La bandeja de los cables viene atornillada debajo de la barra de atrás con ${tornillosBandeja} tornillos.`,
         "Debajo de cada pata hay una base con rosca, donde entra la pata regulable.",
         L && "La parte corta tiene solo 2 patas y no se para sola: que alguien la sostenga.",
       ],
       queda: `No baila, las dos diagonales iguales (hasta ${TOLERANCIA} mm), nada filoso.`,
       mal: [si("baila o las diagonales no son iguales", "que lo corrija el soldador antes de pintar; después ya no se puede enderezar."),
         si("falta una plaquita", "que la suelde ahora.")],
-      piezas: nombres(marcos), usa: usaMarco,
+      piezas: nombres(marcos.concat(q.extra.malla)), usa: usaMarco,
       dibujos: [dib("Cada punto rojo es una plaquita", iso(sueltos, { lado, resaltar: nombres(q.plaquitas), puntos: sueltos.filter(p => q.plaquitas.some(o => o.nombre === p.nombre)).map(p => ({ n: "", pos: [p.pos[0] + p.dim[0] / 2, p.pos[1] + p.dim[1] / 2, p.pos[2] + p.dim[2]] })), etiqueta: "El marco de metal con las plaquitas resaltadas" })),
         dib("Cómo medir en cruz", detalleDiagonales(d))],
     }));
@@ -541,6 +559,7 @@ const Armado = (() => {
         "Pon el marco boca abajo sobre los cartones. En cada mano (cada capa de pintura) pinta primero así; cuando seque, dalo vuelta entre dos y pinta lo que falta.",
         L && "La parte corta no se para sola: apoya la punta sin patas sobre algo firme tapado con cartón, como una silla.",
         conBandeja && "La bandeja de los cables se pinta puesta, no la saques.",
+        conMalla && "Pinta también el marco de la malla, aparte, acostado sobre los cartones: la brocha con poca pintura para no tapar los rombos.",
         "Da una mano de pintura anticorrosiva (la que evita el óxido) y espera lo que dice la lata.",
         "Da dos manos finas de esmalte (la pintura del color), esperando entre una y otra.",
         "Mientras esperas, lava la brocha con el diluyente: si se seca con pintura, ya no sirve.",
@@ -555,16 +574,21 @@ const Armado = (() => {
     }));
 
     // P6
+    const otrosTapones = [["T-25", "80 × 40"], ["T-22", "20 × 20"]].filter(([c]) => H[c]);
+    const propios = conX || conEstante;
     preparar.push(paso({
       id: "tapones", titulo: "Tapa las puntas abiertas de los tubos",
-      agarra: [ag("Tapones de plástico", H["H-25"]), ag("Un trapo"), ag("Un martillo (si es de goma, mejor)")],
-      donde: "4 en las dos puntas de las barras de arriba de adelante y de atrás del escritorio" +
+      agarra: [ag(otrosTapones.length ? "Tapones de plástico de 40 × 40" : "Tapones de plástico", H["H-25"])]
+        .concat(otrosTapones.map(([c, m]) => ag(`Tapones de plástico de ${m}`, H[c])), [ag("Un trapo"), ag("Un martillo (si es de goma, mejor)")]),
+      donde: propios ? "En cada número del dibujo: es una punta de tubo que queda abierta." +
+        (H["T-25"] ? " Los de 80 × 40 van en las dos puntas de la barra de arriba de cada costado." : "") +
+        (L ? " En las puntas que se pegan al otro marco NO va tapón." : "") : "4 en las dos puntas de las barras de arriba de adelante y de atrás del escritorio" +
         (L ? "; 2 en la punta de la parte corta (las barras largas, en el lado de las patas); 2 en los soportes de la repisa, en la punta que no toca la pata. En las otras 2 puntas de las barras largas, las que se pegan al escritorio, NO va tapón: ahí los tubos se tocan y estorbaría." : "."),
       como: ["Apoya el tapón.", "Empújalo con la palma.", "Si cuesta, pon el trapo encima y dale golpes suaves con el martillo."],
       queda: "Tapón al ras, no se ve el hueco.",
       mal: [si("queda flojo", "un poco de cinta de papel alrededor de la parte que entra.")],
-      piezas: nombres(q.tubos.filter(p => /^Larguero superior|^Brazo: (barra larga|soporte)/.test(p.nombre))),
-      usa: { "H-25": H["H-25"] },
+      piezas: [...new Set(fab().puntas(d).map(x => x.tubo))],
+      usa: Object.fromEntries([["H-25", H["H-25"]]].concat(otrosTapones.map(([c]) => [c, H[c]]))),
       dibujos: [dib("Un número en cada punta", iso(sueltos, { lado, puntos: numerados(tapones(d).map(sueltoPunto)), etiqueta: "El marco con un número en cada punta que lleva tapón" }))],
     }));
 
@@ -636,6 +660,49 @@ const Armado = (() => {
       }));
     }
 
+    if (conEstante) {
+      const tabla = q.extra.estante[0];
+      preparar.push(paso({
+        id: "tuercas-estante", titulo: "Pon las tuercas en la tabla del estante", ayuda: true,
+        agarra: [ag("La tabla del estante de la CPU"), ag("El marco del escritorio"), tuercasAg(q.hEstante.length)].concat(herramientas),
+        donde: "En la cara de abajo de la tabla del estante.",
+        como: ["Pon la tabla en su lugar, sobre el marquito del estante, derecha y pareja.",
+          `Alguien la sostiene. Marca desde abajo por el agujero de las ${q.hEstante.length} plaquitas.`,
+          "Quita la tabla y ponla boca abajo sobre la manta.", ponerBroca, girar, ...agujerear.slice(2)],
+        queda: `${q.hEstante.length} tuercas al ras y la cara de arriba sin ningún agujero nuevo.`,
+        mal: [malTuercas[0], si("una marca quedó corrida", "vuelve a poner la tabla en su lugar y marca otra vez antes de agujerear.")],
+        cuidado: `Ponte los lentes. La tabla tiene solo ${cmTxt(tabla.dim[2])} cm: no pases la cinta.`,
+        porque: "Así el estante se puede sacar sin gastar la madera.",
+        usa: { "H-22": q.hEstante.length },
+        dibujos: [dib("La tabla del estante sobre su marquito", dibujo(q.marco.concat(q.extra.estante), { resaltar: nombres(q.extra.estante), etiqueta: "El marco con la tabla del estante resaltada" })),
+          dib("La tuerca y la broca", detalleTuerca(tabla.dim[2]))],
+      }));
+    }
+
+    if (q.extra.elevador.length) {
+      const tablas = q.extra.elevador.filter(esTabla), escuadras = q.extra.elevador.filter(p => !esTabla(p));
+      preparar.push(paso({
+        id: "armar-elevador", titulo: "Arma el elevador de los monitores", ayuda: true,
+        agarra: [ag("La tabla larga del elevador", 1), ag("Apoyos (las 4 tablas cortas)", 4), ag("La tira de atrás (travesaño)", 1),
+          ag("Escuadras chicas", H["E-01"]), ag("Tornillos de 14 mm", H["E-02"]), ag("Topes de fieltro", H["E-03"]),
+          ag("Lentes de protección"), ag("Taladro o destornillador"), ag("Lápiz"), ag("Metro")],
+        donde: "Sobre la manta, con la tabla larga boca abajo.",
+        como: ["Pon la tabla larga boca abajo.",
+          "Marca dónde va cada apoyo: uno al ras en cada punta y dos repartidos parejo en el medio.",
+          "Para cada apoyo parado en su marca y pon sus 2 escuadras. Atornilla primero a la tabla larga y después al apoyo.",
+          "Acuesta la tira de atrás detrás de los 4 apoyos, al ras del borde de la tabla larga. Sujétala con una escuadra a cada apoyo y 3 a la tabla larga.",
+          "Dalo vuelta y pega un tope de fieltro debajo de cada apoyo."],
+        queda: "Las 4 patas apoyan a la vez y no se mueve de costado.",
+        mal: [si("se bambolea de costado", "afloja las escuadras de atrás, pon los apoyos derechos y aprieta otra vez."),
+          si("un tornillo asoma del otro lado", "sácalo: es más largo de 14 mm.")],
+        cuidado: "Ponte los lentes. Usa solo los tornillos de 14 mm: uno más largo atraviesa la cara que se ve.",
+        porque: "La tira de atrás es la que no deja que se venza de costado.",
+        piezas: nombres(q.extra.elevador), usa: { "E-01": H["E-01"], "E-02": H["E-02"], "E-03": H["E-03"] },
+        dibujos: [dib("Boca abajo: las tablas y sus escuadras", iso(tablas.concat(escuadras), { invertido: true, pie: "", resaltar: nombres(escuadras), etiqueta: "El elevador boca abajo con sus escuadras resaltadas" })),
+          dib("Ya armado", iso(tablas, { pie: "adelante", etiqueta: "El elevador armado" }))],
+      }));
+    }
+
     /* ── Armar ── */
     const armar = [];
     armar.push(paso({
@@ -654,6 +721,36 @@ const Armado = (() => {
     }));
 
     const barraBaja = q.tubos.filter(p => p.nombre === "Larguero inferior trasero");
+    if (conMalla) armar.push(paso({
+      id: "malla", titulo: "Atornilla el marco de la malla", ayuda: true,
+      agarra: [ag("Marco de la malla", 1), ag("Tornillos autoperforantes para metal", pestanas.length), ag("Taladro o destornillador"), ag("Lentes de protección")],
+      donde: "Atrás, parado sobre la barra baja de atrás. Hazlo antes de arrimar el escritorio a la pared.",
+      como: ["Apoya el marco de la malla sobre la barra baja, entre las patas. Sus 4 pestañas de abajo quedan por delante de la barra.",
+        "Una persona lo sostiene derecho.",
+        "Atornilla las 4 pestañas de abajo a la barra, desde adelante.",
+        "Atornilla las 2 pestañas de los costados a las patas, con el taladro metido por detrás."],
+      queda: "El marco derecho y firme: no vibra al golpearlo suave.",
+      mal: [si("un tornillo no agujerea el metal", "marca el punto con un clavo y empieza despacio, apretando derecho.")],
+      cuidado: "Ponte los lentes: salta viruta de metal.",
+      porque: "Atornillado se puede sacar para limpiar o cambiar cables.",
+      piezas: nombres(q.extra.malla), usa: { "H-30": pestanas.length },
+      dibujos: [dib("Dónde va la malla", dibujo(marcos.concat(q.extra.malla), { resaltar: nombres(q.extra.malla), etiqueta: "El marco del escritorio con la malla resaltada atrás" }))],
+    }));
+    if (conEstante) armar.push(paso({
+      id: "estante", titulo: "Pon la tabla del estante de la CPU", ayuda: true,
+      agarra: [ag("La tabla del estante", 1), ag("Tornillos con arandela", q.hEstante.length), ag("Llave para el tornillo M6")],
+      donde: "Sobre el marquito del estante, al costado.",
+      como: ["Apóyala con el color hacia arriba.",
+        "Que alguien incline un poco el marco hacia atrás, sobre la manta, para que llegues por debajo del estante.",
+        "Pasa cada tornillo con su arandela por la plaquita hasta la tuerca.",
+        "Gíralos con la mano primero y después aprieta con la llave, sin forzar."],
+      queda: "La tabla firme y las 2 patas cortas apoyadas en el piso.",
+      mal: [si("un tornillo no entra", "afloja los otros, mueve un poco la tabla y prueba otra vez."),
+        si("una pata corta queda en el aire", "gira su pata regulable hasta que toque.")],
+      piezas: nombres(q.extra.estante), usa: { "H-23": q.hEstante.length },
+      dibujos: [dib("La tabla del estante", dibujo(marcos.concat(q.extra.estante, q.extra.malla), { resaltar: nombres(q.extra.estante), etiqueta: "El marco con la tabla del estante resaltada" })),
+        dib("El tornillo por dentro", detalleTapa("estante"))],
+    }));
     armar.push(paso({
       id: "en-su-lugar", titulo: "Lleva el marco del escritorio a su lugar", ayuda: true,
       agarra: [ag("El marco del escritorio"), ag("Metro")],
@@ -781,6 +878,57 @@ const Armado = (() => {
       dibujos: [dib("Un número en cada agujero", dibujo(todo, { guia: true, puntos: puntosCables(), etiqueta: "El escritorio con un número en cada agujero de cables" }))],
     }));
 
+    if (q.extra.elevador.length) armar.push(paso({
+      id: "elevador", titulo: "Pon el elevador y los monitores", ayuda: true,
+      agarra: [ag("El elevador ya armado", 1), ag("Tus monitores"), ag("Metro")],
+      donde: "Sobre la tapa, hacia atrás, delante de los agujeros de los cables.",
+      como: ["Levántalo entre dos por la tabla larga y apóyalo sobre la tapa. No se atornilla al escritorio.",
+        "Céntralo frente a tu silla, con la tira de atrás hacia la pared.",
+        "Pon los monitores encima, repartiendo el peso, y pasa sus cables por detrás."],
+      queda: "Firme, parejo y sin bambolear al empujarlo suave.",
+      mal: [si("resbala", "mira que los 4 topes de fieltro estén puestos y apoyados.")],
+      cuidado: "No te apoyes en el elevador ni pongas cosas muy pesadas: es solo para los monitores.",
+      piezas: nombres(q.extra.elevador),
+      dibujos: [dib("El elevador sobre la tapa", dibujo(todo, { resaltar: nombres(q.extra.elevador), paredes, textos: [enPared], etiqueta: "El escritorio con el elevador resaltado" }))],
+    }));
+
+    if (q.extra.led.length) armar.push(paso({
+      id: "led", titulo: "Pega la luz LED", ayuda: false,
+      agarra: [ag(`Tira de luz LED (${coma(H["L-01"])} metros)`), ag("Fuente de la luz", H["L-02"]), ag("Alcohol y trapo"), ag("Tijera")],
+      donde: q.extra.elevador.length ? "En el canto de atrás del elevador, mirando a la pared." : "En el borde de atrás de la tapa, mirando a la pared.",
+      como: ["Con todo desenchufado, limpia con alcohol donde va la tira y deja secar.",
+        "Mide y corta la tira solo en las marcas que trae.",
+        "Quita el papel de atrás y pégala apretando de a poco, con las letras de la punta del lado de la fuente.",
+        "Conecta la fuente a la tira y enchúfala en la regleta al final."],
+      queda: "Luz pareja en la pared, sin ver los puntos de luz desde tu silla.",
+      mal: [si("no enciende", "desenchufa y mira que el + de la fuente vaya con el + de la tira."),
+        si("se despega", "limpia otra vez con alcohol y pon un poco de cinta doble faz.")],
+      cuidado: "Nunca conectes la tira directo al enchufe de la pared: siempre con su fuente de 12 voltios.",
+      piezas: nombres(q.extra.led), usa: { "L-01": H["L-01"], "L-02": H["L-02"] },
+      dibujos: [dib("Dónde va la tira de luz", dibujo(todo, { resaltar: nombres(q.extra.led), etiqueta: "El escritorio con la tira de luz resaltada" }))],
+    }));
+
+    if (q.extra.repisaPared.length) {
+      const tabla = q.extra.repisaPared.find(esTabla), sobre = tabla.pos[2] - (tablaV.pos[2] + tablaV.dim[2]);
+      armar.push(paso({
+        id: "repisa-pared", titulo: "Cuelga la repisa de pared", ayuda: true,
+        agarra: [ag("La repisa de pared", 1), ag("Escuadras de repisa", H["R-01"]), ag("Tornillos de 16 mm", H["R-02"]), ag("Tarugos de 8 mm con su tornillo", H["R-03"]),
+          ag("Lentes de protección"), ag("Taladro"), ag("Broca para pared de 8 mm"), ag("Nivel"), ag("Lápiz"), ag("Metro")],
+        donde: `En la pared de atrás, ${cmTxt(sobre)} cm por encima de la tapa.`,
+        como: [`Marca en la pared ${cmTxt(sobre)} cm sobre la tapa: ahí queda la cara de abajo de la repisa.`,
+          "Traza una raya pareja con el nivel.",
+          "Presenta las 3 escuadras bajo la raya, una cerca de cada punta y otra al medio, y marca sus agujeros.",
+          "Agujerea la pared, mete los tarugos y atornilla las escuadras.",
+          "Apoya la repisa encima y atorníllala desde abajo con los tornillos de 16 mm."],
+        queda: "Pareja con el nivel y firme al empujarla hacia abajo con la mano.",
+        mal: [si("un tarugo gira o sale", "no la cargues: usa otro taco, el que corresponda a tu pared.")],
+        cuidado: "Antes de agujerear, pregunta por dónde pasan los cables y caños de esa pared. Ponte los lentes.",
+        porque: "Lo que aguanta depende de la pared: por confirmar con alguien del oficio.",
+        piezas: nombres(q.extra.repisaPared), usa: { "R-01": H["R-01"], "R-02": H["R-02"], "R-03": H["R-03"] },
+        dibujos: [dib("La repisa en la pared", dibujo(todo, { resaltar: nombres(q.extra.repisaPared), paredes, etiqueta: "El escritorio con la repisa de pared resaltada" }))],
+      }));
+    }
+
     const completo = etiqueta => dib("El escritorio completo", dibujo(todo, { etiqueta, real: true }));
     armar.push(paso({
       id: "no-baila", titulo: "Comprueba que no baila",
@@ -815,6 +963,7 @@ const Armado = (() => {
       agarra: (H["H-32"] ? [ag("Bases adhesivas con precinto (la tirita de plástico que abraza el cable)", H["H-32"])] : []).concat([...(H["H-32"] ? [ag("Alcohol y trapo")] : []), ag("Tus aparatos")]),
       donde: "Arriba de la tapa y por debajo de ella.",
       como: ["Pon cada aparato en su lugar" + (L ? ": el NAS (la caja con tus discos) en la repisa y el router encima de la parte corta." : "."),
+        conEstante && "La CPU va en su estante, con el lado por donde toma aire sin nada pegado.",
         conCables ? "Baja los cables por los agujeros de la tapa." : "Baja los cables por el borde de atrás de la tapa.",
         conBandeja ? "Enchúfalos en la regleta (la tira de enchufes)." : "Junta los cables que van al enchufe.",
         H["H-32"] && "Limpia con alcohol donde va cada base y deja secar.",
@@ -835,7 +984,8 @@ const Armado = (() => {
       frase: "Así tiene que verse.",
       dibujos: [completo("El escritorio terminado")],
       revision: [rev("firme", "No baila al empujarlo."), rev("nivel", "El nivel marca parejo."),
-        rev("tornillos", `Todos los tornillos de la tapa están puestos (${H["H-23"]} en total` + (L ? ", contando los de la repisa)." : ")."))]
+        rev("tornillos", `Todos los tornillos de la tapa están puestos (${H["H-23"]} en total` +
+          (L || conEstante ? `, contando los ${[L && "de la repisa", conEstante && "del estante"].filter(Boolean).join(" y ")}).` : ")."))]
         .concat(L ? [rev("pernos", "Los dos pernos están apretados con las llaves.")] : [],
           [rev("cables", "Ningún cable cuelga."), rev("abren", "Las puertas y ventanas abren sin chocar.")]),
       dure: [`Al mes, aprieta otra vez los tornillos${L ? " y los pernos" : ""}: es normal que se aflojen un poco al principio.`,
