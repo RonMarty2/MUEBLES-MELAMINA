@@ -1100,6 +1100,20 @@ Formato de cada entrada:
   intactos (128 Python + 83 JS, 0 errores de consola). Nota agregada a EST-008 en
   `05_REGLAS_DE_CARPINTERIA.md`.
 
+## D-046 — Escritorio con marco de acero soldado (`escritorio_metal`)
+
+**Fecha:** 2026-12-26 · **Estado:** vigente
+
+- **Contexto:** Ronald contó que sus muebles de melamina se rompieron al moverlos y quedaron
+  bailando. Además necesita lugar para 3 monitores, portátil, torre, NAS, router y sus cables.
+- **Decisión:** tipo nuevo con marco y patas de tubo de acero 40×40×2 soldado y tapa de melamina
+  atornillada desde abajo. Recto o en L; en L son dos marcos unidos con 2 pernos M8. La bandeja
+  de cables y la repisa del NAS son parte del mueble. Reglas en `13_ESCRITORIO_DE_METAL.md`.
+- **Descartadas:** seguir con patas y laterales de melamina, que es lo que se le rompió a Ronald.
+- **Consecuencias:** motor en Python y espejo en `app/motor_metal.js`, con prueba que los compara.
+  La pantalla es `MI_ESCRITORIO.html`, aparte de la aplicación anterior, que sigue igual. H-20 a
+  H-32 no tienen precio hasta cotizarlos. Los pasos de armado en Python solo cubren el recto.
+
 ---
 
 ## Plantilla para nuevas decisiones

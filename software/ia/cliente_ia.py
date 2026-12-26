@@ -23,7 +23,7 @@ es una receta JSON que cumpla el esquema versión 1.0.
 REGLAS ESTRICTAS:
 1. Respondé SOLO con el JSON de la receta, sin texto antes ni después, sin ```.
 2. Medidas en milímetros, números enteros.
-3. Elegí tipo_mueble según el pedido: "escritorio_gamer" o "ropero".
+3. Elegí tipo_mueble según el pedido: "escritorio_gamer", "escritorio_metal" o "ropero".
 4. Campos permitidos, defectos y límites POR TIPO:
 
    escritorio_gamer:
@@ -42,6 +42,14 @@ REGLAS ESTRICTAS:
      largo_retorno 600-1600 (defecto 1000), profundidad_retorno 400-700 (defecto 500).
      "Escritorio en L" -> tipo "L" (R-31); el retorno es un módulo con patas propias.
 
+   escritorio_metal:
+   - dimensiones: ancho 900-2000 (defecto 1600), profundidad 500-900 (defecto 700),
+     alto 700-800 (defecto 750)
+   - tapa.tipo: "doble_18"|"simple_18" (defecto "doble_18")
+   - material: color (texto, defecto "Blanco"), espesor 18 (defecto 18),
+     espesor_fondo 3 (defecto 3)
+   - pasacables: cantidad 0-4 (defecto 2), diametro 60|80 (defecto 60)
+
    ropero:
    - dimensiones: ancho TOTAL 600-3600 (defecto 900), profundidad 550-620 (defecto 580),
      alto 2000-2600 (defecto 2400)
@@ -55,7 +63,7 @@ REGLAS ESTRICTAS:
      cantidad_cajones 1-4 (defecto 3)
    - estante_inferior: incluir true|false (defecto false)
 
-   Común a ambos tipos:
+   Común a escritorio_gamer y ropero:
    - uniones.tipo: "confirmat"|"excentrica" (defecto "confirmat"; usar "excentrica" si
      el usuario menciona que va a mover/mudar el mueble)
 

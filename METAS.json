@@ -43,12 +43,17 @@
         {
           "que": "Medidas en cm sobre el dibujo",
           "valor": 75,
-          "prueba": "ancho, fondo y alto en cm sobre el dibujo, probado en esta PC"
+          "prueba": "ancho, fondo, alto y parte corta en cm sobre el dibujo; ninguna etiqueta tapa a otra en 390, 360, 1024 y 1366"
         },
         {
           "que": "Se gira por todos lados y tiene una silla o persona al lado para notar el tamaño",
           "valor": 75,
           "prueba": "gira por todos lados, con silla y sus cosas a tamaño real, probado en esta PC"
+        },
+        {
+          "que": "Los cables no se ven y todo se enchufa en un solo lugar",
+          "valor": 50,
+          "prueba": "«Ver los cables» muestra cada aparato con su nombre y su cable hasta la bandeja; falta que Ronald lo vea"
         }
       ],
       "no_entra": "Poner una foto de su cuarto de fondo"
@@ -100,7 +105,8 @@
       "listo_cuando": [
         {
           "que": "Un crítico independiente la revisó y se corrigió lo grave",
-          "valor": 0
+          "valor": 75,
+          "prueba": "crítico independiente (6 de 10): corregidos sus 3 graves (cables, cables sueltos, celular) y la silla; falta que un crítico nuevo mire la versión corregida"
         },
         {
           "que": "Ronald la vio y dijo que le gusta",
@@ -111,8 +117,8 @@
     }
   ],
   "ahora": {
-    "meta": "M5",
-    "paso": "Ronald mira la primera pantalla y dice si le gusta y si el escritorio va recto o en L; después se suma el lugar para cables y tomacorrientes"
+    "meta": "M3",
+    "paso": "Aplicar la conexión del metal en Python y hacer la pantalla «Qué comprar», con una hoja por lugar"
   },
   "despues": [
     "Pasar el escritorio común y el ropero al mismo formato",
@@ -121,9 +127,11 @@
   ],
   "cambios": [
     "26-12-2026: antes el programa solo hacía muebles de melamina; se suma el escritorio con marco de acero, primero de principio a fin",
-    "26-12-2026: 160 × 70 quedaba corto para sus 3 monitores y su portátil; pasa a 200 × 80. Falta sumar un lugar para cables y tomacorrientes, y ver si conviene en L"
+    "26-12-2026: 160 × 70 quedaba corto para sus 3 monitores y su portátil; pasa a 200 × 80. Falta sumar un lugar para cables y tomacorrientes, y ver si conviene en L",
+    "26-12-2026: Ronald eligió en L («A») y contó que tiene NAS, router y un lío de cables: se suma la parte corta de 120 × 60, la bandeja de cables y la repisa del NAS",
+    "26-12-2026: el crítico le puso 6 de 10; se corrigieron los cables, la vista en celular, la silla y los textos sin explicar"
   ],
   "decide_ronald": [
-    "¿Recto de 200 × 80, o en L? Depende de si tiene una esquina libre"
+    "¿Te gusta cómo quedó el escritorio en L? ¿La parte corta va a la derecha o a la izquierda?"
   ]
 }

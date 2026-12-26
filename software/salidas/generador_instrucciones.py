@@ -313,23 +313,163 @@ def instrucciones_ropero(mueble, receta):
     return pasos
 
 
+def instrucciones_escritorio_metal(mueble, receta):
+    """Guía paso a paso para el escritorio de metal (marco soldado + tapa).
+
+    En español de 'tú', sin jerga y sin códigos R-xx en el texto.
+    """
+    pasos = []
+
+    def paso(titulo, texto, piezas=None, herraje="", tip=""):
+        pasos.append({"n": len(pasos) + 1, "titulo": titulo, "texto": texto,
+                      "piezas": piezas or [], "herraje": herraje, "tip": tip})
+
+    doble = _tapa_doble(mueble)
+    piezas_marco = [
+        "Larguero superior delantero",
+        "Larguero superior trasero",
+        "Travesaño superior (izq)",
+        "Travesaño superior (der)",
+    ]
+    if _hay(mueble, "Travesaño intermedio"):
+        piezas_marco.append("Travesaño intermedio")
+    piezas_marco += [
+        "Pata delantera (izq)",
+        "Pata delantera (der)",
+        "Pata trasera (izq)",
+        "Pata trasera (der)",
+        "Travesaño inferior (izq)",
+        "Travesaño inferior (der)",
+        "Larguero inferior trasero",
+        "Oreja de fijación",
+    ]
+    num_orejas = sum(1 for p in mueble.piezas if p.nombre.startswith("Oreja de fijación"))
+
+    # (a) Hoja para el soldador
+    paso("Prepara la hoja para el soldador",
+         "Lleva al soldador la sección de piezas metálicas de la lista de cortes "
+         "para que corte y suelde todos los tubos de 40×40×2 mm y las "
+         f"{num_orejas} orejas de sujeción (cada una con un agujero de 7 mm en el centro). "
+         "Pídele que lime y deje lisas las soldaduras.",
+         piezas=piezas_marco,
+         herraje="Barra de tubo de acero 40×40×2 mm (6 m) + Orejas de planchuela 40×40×3 mm",
+         tip="Las orejas deben quedar al ras de la cara de arriba del marco para que la tapa apoye pareja.")
+
+    # (b) Revisar el marco al recibirlo
+    paso("Revisa el marco al recibirlo",
+         "Apoya el marco en un piso parejo y comprueba que las 4 patas apoyen a la vez, "
+         "sin balancearse. Luego mide las dos diagonales de arriba (de esquina a esquina opuesta) "
+         "y las de los costados: deben medir lo mismo (diferencia máxima de 2 mm).",
+         piezas=["Pata delantera (izq)", "Pata delantera (der)",
+                 "Pata trasera (izq)", "Pata trasera (der)"],
+         tip="Si el marco está torcido o cojea, pídele al soldador que lo corrija antes de pintar.")
+
+    # (c) Lijar, limpiar y pintar
+    paso("Lija, limpia y pinta el marco",
+         "Repasa todo el acero con lija fina para quitar restos de grasa, óxido o escoria. "
+         "Limpia el polvo con un trapo y aplica primero una mano de pintura anticorrosiva "
+         "y luego dos manos de esmalte del color que prefieras, dejando secar bien entre manos. "
+         "Cuando seque del todo, coloca los 4 tapones plásticos en las puntas abiertas de los "
+         "largueros superiores.",
+         piezas=["Larguero superior delantero", "Larguero superior trasero"],
+         herraje="Pintura para el marco (anticorrosivo + esmalte) + Tapón plástico 40×40",
+         tip="Pinta en un lugar ventilado y deja secar bien antes de apoyar la tapa de melamina.")
+
+    # (d) Unir las dos capas de la tapa (solo si es doble)
+    if doble:
+        paso("Une las dos capas de la tapa",
+             "Tu tapa lleva dos capas: abajo va la capa oculta (aglomerado crudo) y arriba "
+             "la capa visible de melamina. Pon cola de carpintero entre ambas, alinea los cuatro "
+             "bordes y únelas con tornillos de 4×30 mm atornillados desde abajo cada 30 cm "
+             "aproximadamente. Deja secar con peso encima.",
+             piezas=["Tapa capa inferior (oculta)", "Tapa capa superior (visible)"],
+             herraje="Tornillo aglomerado 4×30",
+             tip="Asegúrate de atornillar siempre desde la cara oculta para que no asome ningún tornillo arriba.")
+
+    # (e) Marcar y hacer agujeros de 8 mm y 14 mm de hondo para las tuercas inserto
+    base_tapa = "Tapa capa inferior (oculta)" if doble else "Tapa"
+    paso("Marca y haz los agujeros para las tuercas inserto",
+         "Pon la tapa boca abajo sobre una manta o cartón para no rayarla y apoya el marco "
+         "boca abajo encima, bien centrado. Marca con un lápiz el centro de cada una de las "
+         f"{num_orejas} orejas. Retira el marco y haz un agujero de 8 mm de diámetro y 14 mm "
+         "de profundidad en cada marca (sin atravesar la tapa). Enrosca una tuerca inserto M6 "
+         "en cada agujero hasta que quede al ras.",
+         piezas=[base_tapa],
+         herraje="Tuerca inserto M6×13 para madera",
+         tip="Pon cinta adhesiva en la broca a los 14 mm como tope para no pasarte de profundidad.")
+
+    # (f) Pasacables
+    pas = receta.get("pasacables", {})
+    cant_pas = pas.get("cantidad", 0)
+    diam_pas = pas.get("diametro", 60)
+    if cant_pas > 0:
+        tapa_vis = "Tapa capa superior (visible)" if doble else "Tapa"
+        paso("Haz los agujeros pasacables",
+             f"Según la hoja de perforaciones, marca la posición de los {cant_pas} pasacables "
+             f"de {diam_pas} mm en la parte trasera de la tapa, comprobando que ninguno caiga "
+             "sobre un tubo del marco. Perfora con una broca copa y coloca los aros plásticos.",
+             piezas=[tapa_vis],
+             herraje=f"Grommet Ø{diam_pas}",
+             tip="Perfora desde la cara visible hacia abajo con un madero de apoyo para no astillar.")
+
+    # (g) Poner la tapa sobre el marco y apretar los M6
+    tapa_final = ["Tapa capa inferior (oculta)", "Tapa capa superior (visible)"] if doble else ["Tapa"]
+    paso("Coloca la tapa sobre el marco y aprieta los tornillos",
+         "Pon el marco de pie en su lugar y apoya la tapa encima, alineada con el vuelo parejo "
+         f"por los cuatro lados. Desde abajo, mete los {num_orejas} tornillos M6×16 con su arandela "
+         "a través de cada oreja hacia las tuercas inserto. Apriétalos primero a mano hasta "
+         "que asienten y después con llave, sin forzar, para no dañar las roscas.",
+         piezas=tapa_final,
+         herraje="Tornillo M6×16 con arandela",
+         tip="Presenta primero todos los tornillos flojos y apriétalos recién cuando todos hayan entrado.")
+
+    # (h) Regular las patas
+    paso("Regula las patas",
+         "Enrosca una pata regulable M8 en la base de cada una de las 4 patas del marco. "
+         "Gíralas con la mano hasta que todas queden firmes contra el piso y la tapa quede "
+         "nivelada.",
+         piezas=["Pata delantera (izq)", "Pata delantera (der)",
+                 "Pata trasera (izq)", "Pata trasera (der)"],
+         herraje="Pata regulable M8 + base con tuerca para soldar",
+         tip="Si el piso está desnivelado, regula solo la pata que quede en el aire.")
+
+    # (i) Comprobar que no baila
+    paso("Comprueba que no baila",
+         "Empuja suavemente el escritorio desde el frente y desde un costado, y apoya las manos "
+         "en cada esquina. No debe cojear ni moverse. Si notas algún balanceo, vuelve a ajustar "
+         "la pata regulable correspondiente y revisa que los tornillos M6 estén bien apretados.",
+         tip="Para mover el escritorio más adelante, levántalo entre dos personas o retira la tapa.")
+    return pasos
+
+
 def instrucciones_armado(mueble, receta):
     """Punto de entrada: devuelve la lista de pasos según el tipo de mueble."""
     if receta["tipo_mueble"] == "ropero":
         return instrucciones_ropero(mueble, receta)
+    if receta["tipo_mueble"] == "escritorio_metal":
+        return instrucciones_escritorio_metal(mueble, receta)
     return instrucciones_escritorio(mueble, receta)
 
 
 def generar_instrucciones(mueble, receta, ruta_md):
     """Escribe instrucciones_armado.md."""
     pasos = instrucciones_armado(mueble, receta)
+    if receta["tipo_mueble"] == "escritorio_metal":
+        aviso_cabecera = (
+            "> **Consejo antes de empezar:** trabaja sobre una superficie limpia y protegida "
+            "para no rayar la melamina ni la pintura del marco."
+        )
+    else:
+        aviso_cabecera = (
+            "> **Regla de oro de la melamina:** pre-perforá SIEMPRE antes de atornillar, para "
+            "que el canto no reviente (R-09). Y nunca arrastres el mueble ya armado (R-26)."
+        )
     lineas = [
         f"# Guía de armado paso a paso — {mueble.nombre}",
         "",
         f"Mueble de {mueble.dimensiones_texto()}.",
         "",
-        "> **Regla de oro de la melamina:** pre-perforá SIEMPRE antes de atornillar, para "
-        "que el canto no reviente (R-09). Y nunca arrastres el mueble ya armado (R-26).",
+        aviso_cabecera,
         "",
     ]
     for p in pasos:

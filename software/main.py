@@ -27,10 +27,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from nucleo.validador import normalizar_y_validar, RecetaInvalida
 from nucleo.despiece_escritorio import despiece_escritorio
+from nucleo.despiece_escritorio_metal import despiece_escritorio_metal
 from nucleo.despiece_ropero import despiece_ropero
 
 DESPIECE_POR_TIPO = {
     "escritorio_gamer": despiece_escritorio,
+    "escritorio_metal": despiece_escritorio_metal,
     "ropero": despiece_ropero,
 }
 from salidas.generador_sketchup import generar_script_sketchup

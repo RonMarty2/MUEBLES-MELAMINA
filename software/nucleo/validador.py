@@ -10,12 +10,13 @@ solo valida lo común (version, tipo_mueble conocido) y despacha al módulo
 correcto. Fuente de las reglas comunes: 05_REGLAS_DE_CARPINTERIA.md.
 """
 
-from . import validador_escritorio, validador_ropero
+from . import validador_escritorio, validador_escritorio_metal, validador_ropero
 
 VERSION_SOPORTADA = "1.0"
 
 MODULOS_POR_TIPO = {
     "escritorio_gamer": validador_escritorio,
+    "escritorio_metal": validador_escritorio_metal,
     "ropero": validador_ropero,
 }
 TIPOS_SOPORTADOS = list(MODULOS_POR_TIPO.keys())

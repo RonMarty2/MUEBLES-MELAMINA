@@ -26,6 +26,7 @@ COLORES = {
 COLOR_DEFECTO = (200, 190, 170)
 COLOR_FONDO = (170, 140, 105)
 COLOR_METAL = (190, 195, 200)
+COLOR_ACERO = (95, 100, 108)  # acero pintado/tubo estructural y planchuela
 COLOR_CRUDO = (198, 180, 150)  # aglomerado crudo: marrón claro sin revestir
 
 
@@ -35,6 +36,8 @@ def _color_para(material):
         return COLOR_CRUDO
     if "fibrof" in m:
         return COLOR_FONDO
+    if "acero" in m or "planchuela" in m:
+        return COLOR_ACERO
     if "tubo" in m or "cromado" in m:
         return COLOR_METAL
     for nombre, rgb in COLORES.items():

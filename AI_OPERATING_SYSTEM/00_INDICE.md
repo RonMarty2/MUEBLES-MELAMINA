@@ -27,6 +27,7 @@ determinista en Python hace todo lo demás.
 | 10 | [10_HOJA_DE_RUTA.md](10_HOJA_DE_RUTA.md) | Fases futuras: más muebles, UI, planos 2D, CNC, docs pendientes | planifiques trabajo nuevo |
 | 11 | [11_REGLAS_Y_MEDIDAS_ROPERO.md](11_REGLAS_Y_MEDIDAS_ROPERO.md) | Reglas y medidas propias del ropero/placard (barral, puertas, zócalo) | calcules o valides un ropero |
 | 12 | [12_GUIA_DE_ARMADO.md](12_GUIA_DE_ARMADO.md) | Orden de armado paso a paso por mueble, conceptos para principiantes (qué es una placa, tapa doble, unidades, niveles de calidad) | expliques algo a un usuario sin experiencia o generes instrucciones |
+| 13 | [13_ESCRITORIO_DE_METAL.md](13_ESCRITORIO_DE_METAL.md) | Escritorio con marco de acero soldado, recto o en L: medidas, uniones, bandeja de cables | calcules, valides o expliques un `escritorio_metal` |
 
 ## Reglas de mantenimiento de esta memoria
 

@@ -89,7 +89,7 @@ for receta, js in zip(recetas, json.loads(r.stdout)):
     esp_h25 = 8 if con_brazo else 4
     iguales = (py_piezas == js_piezas and py_perf == js_perf and her["H-20"] == js["barras"]
                and her["H-21"] == js["orejas"] and her["H-24"] == esp_h24 and her["H-25"] == esp_h25
-               and py_uniones == js["uniones"] and any(peso in a for a in m.avisos))
+               and her == js["compras"] and py_uniones == js["uniones"] and any(peso in a for a in m.avisos))
     if not iguales:
         fallos.append((receta["dimensiones"], receta.get("brazo"), receta.get("bandeja")))
 

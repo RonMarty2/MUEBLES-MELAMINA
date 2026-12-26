@@ -207,7 +207,22 @@ const MotorMetal = (() => {
     const volTapa = A * P * t + (brazoRec ? B * F * t + (F - 2 * v) * 300 * 18 : 0);
     const libre = { alto: zSup, ancho: xDer - (v + e) };  // hueco para las piernas
     if (brazoRec) libre.brazo = B - 2 * v - e - 300;
+
+    // Cantidades para comprar: mismos códigos y cuentas que "herrajes" en Python.
+    const compras = { "H-20": barrasNecesarias(largos), "H-21": orejas, "H-22": orejas, "H-23": orejas,
+                      "H-24": brazoRec ? 6 : 4, "H-25": brazoRec ? 8 : 4, "H-26": 1, "H-27": 1 };
+    const grilla = (a, b) => Math.ceil(a / 300) * Math.ceil(b / 300);
+    if (doble) compras["H-04"] = grilla(A, P) + (brazoRec ? grilla(B, F) : 0);
+    if (pas.cantidad) compras["H-06"] = pas.cantidad + (brazoRec ? 1 : 0);
+    // Tapacanto: el de la tapa cubre todo su espesor; el de la repisa, una sola tabla.
+    const cantoTapa = 2 * (A + P) + (brazoRec ? 2 * (B + F) : 0);
+    const cantoRepisa = brazoRec ? 2 * (F - 2 * v + 300) : 0;
+    compras["H-09"] = Math.ceil((cantoTapa + cantoRepisa) * 1.1 / 1000 * 10) / 10;
+    if (brazoRec) compras["H-28"] = 2;
+    if (conBandeja) Object.assign(compras, { "H-29": 1, "H-30": 4, "H-31": 1, "H-32": 10 });
+
     return {
+      compras, metrosTubo: Math.round(mmTubo / 100) / 10, cantos: { tapa: cantoTapa, repisa: cantoRepisa },
       piezas, perforaciones, orejas, uniones,
       barras: barrasNecesarias(largos), apoyos: xs.length,
       kgMarco: redondear(mmTubo / 1000 * KG_POR_METRO_TUBO),

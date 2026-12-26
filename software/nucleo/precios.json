@@ -22,6 +22,14 @@
   "tirador": { "precio": 2.0, "unidad_venta": "unidad" },
   "barral_juego": { "precio": 15.0, "unidad_venta": "juego" },
   "rinconera": { "precio": 0.8, "unidad_venta": "unidad" },
+  "barra_tubo_40x40x2": { "precio": null, "unidad_venta": "barra 6 m (falta cotizar)" },
+  "oreja_planchuela_40x40x3": { "precio": null, "unidad_venta": "unidad (falta cotizar)" },
+  "tuerca_inserto_m6": { "precio": null, "unidad_venta": "unidad (falta cotizar)" },
+  "tornillo_m6x16_arandela": { "precio": null, "unidad_venta": "unidad (falta cotizar)" },
+  "pata_regulable_m8": { "precio": null, "unidad_venta": "unidad (falta cotizar)" },
+  "tapon_plastico_40x40": { "precio": null, "unidad_venta": "unidad (falta cotizar)" },
+  "pintura_marco_juego": { "precio": null, "unidad_venta": "juego anticorrosivo + esmalte (falta cotizar)" },
+  "mano_obra_soldador": { "precio": null, "unidad_venta": "trabajo (falta cotizar)" },
   "factor_desperdicio_placa": 1.25,
   "servicio_corte_por_placa": 15.0
 }

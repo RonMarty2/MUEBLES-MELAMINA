@@ -149,6 +149,8 @@ button, input {
   white-space: nowrap;
 }
 
+.etiqueta-cable { border-color: #b4500c; color: #8f3d06; }
+
 .controles-visor {
   position: absolute;
   left: 14px;
@@ -229,6 +231,7 @@ button, input {
 }
 
 .fila-medida:last-child { margin-bottom: 0; }
+[hidden] { display: none !important; }
 
 .paso-grupo {
   display: flex;
@@ -382,9 +385,23 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
     padding: 12px 16px;
   }
   .camino {
-    padding: 10px 16px;
-    gap: 18px;
+    padding: 10px 14px;
+    gap: 13px;
   }
+  .camino li { font-size: 13.5px; }
+  .controles-visor {
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    padding: 0 14px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    pointer-events: auto;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+  .btn-visor { flex: none; min-height: 40px; }
+  .etiqueta-cable { font-size: 12px; padding: 1px 6px; }
 }
 </style>
 </head>
@@ -408,12 +425,14 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
         <div class="etiqueta-medida" id="lbl-ancho">200 cm de ancho</div>
         <div class="etiqueta-medida" id="lbl-fondo">80 cm de fondo</div>
         <div class="etiqueta-medida" id="lbl-alto">75 cm de alto</div>
+        <div class="etiqueta-medida" id="lbl-brazo" hidden>Parte corta: 120 cm de largo</div>
       </div>
       <div class="controles-visor">
         <button type="button" class="btn-visor" id="btn-frente">De frente</button>
         <button type="button" class="btn-visor" id="btn-costado">De costado</button>
         <button type="button" class="btn-visor" id="btn-debajo">Por debajo</button>
         <button type="button" class="btn-visor" id="btn-levantar" aria-pressed="false">Levantar la tapa</button>
+        <button type="button" class="btn-visor" id="btn-cables" aria-pressed="false">Ver los cables</button>
         <button type="button" class="btn-visor" id="btn-cosas" aria-pressed="true">Mis cosas encima</button>
         <button type="button" class="btn-visor" id="btn-medidas" aria-pressed="true">Medidas</button>
       </div>
@@ -421,7 +440,24 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
     <aside class="panel" aria-label="Opciones de tu escritorio">
       <div class="panel-cuerpo">
         <h1>Así va a quedar tu escritorio</h1>
-        <p class="intro">Las patas y el marco son de acero soldado: por eso no baila. La tapa va atornillada y se saca para mudarlo.</p>
+        <p class="intro">Las patas y el marco son de acero soldado: por eso no baila. La tapa, que es la tabla de arriba, va atornillada y se saca para mudarlo.</p>
+
+        <section class="seccion" aria-label="Forma">
+          <fieldset class="muestras-grupo">
+            <legend class="seccion-titulo">Forma</legend>
+            <div class="muestras" id="muestras-forma">
+              <label class="muestra"><input type="radio" name="forma" value="L"><span>En L</span></label>
+              <label class="muestra"><input type="radio" name="forma" value="recto"><span>Recto</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="muestras-grupo" id="grupo-parte-corta">
+            <legend class="seccion-titulo">Parte corta</legend>
+            <div class="muestras">
+              <label class="muestra"><input type="radio" name="lado-brazo" value="der"><span>A la derecha</span></label>
+              <label class="muestra"><input type="radio" name="lado-brazo" value="izq"><span>A la izquierda</span></label>
+            </div>
+          </fieldset>
+        </section>
 
         <section class="seccion" aria-labelledby="tit-tamano">
           <h2 class="seccion-titulo" id="tit-tamano">Tamaño</h2>
@@ -435,7 +471,7 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
             <p class="aviso-tope" id="tope-ancho" hidden></p>
           </div>
           <div class="fila-medida">
-            <span>Fondo</span>
+            <span>Fondo, de adelante hacia atrás</span>
             <div class="paso-grupo">
               <button type="button" class="btn-paso" id="fondo-menos" aria-label="Quitar 5 cm de fondo">−</button>
               <span class="valor-medida" id="val-fondo">80 cm</span>
@@ -451,6 +487,24 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
               <button type="button" class="btn-paso" id="alto-mas" aria-label="Sumar 1 cm de alto">+</button>
             </div>
             <p class="aviso-tope" id="tope-alto" hidden></p>
+          </div>
+          <div class="fila-medida" id="fila-brazo-largo">
+            <span>Largo de la parte corta</span>
+            <div class="paso-grupo">
+              <button type="button" class="btn-paso" id="brazo-largo-menos" aria-label="Quitar 5 cm al largo de la parte corta">−</button>
+              <span class="valor-medida" id="val-brazo-largo">120 cm</span>
+              <button type="button" class="btn-paso" id="brazo-largo-mas" aria-label="Sumar 5 cm al largo de la parte corta">+</button>
+            </div>
+            <p class="aviso-tope" id="tope-brazo-largo" hidden></p>
+          </div>
+          <div class="fila-medida" id="fila-brazo-fondo">
+            <span>Fondo de la parte corta</span>
+            <div class="paso-grupo">
+              <button type="button" class="btn-paso" id="brazo-fondo-menos" aria-label="Quitar 5 cm al fondo de la parte corta">−</button>
+              <span class="valor-medida" id="val-brazo-fondo">60 cm</span>
+              <button type="button" class="btn-paso" id="brazo-fondo-mas" aria-label="Sumar 5 cm al fondo de la parte corta">+</button>
+            </div>
+            <p class="aviso-tope" id="tope-brazo-fondo" hidden></p>
           </div>
         </section>
 
@@ -468,8 +522,10 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
         <section class="seccion" aria-label="Datos clave">
           <ul class="datos">
             <li id="dato-peso"></li>
+            <li id="dato-pared" hidden></li>
+            <li id="dato-bandeja"></li>
             <li id="dato-libre"></li>
-            <li>Tus cosas están a tamaño real: monitor de 27 pulgadas al centro, dos de 24 a los lados, portátil, micrófono y la torre en el piso.</li>
+            <li id="dato-cosas"></li>
           </ul>
         </section>
       </div>
@@ -506,7 +562,10 @@ const MotorMetal = (() => {
     ancho: { min: 900, max: 2000, tope: "Más ancho, el metal empezaría a ceder en el medio." },
     profundidad: { min: 500, max: 900, tope: "Más fondo, no alcanzarías lo que está atrás." },
     alto: { min: 700, max: 800, tope: "Más alto, escribirías con los hombros levantados." },
+    brazoLargo: { min: 900, max: 1400, tope: "Más largo, el metal empezaría a ceder en el medio." },
+    brazoFondo: { min: 500, max: 700, tope: "Más fondo, te quitaría lugar para la silla." },
   };
+  const ANCHO_MINIMO_CON_BRAZO = 1600;
   const redondear = x => Math.floor(x + 0.5);
 
   function posicionesTravesanos(ancho) {
@@ -572,6 +631,16 @@ const MotorMetal = (() => {
     }
     tubo("Larguero inferior trasero", largo - 2 * e, [v + e, yTras, Z_LARGUERO_BAJO], [largo - 2 * e, e, e]);
 
+    const conBandeja = Boolean(receta.bandeja);
+    let lb = 0, bandejaInfo = null;
+    if (conBandeja) {
+      lb = Math.min(1100, (A - 2 * v - 2 * e) - 100);
+      const xb = redondear((A - lb) / 2);
+      const posB = [xb, yTras - 150, zSup - 80], dimB = [lb, 190, 80];
+      pieza("Bandeja de cables", lb, 310, 1.5, "Chapa de acero 1,5 mm", posB, dimB);
+      bandejaInfo = { pos: posB, dim: dimB };
+    }
+
     const baseTapa = doble ? "Tapa capa inferior (oculta)" : "Tapa";
     let orejas = 0;
     xs.forEach((x, i) => {
@@ -586,18 +655,122 @@ const MotorMetal = (() => {
     for (const x of posicionesPasacables(A, pas.cantidad, pas.diametro, xs))
       perforaciones.push({ pieza: "Tapa", x, y: yPas, diametro: pas.diametro });
 
+    const brazoRec = receta.brazo || null;
+    const uniones = [];
+    let B = 0, F = 0, brazoInfo = null;
+    if (brazoRec) {
+      B = brazoRec.largo; F = brazoRec.fondo;
+      const esIzq = brazoRec.lado === "izq";
+      const x1 = A - F + v, x2 = A - v - e, yF = -B + v, entreB = F - 2 * v - 2 * e;
+      const iniPiezasB = piezas.length, iniPerfsB = perforaciones.length;
+
+      // 1. Tapa del brazo
+      if (doble) {
+        pieza("Brazo: tapa capa inferior (oculta)", B, F, 18, "Aglomerado crudo 18mm", [A - F, -B, H - 36], [F, B, 18]);
+        pieza("Brazo: tapa capa superior (visible)", B, F, 18, mat, [A - F, -B, H - 18], [F, B, 18]);
+      } else {
+        pieza("Brazo: tapa", B, F, 18, mat, [A - F, -B, H - 18], [F, B, 18]);
+      }
+
+      // 2. Tubos del brazo (40x40)
+      tubo("Brazo: barra larga (lado silla)", B, [x1, yF, zSup], [e, B, e]);
+      tubo("Brazo: barra larga (lado pared)", B, [x2, yF, zSup], [e, B, e]);
+      const ys = posicionesTravesanos(B + 2 * v).map(y => y - v + yF), ultimoB = ys.length - 1;
+      ys.forEach((y, i) => tubo(
+        i === 0 ? "Brazo: travesaño de la punta" :
+        i === ultimoB ? "Brazo: travesaño de unión" : `Brazo: travesaño intermedio ${i}`,
+        entreB, [x1 + e, y, zSup], [entreB, e, e]));
+      tubo("Brazo: pata (lado silla)", altoPata, [x1, yF, ALTO_NIVELADOR], [e, e, altoPata]);
+      tubo("Brazo: pata (lado pared)", altoPata, [x2, yF, ALTO_NIVELADOR], [e, e, altoPata]);
+      tubo("Brazo: barra baja de la punta", entreB, [x1 + e, yF, 250], [entreB, e, e]);
+      tubo("Brazo: soporte de la repisa (lado silla)", 300, [x1, yF + e, 250], [e, 300, e]);
+      tubo("Brazo: soporte de la repisa (lado pared)", 300, [x2, yF + e, 250], [e, 300, e]);
+      tubo("Brazo: frente de la repisa", entreB, [x1 + e, yF + e + 300 - e, 250], [entreB, e, e]);
+
+      // 3. Repisa
+      const repisaPieza = { nombre: "Brazo: repisa", largo: F - 2 * v, ancho: 300, espesor: 18, material: mat,
+                            pos: [x1, yF + e, 290], dim: [F - 2 * v, 300, 18] };
+      piezas.push(repisaPieza);
+
+      // 4. Orejas del brazo y la repisa
+      const baseTapaB = doble ? "Brazo: tapa capa inferior (oculta)" : "Brazo: tapa";
+      ys.forEach((y, i) => {
+        const yOreja = i === ultimoB ? y - OREJA : y + e;
+        for (const xc of [A - F + 150, A - 150]) {
+          pieza(`Oreja de fijación ${++orejas}`, OREJA, OREJA, 3, MATERIAL_OREJA,
+                [xc - OREJA / 2, yOreja, zMarco - 3], [OREJA, OREJA, 3]);
+          perforaciones.push({ pieza: baseTapaB, x: xc, y: yOreja + OREJA / 2, diametro: 8 });
+        }
+      });
+      for (const ox of [x1 + e, x2 - 40]) {
+        pieza(`Oreja de fijación ${++orejas}`, OREJA, OREJA, 3, MATERIAL_OREJA,
+              [ox, yF + e + 110, 287], [40, 40, 3]);
+        perforaciones.push({ pieza: "Brazo: repisa", x: ox + 20, y: yF + e + 110 + 20, diametro: 8 });
+      }
+
+      // 5. Pasacables del brazo
+      if (pas.cantidad > 0) {
+        const tapaVisB = doble ? "Brazo: tapa capa superior (visible)" : "Brazo: tapa";
+        const diam = pas.diametro, xpB = x2 - 15 - diam / 2, margen = e / 2 + diam / 2 + 15;
+        let ypB = redondear(-B / 2);
+        for (const yb of ys) {
+          const centro = yb + e / 2;
+          if (Math.abs(ypB - centro) < margen) { ypB = ypB >= centro ? centro + margen : centro - margen; break; }
+        }
+        perforaciones.push({ pieza: tapaVisB, x: xpB, y: ypB, diametro: diam });
+      }
+
+      // 6. Uniones (pernos M8)
+      const centrosPpal = xs.map(tx => esIzq ? A - (tx + e / 2) : tx + e / 2);
+      const uz = zSup + 20;
+      for (let ux of [A - F + 100, A - 100]) {
+        for (const c of centrosPpal) {
+          if (Math.abs(ux - c) < 45) { ux = c - 45 >= A - F + 75 ? c - 45 : c + 45; break; }
+        }
+        uniones.push({ x: ux, z: uz });
+        perforaciones.push({ pieza: "Larguero superior delantero", x: ux, y: uz, diametro: 9 });
+        perforaciones.push({ pieza: "Brazo: travesaño de unión", x: ux, y: uz, diametro: 9 });
+      }
+
+      if (esIzq) {
+        for (let i = iniPiezasB; i < piezas.length; i++) {
+          piezas[i].pos[0] = A - piezas[i].pos[0] - piezas[i].dim[0];
+        }
+        for (let i = iniPerfsB; i < perforaciones.length; i++) {
+          perforaciones[i].x = A - perforaciones[i].x;
+        }
+        for (const u of uniones) u.x = A - u.x;
+      }
+
+      brazoInfo = {
+        lado: brazoRec.lado,
+        x: esIzq ? 0 : A - F,
+        y: -B,
+        ancho: F,
+        largo: B,
+        repisa: { pos: repisaPieza.pos, dim: repisaPieza.dim },
+      };
+    }
+
     const largos = piezas.filter(p => p.material === MATERIAL_TUBO).map(p => p.largo);
     const mmTubo = largos.reduce((s, l) => s + l, 0);
+    const volTapa = A * P * t + (brazoRec ? B * F * t + (F - 2 * v) * 300 * 18 : 0);
+    const libre = { alto: zSup, ancho: xDer - (v + e) };  // hueco para las piernas
+    if (brazoRec) libre.brazo = B - 2 * v - e - 300;
     return {
-      piezas, perforaciones, orejas,
+      piezas, perforaciones, orejas, uniones,
       barras: barrasNecesarias(largos), apoyos: xs.length,
       kgMarco: redondear(mmTubo / 1000 * KG_POR_METRO_TUBO),
-      kgTapa: redondear(A * P * t / 1e9 * DENSIDAD_TABLERO),
-      libre: { alto: zSup, ancho: xDer - (v + e) },  // hueco para las piernas
+      kgTapa: redondear(volTapa / 1e9 * DENSIDAD_TABLERO),
+      kgBandeja: conBandeja ? redondear(lb * 310 * 1.5 / 1e9 * 7850) : 0,
+      pared: { larga: A, corta: brazoRec ? P + B : P },
+      libre,
+      brazo: brazoInfo,
+      bandeja: bandejaInfo,
       espesorTapa: t,
     };
   }
-  return { despiece, LIMITES, MATERIAL_TUBO, MATERIAL_OREJA, ALTO_NIVELADOR, TUBO };
+  return { despiece, LIMITES, ANCHO_MINIMO_CON_BRAZO, MATERIAL_TUBO, MATERIAL_OREJA, ALTO_NIVELADOR, TUBO };
 })();
 if (typeof module !== "undefined") module.exports = MotorMetal;
 
@@ -627,8 +800,20 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     tapa: { tipo: "doble_18" },
     material: { color: "Roble" },
     pasacables: { cantidad: 2, diametro: 60 },
+    bandeja: true,
+    brazo: { lado: "der", largo: 1200, fondo: 600 },
   };
+  const PASOS_BRAZO = { largo: 50, fondo: 50 };
   function describirPieza(nombre) {
+    if (nombre.startsWith("Brazo: travesaño de unión")) return "Aquí el brazo se atornilla al escritorio con 2 pernos.";
+    if (nombre.startsWith("Brazo: travesaño")) return "Barra del brazo: sostiene la tapa de la parte corta.";
+    if (nombre.startsWith("Brazo: barra")) return "Barra larga del brazo: une la punta con la parte que se atornilla al escritorio.";
+    if (nombre.startsWith("Brazo: pata")) return "El brazo tiene solo dos patas: del otro lado se apoya en el escritorio, así nada te choca las rodillas.";
+    if (nombre.startsWith("Brazo: soporte")) return "Soporte de la repisa: sostiene el estante del NAS.";
+    if (nombre.startsWith("Brazo: frente de la repisa")) return "Barra del frente de la repisa: el NAS no se cae hacia adelante.";
+    if (nombre.startsWith("Brazo: repisa")) return "Repisa abierta para el NAS: le entra aire por todos lados y no ocupa lugar arriba.";
+    if (nombre.startsWith("Brazo: tapa")) return "Tapa de la parte corta: va pegada a la tapa principal con una línea fina.";
+    if (nombre.startsWith("Bandeja")) return "Bandeja de cables: aquí van los tomacorrientes, los cargadores y los cables. No se ven desde tu silla.";
     if (nombre.startsWith("Tapa")) return "La tapa: dos tablas unidas, 3,6 cm en total. Arriba va de melamina.";
     if (nombre.startsWith("Pata")) return "Una pata: tubo de acero de 4 × 4 cm. La corta y suelda el soldador.";
     if (nombre.startsWith("Larguero superior")) return "Barra larga de arriba: sostiene la tapa por el borde, de punta a punta.";
@@ -653,6 +838,7 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
       tapa: { ...RECETA_BASE.tapa },
       material: { ...RECETA_BASE.material },
       pasacables: { ...RECETA_BASE.pasacables },
+      brazo: { ...RECETA_BASE.brazo },
     };
     let metal = "Negro";
     try {
@@ -670,8 +856,26 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
         if (guardado.metal && COLORES_METAL.some(c => c.nombre === guardado.metal.color)) {
           metal = guardado.metal.color;
         }
+        // Guardado sin "brazo" (versión vieja) = brazo por defecto; null = recto.
+        if (!("brazo" in guardado)) {
+          receta.brazo = { ...RECETA_BASE.brazo };
+        } else if (guardado.brazo === null) {
+          receta.brazo = null;
+        } else if (guardado.brazo && typeof guardado.brazo === "object") {
+          const b = guardado.brazo;
+          receta.brazo = {
+            lado: b.lado === "izq" ? "izq" : "der",
+            largo: acotar(b.largo, MotorMetal.LIMITES.brazoLargo.min, MotorMetal.LIMITES.brazoLargo.max, PASOS_BRAZO.largo),
+            fondo: acotar(b.fondo, MotorMetal.LIMITES.brazoFondo.min, MotorMetal.LIMITES.brazoFondo.max, PASOS_BRAZO.fondo),
+          };
+        }
       }
     } catch (_) {}
+    if (receta.brazo && receta.dimensiones.ancho < MotorMetal.ANCHO_MINIMO_CON_BRAZO) {
+      receta.dimensiones.ancho = MotorMetal.ANCHO_MINIMO_CON_BRAZO;
+    }
+    receta.bandeja = true;
+    receta.pasacables.cantidad = receta.brazo ? 3 : 2;
     return { receta, metal };
   }
 
@@ -689,9 +893,59 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     tapaArriba: false,
     progresoTapa: 0,
     mostrarCosas: true,
-    mostrarMedidas: true,
+    mostrarMedidas: !matchMedia("(max-width: 859px)").matches,
+    sinSilla: false,
+    verCables: false,
     seleccion: null,
   };
+  let sillaRef = null;
+  let matTapaRef = null;
+  let etiquetasCables = [];
+  let vistaAntesCables = null;
+  const TEXTO_CABLES = "Así se ve desde atrás, sin la pared. En naranja, tus cables: todos llegan a la bandeja y uno solo va al enchufe de la pared.";
+
+  // Vista de inicio: con L, por el lado SIN brazo, para que el brazo no tape la silla.
+  function vistaDeInicio() {
+    if (!esL()) return { theta: 0.42, phi: 1.24 };
+    const s = estado.receta.brazo.lado === "izq" ? -1 : 1;
+    return { theta: -s * 0.45, phi: 1.12 };
+  }
+  function irVistaInicial() {
+    vista.sinSilla = false;
+    if (sillaRef) sillaRef.visible = !vista.verCables;
+    const v = vistaDeInicio();
+    encajarCamara(v.theta, v.phi, undefined, false);
+  }
+
+  // Ver los cables: esconde paredes y silla, y pinta los cables de rojo.
+  // Las medidas se ven si Ronald las dejó encendidas y no está activo "Ver los cables" (vista.mostrarMedidas no cambia).
+  function medidasVisibles() {
+    return vista.mostrarMedidas && !vista.verCables;
+  }
+  function aplicarVerCables() {
+    const on = vista.verCables;
+    grupoPared.visible = !on;
+    grupoPared2.visible = !on && Boolean(estado.receta.brazo);
+    if (sillaRef) sillaRef.visible = !on && !vista.sinSilla;
+    if (matTapaRef) {
+      matTapaRef.transparent = on;
+      matTapaRef.opacity = on ? 0.28 : 1;
+      matTapaRef.depthWrite = !on;
+      matTapaRef.needsUpdate = true;
+    }
+    etiquetasCables.forEach(q => { q.el.style.display = "none"; });
+    grupoMedidas.visible = medidasVisibles();
+    elEtiquetas.style.display = medidasVisibles() || vista.verCables ? "block" : "none";
+    [grupoCosasTapa, grupoCosasPiso].forEach(g => g.traverse(m => {
+      if (m.userData && m.userData.cableGrueso) m.visible = on;
+    }));
+  }
+  function salirCables() {
+    if (!vista.verCables) return;
+    vista.verCables = false;
+    $("btn-cables").setAttribute("aria-pressed", "false");
+    elAyuda.textContent = AYUDA_DEFECTO;
+  }
   let ultimoDespiece = null;
 
   const $ = id => document.getElementById(id);
@@ -702,6 +956,7 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
   const elLblAncho = $("lbl-ancho");
   const elLblFondo = $("lbl-fondo");
   const elLblAlto = $("lbl-alto");
+  const elLblBrazo = $("lbl-brazo");
   const elEstadoGuardado = $("estado-guardado");
 
   function colorHex(lista, nombre) {
@@ -958,6 +1213,8 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
   zocaloMesh.receiveShadow = true;
   grupoPared.add(zocaloMesh);
   scene.add(grupoPared);
+  const grupoPared2 = new THREE.Group();
+  scene.add(grupoPared2);
   const grupoMarco = new THREE.Group();
   const grupoTapa = new THREE.Group();
   const grupoCosasTapa = new THREE.Group();
@@ -977,11 +1234,14 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     emissiveIntensity: 0.35,
   });
 
+  // Cables de "Ver los cables": se ven aunque una pata o un monitor los tape.
+  const materialCable = new THREE.MeshBasicMaterial({ color: colorLineal("#e8701a"), depthTest: false, transparent: true });
+
   function limpiarGrupo(grupo) {
     while (grupo.children.length > 0) {
       const h = grupo.children.pop();
       if (h.geometry) h.geometry.dispose();
-      if (h.material && h.material !== materialNaranja) {
+      if (h.material && h.material !== materialNaranja && h.material !== materialCable) {
         if (Array.isArray(h.material)) h.material.forEach(m => m.dispose());
         else h.material.dispose();
       }
@@ -1035,14 +1295,13 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     return g;
   }
 
-  function geometriaTapa(anchoM, fondoM, espesorM, perforaciones, A, P) {
+  // agujeros: [{x, y, r}] en metros, en coordenadas de la forma (centrada en 0).
+  function geometriaTapa(anchoM, fondoM, espesorM, agujeros) {
     const bevel = 0.0018;
     const s = formaRectanguloRedondo(anchoM, fondoM, 0.006);
-    perforaciones.filter(p => p.pieza === "Tapa").forEach(p => {
-      const ux = (p.x - A / 2) / 1000;
-      const uy = (p.y - P / 2) / 1000;
+    agujeros.forEach(ag => {
       const hole = new THREE.Path();
-      hole.absarc(ux, uy, p.diametro / 2000, 0, Math.PI * 2, true);
+      hole.absarc(ag.x, ag.y, ag.r, 0, Math.PI * 2, true);
       s.holes.push(hole);
     });
     const g = new THREE.ExtrudeGeometry(s, {
@@ -1068,6 +1327,31 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     vista.seleccion = null;
     elAyuda.textContent = AYUDA_DEFECTO;
   }
+  // Veta a lo largo del brazo: la veta corre por Z (el largo del brazo).
+  function normalizarUVsBrazo(geom, anchoM, largoM) {
+    const pos = geom.attributes.position;
+    const uv = geom.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      uv.setXY(i, (pos.getZ(i) + largoM / 2) / largoM, (pos.getX(i) + anchoM / 2) / anchoM);
+    }
+    uv.needsUpdate = true;
+  }
+
+  // Caja de chapa o tablero en milímetros (x0..x1, y0..y1 fondo, z0..z1 alto).
+  function cajaMm(grupo, nombre, x0, x1, y0, y1, z0, z1, mat, A, P) {
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry((x1 - x0) / 1000, (z1 - z0) / 1000, (y1 - y0) / 1000),
+      mat
+    );
+    m.position.set(((x0 + x1) / 2 - A / 2) / 1000, (z0 + z1) / 2000, (P / 2 - (y0 + y1) / 2) / 1000);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.userData.nombre = nombre;
+    grupo.add(m);
+    interactivos.push(m);
+    return m;
+  }
+
   function normalizarUVsTapa(geom, anchoM, fondoM) {
     const pos = geom.attributes.position;
     const uv = geom.attributes.uv;
@@ -1081,6 +1365,7 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     const nombreSel = vista.seleccion;
     limpiarSeleccion();
     limpiarGrupo(grupoMarco);
+    limpiarGrupo(grupoPared2);
     const hijosTapa = grupoTapa.children.filter(c => c !== grupoCosasTapa);
     hijosTapa.forEach(h => {
       grupoTapa.remove(h);
@@ -1112,7 +1397,8 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     });
 
     d.piezas.forEach(p => {
-      if (p.nombre.startsWith("Tapa")) return;
+      if (p.nombre.startsWith("Tapa") || p.nombre.startsWith("Brazo: tapa")) return;
+      if (p.nombre === "Brazo: repisa" || p.nombre === "Bandeja de cables") return;
       const [px, py, pz] = p.pos, [dx, dy, dz] = p.dim;
       const sx = dx / 1000, sy = dz / 1000, sz = dy / 1000;
       const cx = (px + dx / 2 - A / 2) / 1000;
@@ -1145,8 +1431,14 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
       roughness: infoTapa.veta ? 0.58 : 0.45,
       metalness: 0.02,
     });
-    const geomTapa = geometriaTapa(anchoM, fondoM, espM, d.perforaciones, A, P);
+    const agujerosPrin = d.perforaciones.filter(p => p.pieza === "Tapa").map(p => ({
+      x: (p.x - A / 2) / 1000,
+      y: (p.y - P / 2) / 1000,
+      r: p.diametro / 2000,
+    }));
+    const geomTapa = geometriaTapa(anchoM, fondoM, espM, agujerosPrin);
     normalizarUVsTapa(geomTapa, anchoM, fondoM);
+    matTapaRef = matTapa;
     const meshTapa = new THREE.Mesh(geomTapa, matTapa);
     meshTapa.position.set(0, altoM - espM, 0);
     meshTapa.castShadow = true;
@@ -1155,19 +1447,85 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     grupoTapa.add(meshTapa);
     interactivos.push(meshTapa);
 
-    d.perforaciones.filter(p => p.pieza === "Tapa").forEach(p => {
-      const gx = (p.x - A / 2) / 1000;
-      const gz = (P / 2 - p.y) / 1000;
-      const rExt = p.diametro / 2000 + 0.004;
-      const rInt = p.diametro / 2000 - 0.002;
-      const anillo = new THREE.Mesh(
-        new THREE.RingGeometry(rInt, rExt, 24),
-        matAnillo
+    const anillar = (filtro, dibujarAnillo) => {
+      d.perforaciones.filter(filtro).forEach(p => {
+        const gx = (p.x - A / 2) / 1000;
+        const gz = (P / 2 - p.y) / 1000;
+        const rExt = p.diametro / 2000 + 0.004;
+        const rInt = p.diametro / 2000 - 0.002;
+        const anillo = new THREE.Mesh(new THREE.RingGeometry(rInt, rExt, 24), matAnillo);
+        anillo.rotation.x = -Math.PI / 2;
+        anillo.position.set(gx, altoM + 0.0008, gz);
+        dibujarAnillo.add(anillo);
+      });
+    };
+    anillar(p => p.pieza === "Tapa", grupoTapa);
+
+    // Piezas del brazo: segunda tapa, repisa del NAS, bandeja, pernos y segunda pared.
+    grupoPared2.visible = false;
+    if (d.brazo) {
+      const F = estado.receta.brazo.fondo, B = estado.receta.brazo.largo;
+      const esIzq = d.brazo.lado === "izq";
+      const cxB = (d.brazo.x + F / 2 - A / 2) / 1000;
+      const czB = (P / 2 + B / 2) / 1000;
+      const agujerosB = d.perforaciones.filter(p => p.pieza.startsWith("Brazo: tapa") && p.diametro > 20).map(p => ({
+        x: (p.x - A / 2) / 1000 - cxB,
+        y: czB - (P / 2 - p.y) / 1000,
+        r: p.diametro / 2000,
+      }));
+      const geomB = geometriaTapa(F / 1000, B / 1000, espM, agujerosB);
+      normalizarUVsBrazo(geomB, F / 1000, B / 1000);
+      const meshB = new THREE.Mesh(geomB, matTapa);
+      meshB.position.set(cxB, altoM - espM, czB);
+      meshB.castShadow = true;
+      meshB.receiveShadow = true;
+      meshB.userData.nombre = "Brazo: tapa";
+      grupoTapa.add(meshB);
+      interactivos.push(meshB);
+      anillar(p => p.pieza.startsWith("Brazo: tapa") && p.diametro > 20, grupoTapa);
+
+      const matRepisa = new THREE.MeshStandardMaterial({ map: texTapa, roughness: matTapa.roughness, metalness: 0.02 });
+      const rep = d.piezas.find(p => p.nombre === "Brazo: repisa");
+      if (rep) {
+        const [rx, ry, rz] = rep.pos, [rdx, rdy, rdz] = rep.dim;
+        cajaMm(grupoMarco, "Brazo: repisa", rx, rx + rdx, ry, ry + rdy, rz, rz + rdz, matRepisa, A, P);
+      }
+
+      const travUnion = d.piezas.find(p => p.nombre === "Brazo: travesaño de unión");
+      if (travUnion) {
+        const zCara = (P / 2 - travUnion.pos[1]) / 1000;
+        for (const u of d.uniones) {
+          const perno = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.005, 6), matGoma);
+          perno.rotation.x = Math.PI / 2;
+          perno.position.set((u.x - A / 2) / 1000, u.z / 1000, zCara + 0.0025);
+          perno.castShadow = true;
+          grupoMarco.add(perno);
+        }
+      }
+
+      // Segunda pared: al lado del brazo, a 1,5 cm del borde. Una sola cara (se ve desde el frente).
+      const xPared = (esIzq ? -1 : 1) * (A / 2 + 15) / 1000;
+      const zMin = -P / 2000 - 0.015, zMax = P / 2000 + B / 1000 + 1.2;
+      const pared2 = new THREE.Mesh(
+        new THREE.PlaneGeometry(zMax - zMin, 4.2),
+        new THREE.MeshStandardMaterial({ color: colorLineal("#c3cec9"), roughness: 0.92, metalness: 0.0, side: THREE.FrontSide })
       );
-      anillo.rotation.x = -Math.PI / 2;
-      anillo.position.set(gx, altoM + 0.0008, gz);
-      grupoTapa.add(anillo);
-    });
+      pared2.rotation.y = esIzq ? Math.PI / 2 : -Math.PI / 2;
+      pared2.position.set(xPared, 2.1, (zMin + zMax) / 2);
+      pared2.receiveShadow = true;
+      grupoPared2.add(pared2);
+      grupoPared2.visible = true;
+    }
+
+    if (d.bandeja) {
+      const [bx, by, bz] = d.bandeja.pos, [bdx] = d.bandeja.dim;
+      const X0 = bx, X1 = bx + bdx, Y0 = by, Z0 = bz, t = 2;
+      const matChapa = matMetal;
+      cajaMm(grupoMarco, "Bandeja de cables", X0, X1, Y0, Y0 + 150, Z0, Z0 + t, matChapa, A, P);
+      cajaMm(grupoMarco, "Bandeja de cables", X0, X1, Y0 + 150 - t, Y0 + 150, Z0, Z0 + 80, matChapa, A, P);
+      cajaMm(grupoMarco, "Bandeja de cables", X0, X1, Y0, Y0 + t, Z0, Z0 + 40, matChapa, A, P);
+      cajaMm(grupoMarco, "Bandeja de cables", X0, X1, Y0 + 150, Y0 + 190, Z0 + 80 - t, Z0 + 80, matChapa, A, P);
+    }
 
     if (nombreSel) {
       const otra = interactivos.find(m => m.userData.nombre === nombreSel);
@@ -1207,6 +1565,228 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     return g;
   }
 
+  // NAS, router, regleta con cargadores, cables pegados a las superficies y tomacorriente de la pared.
+  // Medidas en metros (escena). Con L: la parte corta va a s (+1 derecha, -1 izquierda).
+  function construirNasRouterCables(c) {
+    const { A, P, L, s, xc, anchoM, fondoM, yTop, zTorre, xTorre, offsetLatX, zMon, dzLat, Fm, Bm, matOscuro } = c;
+    const d = ultimoDespiece;
+    const yT = yTop + 0.003;
+    const matCable = new THREE.MeshStandardMaterial({ color: colorLineal("#2a2e31"), roughness: 0.6, metalness: 0.05 });
+    const matNegro = new THREE.MeshStandardMaterial({ color: colorLineal("#16191b"), roughness: 0.7, metalness: 0.05 });
+    const matBlanco = new THREE.MeshStandardMaterial({ color: colorLineal("#f2f4f2"), roughness: 0.6, metalness: 0.0 });
+    const matLed = new THREE.MeshBasicMaterial({ color: 0x35b37e });
+    const cable = (puntos, radio, grupo) => {
+      // Tramos rectos con la esquina redondeada (2 cm o un tercio del tramo), para que el cable vaya pegado y no cuelgue.
+      const orig = puntos.map(q => new THREE.Vector3(q[0], q[1], q[2]));
+      const curva = new THREE.CurvePath();
+      let desde = orig[0];
+      for (let i = 1; i < orig.length - 1; i++) {
+        const cur = orig[i];
+        const r = Math.min(0.02, orig[i - 1].distanceTo(cur) / 3, orig[i + 1].distanceTo(cur) / 3);
+        const a = cur.clone().add(orig[i - 1].clone().sub(cur).setLength(r));
+        const b = cur.clone().add(orig[i + 1].clone().sub(cur).setLength(r));
+        curva.add(new THREE.LineCurve3(desde, a));
+        curva.add(new THREE.QuadraticBezierCurve3(a, cur, b));
+        desde = b;
+      }
+      curva.add(new THREE.LineCurve3(desde, orig[orig.length - 1]));
+      const tramos = Math.max(24, Math.round(curva.getLength() / 0.008));
+      const m = new THREE.Mesh(new THREE.TubeGeometry(curva, tramos, radio, 8, false), matCable);
+      m.castShadow = true;
+      grupo.add(m);
+      const g = new THREE.Mesh(new THREE.TubeGeometry(curva, tramos, radio * 2, 8, false), materialCable);
+      g.renderOrder = 10;
+      g.userData.cableGrueso = true;
+      g.visible = vista.verCables;
+      grupo.add(g);
+      return m;
+    };
+    const caja =(grupo, w, h, dd, x, y, z, mat) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      grupo.add(m);
+      return m;
+    };
+    const aPlano = p => ({ x: (p.x - A / 2) / 1000, z: (P / 2 - p.y) / 1000 });
+    const pasDiam = estado.receta.pasacables.diametro;
+    const pasPrin = d.perforaciones.filter(p => p.pieza === "Tapa" && p.diametro === pasDiam).map(aPlano);
+    const pasBrazo = d.perforaciones.filter(p => p.pieza.startsWith("Brazo: tapa") && p.diametro === pasDiam).map(aPlano);
+    const masCerca = (lista, x, z) => lista.reduce((mejor, q) =>
+      Math.hypot(q.x - x, q.z - z) < Math.hypot(mejor.x - x, mejor.z - z) ? q : mejor, lista[0]);
+
+    // Bandeja: zona donde entran los cables (fondo de la chapa).
+    const bp = d.bandeja.pos, bd = d.bandeja.dim;
+    const bandX0 = (bp[0] - A / 2) / 1000, bandX1 = (bp[0] + bd[0] - A / 2) / 1000;
+    const bandCentroX = (bandX0 + bandX1) / 2;
+    const bandY = (bp[2] + 2) / 1000;
+    const suelo = (bp[2] + 2) / 1000;
+    const zReg = (P / 2 - (bp[1] + 75)) / 1000;
+    const sLado = L && s < 0 ? -1 : 1;   // lado del cable grueso (con recto, el derecho)
+    // Puntos de la bajada por el costado de la silla hasta la bandeja.
+    const xi = sLado * (A / 2 - 65) / 1000;          // junto a la barra lateral y la pata
+    const yB = d.libre.alto / 1000 - 0.005;          // bajo los tubos de arriba
+    const zAtras = -(P / 2 - 70) / 1000;
+    const yU = yTop - d.espesorTapa / 1000;          // cara de abajo de la tapa
+    const zPared = -P / 2000 - 0.015;
+    const xPunta = sLado > 0 ? bandX1 : bandX0;      // borde de la bandeja de ese costado
+    const aBandeja = [[xi, yB, zAtras], [xPunta, yB, zAtras], [xPunta - sLado * 0.05, bandY + 0.02, zReg]];
+
+    // Cable de la tapa hasta la bandeja, por el pasacables más cercano (arriba, luego bajada por el piso).
+    const cableABandeja = (inicio, pas) => {
+      const xEntrada = Math.min(bandX1 - 0.03, Math.max(bandX0 + 0.03, pas.x));
+      cable([
+        inicio,
+        [pas.x, yT, pas.z + 0.02],
+        [pas.x, yT, pas.z],
+        [pas.x, yU, pas.z],
+      ], 0.003, grupoCosasTapa);
+      cable([
+        [pas.x, yU, pas.z],
+        [pas.x, yB, pas.z],
+        [xEntrada, bandY + 0.005, pas.z],
+      ], 0.003, grupoCosasPiso);
+    };
+
+    // Monitores: se corren juntos (con L), cada uno a su pasacables.
+    const zLat = zMon + dzLat;
+    for (const [mx, mz] of [[xc, zMon], [xc - offsetLatX, zLat], [xc + offsetLatX, zLat]]) {
+      cableABandeja([mx, yT, mz - 0.07], masCerca(pasPrin, mx, mz));
+    }
+
+    // Nombres que se leen en "Ver los cables".
+    etiquetasCables.forEach(q => q.el.remove());
+    etiquetasCables = [];
+    const nombrar = (texto, x, y, z) => {
+      const el = document.createElement("div");
+      el.className = "etiqueta-medida etiqueta-cable";
+      el.textContent = texto;
+      el.style.display = "none";
+      elEtiquetas.appendChild(el);
+      etiquetasCables.push({ el, v: new THREE.Vector3(x, y, z) });
+    };
+    nombrar("Bandeja: aquí se enchufa todo", bandCentroX, bandY - 0.05, zReg);
+    nombrar("Un solo cable a la pared", xi, 0.22, zPared);
+    nombrar("Monitores", xc, yTop + 0.3, zMon);
+
+    // Torre: sale por atrás, sube y entra por la punta más cercana de la bandeja.
+    const xPuntaT = xTorre < 0 ? bandX0 + 0.05 : bandX1 - 0.05;
+    cable([[xTorre, 0.4, zTorre - 0.24], [xTorre, 0.4, zAtras - 0.02], [xTorre, yB, zAtras - 0.02], [xPuntaT, yB, zAtras - 0.02], [xPuntaT, bandY + 0.02, zReg]], 0.003, grupoCosasPiso);
+    nombrar("Torre", xTorre, 0.25, zTorre - 0.24);
+
+    // Micrófono: con L baja por el costado directo a la torre, que está justo debajo; con recto va al agujero más cercano.
+    const xMic = L ? -s * (anchoM / 2 - 0.14) : Math.max(-0.62, -anchoM / 2 + 0.14);
+    const zMic = Math.min(fondoM / 2 - 0.14, 0.18);
+    if (L) {
+      const xb = -s * (anchoM / 2 + 0.004);
+      cable([[xMic - s * 0.06, yT, zMic], [xb, yT, zMic], [xb, yU - 0.005, zMic]], 0.0025, grupoCosasTapa);
+      cable([[xb, yU - 0.005, zMic], [xb, yB, zMic], [xTorre, yB, zMic], [xTorre, 0.48, 0.1]], 0.0025, grupoCosasPiso);
+    } else {
+      cableABandeja([xMic, yT, zMic - 0.06], masCerca(pasPrin, xMic, zMic));
+    }
+    nombrar(L ? "Micrófono: va a la torre" : "Micrófono", xMic, yTop + 0.24, zMic);
+
+    // Portátil y router.
+    const xLap = L ? s * (anchoM / 2 - Fm / 2) : Math.min(0.64, anchoM / 2 - 0.24);
+    const zLap = L ? fondoM / 2 + 0.45 * Bm : Math.min(fondoM / 2 - 0.18, 0.17);
+    let xR, zR;
+    if (L) {
+      // Al lado de la portátil, junto al mismo agujero; si la parte corta no da, en la esquina.
+      const pa = masCerca(pasBrazo, xLap, zLap);
+      const zJunto = Math.max(pa.z + 0.2, zLap + 0.31);
+      const cabe = zJunto <= fondoM / 2 + Bm - 0.13;
+      xR = s * (anchoM / 2 - (cabe ? 0.12 : 0.15));
+      zR = cabe ? zJunto : fondoM / 2 - 0.15;
+    } else {
+      xR = -(anchoM / 2 - 0.15);
+      const chocaAtras = Math.abs(xR + offsetLatX) < 0.35;
+      zR = chocaAtras ? fondoM / 2 - 0.15 : -fondoM / 2 + 0.15;
+    }
+    const router = new THREE.Group();
+    router.position.set(xR, yTop, zR);
+    caja(router, 0.15, 0.03, 0.22, 0, 0.015, 0, matNegro);
+    for (let k = 0; k < 3; k++) {
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.12, 6), matNegro);
+      ant.position.set(-0.05 + k * 0.05, 0.09, -0.09);
+      ant.rotation.z = (k - 1) * 0.15;
+      ant.castShadow = true;
+      router.add(ant);
+    }
+    grupoCosasTapa.add(router);
+
+    if (L) {
+      const pa = masCerca(pasBrazo, xLap, zLap);
+      cable([[xLap + s * 0.13, yT, zLap + 0.12], [pa.x, yT, zLap + 0.12], [pa.x, yT, pa.z], [pa.x, yU, pa.z]], 0.003, grupoCosasTapa);
+      const lado = zR > pa.z ? -1 : 1;
+      cable([[pa.x, yT, zR + lado * 0.1], [pa.x, yT, pa.z], [pa.x, yU, pa.z]], 0.003, grupoCosasTapa);
+      cable([[pa.x, yU, pa.z], [pa.x, yB, pa.z], [xi, yB, pa.z], ...aBandeja], 0.003, grupoCosasPiso);
+    } else {
+      const laptop = [[xLap, yT, zLap + 0.2]];
+      cableABandeja(laptop[0], masCerca(pasPrin, xLap, zLap));
+      // El router va por el borde y baja por detrás: no cruza la tapa.
+      const zb = -fondoM / 2 - 0.004, xe = bandX0 + 0.05;
+      cable([[xR, yT, zR - 0.1], [xR, yT, zb], [xR, yU, zb]], 0.003, grupoCosasTapa);
+      cable([[xR, yU, zb], [xR, yB, zb], [xR, yB, zAtras], [xe, yB, zAtras], [xe, bandY + 0.02, zReg]], 0.003, grupoCosasPiso);
+    }
+
+    nombrar("Portátil", xLap, yTop + 0.2, zLap);
+    nombrar("Router", xR, yTop + 0.1, zR);
+
+    // NAS: con L sobre la repisa; con recto en el piso, al lado de la torre.
+    const nas = new THREE.Group();
+    let xN, yN, zN;
+    if (L) {
+      const rep = d.piezas.find(p => p.nombre === "Brazo: repisa");
+      xN = (rep.pos[0] + rep.dim[0] / 2 - A / 2) / 1000;
+      zN = (P / 2 - (rep.pos[1] + rep.dim[1] / 2)) / 1000;
+      yN = (rep.pos[2] + rep.dim[2]) / 1000 + 0.085;
+    } else {
+      xN = xTorre - 0.25;
+      zN = zTorre;
+      yN = 0.085;
+    }
+    nas.position.set(xN, yN, zN);
+    caja(nas, 0.17, 0.17, 0.23, 0, 0, 0, matOscuro);
+    for (const bx of [-0.05, -0.017, 0.017, 0.05]) {
+      caja(nas, 0.026, 0.03, 0.004, bx, 0.02, 0.1165, matNegro);
+    }
+    caja(nas, 0.008, 0.008, 0.002, 0.06, 0.066, 0.1165, matLed);
+    if (L) nas.rotation.y = -s * Math.PI / 2;   // el frente mira a la silla
+    grupoCosasPiso.add(nas);
+    nombrar("NAS", xN, yN, zN);
+
+    if (L) {
+      const yRep = yN - 0.07;
+      const zPata = (P / 2 + estado.receta.brazo.largo - 68) / 1000;
+      cable([[xN + s * 0.115, yRep, zN], [xi, yRep, zN], [xi, yRep, zPata], [xi, yB, zPata], ...aBandeja], 0.003, grupoCosasPiso);
+    } else {
+      cable([[xN, 0.03, zN - 0.115], [xN, 0.01, zAtras], [xi, 0.01, zAtras], ...aBandeja], 0.003, grupoCosasPiso);
+    }
+
+    // Bandeja: regleta de 45 cm con 8 enchufes y tres cargadores.
+    const regleta = caja(grupoCosasPiso, 0.45, 0.03, 0.04, bandCentroX, suelo + 0.015, zReg, matBlanco);
+    for (let i = 0; i < 8; i++) {
+      caja(grupoCosasPiso, 0.014, 0.002, 0.014, bandCentroX - 0.2 + i * 0.05, suelo + 0.031, zReg, matNegro);
+    }
+    for (const dx of [-0.25, -0.1, 0.1]) {
+      caja(grupoCosasPiso, 0.05, 0.025, 0.03, bandCentroX + dx, suelo + 0.0125, zReg - 0.06, matNegro);
+    }
+
+    // Un solo cable grueso: de la regleta, por la pata trasera del lado del brazo, a la pared.
+    cable([
+      [bandCentroX + sLado * 0.225, suelo + 0.02, zReg],
+      [xPunta - sLado * 0.03, suelo + 0.02, zReg],
+      [xPunta, yB - 0.009, zAtras],
+      [xi, yB - 0.009, zAtras],
+      [xi, 0.3, zAtras],
+      [xi, 0.3, zPared],
+    ], 0.0045, grupoCosasPiso);
+
+    // Tomacorriente en la pared del fondo, a 30 cm del piso.
+    caja(grupoCosasPiso, 0.08, 0.08, 0.008, xi, 0.3, zPared + 0.004, matBlanco);
+  }
+
   function construirCosas() {
     limpiarGrupo(grupoCosasTapa);
     limpiarGrupo(grupoCosasPiso);
@@ -1214,6 +1794,12 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     const anchoM = A / 1000, fondoM = P / 1000, yTop = H / 1000;
     const escalaAncho = Math.min(1, anchoM / 1.9);
     const zMon = -Math.min(0.25, fondoM / 2 - 0.15);
+    // Con L: s = +1 si la parte corta va a la derecha, -1 si va a la izquierda.
+    const L = esL();
+    const s = L ? (estado.receta.brazo.lado === "izq" ? -1 : 1) : 0;
+    const Fm = L ? estado.receta.brazo.fondo / 1000 : 0;
+    const Bm = L ? estado.receta.brazo.largo / 1000 : 0;
+    const yBrazo = L ? (P / 2 + estado.receta.brazo.largo / 2) / 1000 : 0;
 
     const matOscuro = new THREE.MeshStandardMaterial({ color: colorLineal("#23272a"), roughness: 0.45, metalness: 0.35 });
     const matBase = new THREE.MeshStandardMaterial({ color: colorLineal("#2f3539"), roughness: 0.5, metalness: 0.45 });
@@ -1223,7 +1809,6 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
 
     // Monitor central 27" (61.4 x 36.5 cm)
     const monCentro = crearMonitor(0.614, 0.365, ["#1f4f5a", "#2d7b74", "#7db6a4"], matOscuro, matBase);
-    monCentro.position.set(0, yTop, zMon);
     grupoCosasTapa.add(monCentro);
 
     // Dos monitores laterales 24" (54 x 32.5 cm) girados 24 grados hacia el usuario
@@ -1231,19 +1816,23 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     const dxLat = 0.307 + 0.015 + 0.27 * Math.cos(ang);
     const dzLat = 0.27 * Math.sin(ang);
     const offsetLatX = Math.min(dxLat, Math.max(0.32, anchoM / 2 - 0.25));
+    // Con L los monitores se corren juntos hacia el lado sin brazo (xc = 0 con recto).
+    const extremo = offsetLatX + 0.247;
+    const xc = L ? -s * Math.min(Fm / 2, Math.max(0, anchoM / 2 - extremo - 0.02)) : 0;
+    monCentro.position.set(xc, yTop, zMon);
     const monIzq = crearMonitor(0.54, 0.325, ["#233a59", "#3d6a8d", "#8ab6c9"], matOscuro, matBase);
-    monIzq.position.set(-offsetLatX * (escalaAncho < 1 ? 0.92 : 1), yTop, zMon + dzLat);
+    monIzq.position.set(xc - offsetLatX * (escalaAncho < 1 ? 0.92 : 1), yTop, zMon + dzLat);
     monIzq.rotation.y = ang;
     grupoCosasTapa.add(monIzq);
 
     const monDer = crearMonitor(0.54, 0.325, ["#2a3f54", "#457678", "#a4c8b6"], matOscuro, matBase);
-    monDer.position.set(offsetLatX * (escalaAncho < 1 ? 0.92 : 1), yTop, zMon + dzLat);
+    monDer.position.set(xc + offsetLatX * (escalaAncho < 1 ? 0.92 : 1), yTop, zMon + dzLat);
     monDer.rotation.y = -ang;
     grupoCosasTapa.add(monDer);
 
     // Teclado
     const zTeclado = Math.min(fondoM / 2 - 0.16, 0.17);
-    const xTeclado = -0.06;
+    const xTeclado = xc - 0.06;
     const tecladoBase = new THREE.Mesh(
       new THREE.BoxGeometry(0.38, 0.018, 0.135),
       new THREE.MeshStandardMaterial({ color: colorLineal("#262b2e"), roughness: 0.55, metalness: 0.2 })
@@ -1265,11 +1854,11 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
       new THREE.MeshStandardMaterial({ color: colorLineal("#2c3236"), roughness: 0.42, metalness: 0.15 })
     );
     raton.scale.set(0.88, 0.48, 1.55);
-    raton.position.set(0.22, yTop + 0.017, zTeclado + 0.005);
+    raton.position.set(xc + 0.22, yTop + 0.017, zTeclado + 0.005);
     raton.castShadow = true;
     grupoCosasTapa.add(raton);
     const ruedaRaton = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.006, 0.022), matAlum);
-    ruedaRaton.position.set(0.22, yTop + 0.033, zTeclado - 0.018);
+    ruedaRaton.position.set(xc + 0.22, yTop + 0.033, zTeclado - 0.018);
     grupoCosasTapa.add(ruedaRaton);
     const portatil = new THREE.Group();
     const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.013, 0.25), matAlum);
@@ -1300,8 +1889,14 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     pPan.position.set(0, 0.12, 0.0046);
     bisagra.add(pPan);
     portatil.add(bisagra);
-    portatil.position.set(Math.min(0.64, anchoM / 2 - 0.24), yTop, Math.min(fondoM / 2 - 0.18, 0.17));
-    portatil.rotation.y = -0.36;
+    if (L) {
+      // Sobre el brazo, centrada en su fondo; la pantalla mira a la silla (-s en X); bisagra hacia la pared lateral.
+      portatil.position.set(s * (anchoM / 2 - Fm / 2), yTop, fondoM / 2 + 0.45 * Bm);
+      portatil.rotation.y = -s * Math.PI / 2;
+    } else {
+      portatil.position.set(Math.min(0.64, anchoM / 2 - 0.24), yTop, Math.min(fondoM / 2 - 0.18, 0.17));
+      portatil.rotation.y = -0.36;
+    }
     grupoCosasTapa.add(portatil);
 
     const micro = new THREE.Group();
@@ -1332,7 +1927,11 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     );
     mLed.position.set(0, 0.175, 0.032);
     micro.add(mLed);
-    micro.position.set(Math.max(-0.62, -anchoM / 2 + 0.14), yTop, Math.min(fondoM / 2 - 0.14, 0.18));
+    micro.position.set(
+      L ? -s * (anchoM / 2 - 0.14) : Math.max(-0.62, -anchoM / 2 + 0.14),
+      yTop,
+      Math.min(fondoM / 2 - 0.14, 0.18)
+    );
     grupoCosasTapa.add(micro);
     const torre = new THREE.Group();
     const tCuerpo = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.46, 0.48), matOscuro);
@@ -1360,7 +1959,9 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
       torre.add(pataT);
     }
     const maxTorreX = anchoM / 2 - 0.06 - 0.115 - 0.06;
-    torre.position.set(Math.max(0.18, maxTorreX), 0, Math.max(-fondoM / 2 + 0.32, -0.04));
+    const zTorre = Math.max(-fondoM / 2 + 0.32, -0.04);
+    const xTorre = L ? -s * (anchoM / 2 - 0.235) : Math.max(0.18, maxTorreX);
+    torre.position.set(xTorre, 0, zTorre);
     grupoCosasPiso.add(torre);
 
     const silla = new THREE.Group();
@@ -1407,9 +2008,12 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
       apoyoH.castShadow = true;
       silla.add(apoyoH);
     }
-    silla.position.set(-Math.max(0.2, anchoM * 0.31), 0, fondoM / 2 + 0.2);
-    silla.rotation.y = Math.PI - 0.22;
+    silla.position.set(xc, 0, fondoM / 2 + 0.2);
+    silla.rotation.y = Math.PI - 0.1;
     grupoCosasPiso.add(silla);
+    sillaRef = silla;
+
+    construirNasRouterCables({ A, P, L, s, xc, anchoM, fondoM, yTop, zTorre, xTorre, offsetLatX, zMon, dzLat, Fm, Bm, matOscuro });
 
     grupoCosasTapa.visible = vista.mostrarCosas;
     grupoCosasPiso.visible = vista.mostrarCosas;
@@ -1418,6 +2022,7 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     ancho: new THREE.Vector3(),
     fondo: new THREE.Vector3(),
     alto: new THREE.Vector3(),
+    brazo: new THREE.Vector3(),
   };
 
   function agregarLinea(p1, p2, mat) {
@@ -1435,42 +2040,64 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     const matRojo = new THREE.LineBasicMaterial({ color: colorLineal("#b8321a") });
     const dOff = 0.14, yPiso = 0.014, tope = 0.04;
 
-    const zA = hd + dOff;
+    // Con L: la parte corta va hacia la silla (+Z) y el lado sin brazo es -s en X.
+    const Lm = esL();
+    const Bm = Lm ? estado.receta.brazo.largo / 1000 : 0;
+    const sg = Lm && estado.receta.brazo.lado === "izq" ? -1 : 1;
+    const zA = (Lm ? hd + Bm : hd) + dOff;
     agregarLinea([-hw, yPiso, zA], [hw, yPiso, zA], matRojo);
     agregarLinea([-hw, yPiso, zA - tope], [-hw, yPiso, zA + tope], matRojo);
     agregarLinea([hw, yPiso, zA - tope], [hw, yPiso, zA + tope], matRojo);
     puntosMedida.ancho.set(0, yPiso + 0.02, zA);
 
-    const xF = hw + dOff;
+    const xF = Lm ? -sg * (hw + dOff) : hw + dOff;
     agregarLinea([xF, yPiso, -hd], [xF, yPiso, hd], matRojo);
     agregarLinea([xF - tope, yPiso, -hd], [xF + tope, yPiso, -hd], matRojo);
     agregarLinea([xF - tope, yPiso, hd], [xF + tope, yPiso, hd], matRojo);
     puntosMedida.fondo.set(xF, yPiso + 0.02, 0);
 
-    const xH = -hw - dOff, zH = hd;
+    const xH = Lm ? -sg * (hw + dOff + 0.12) : -hw - dOff, zH = Lm ? -hd : hd;
     agregarLinea([xH, 0, zH], [xH, h, zH], matRojo);
     agregarLinea([xH - tope, 0, zH], [xH + tope, 0, zH], matRojo);
     agregarLinea([xH - tope, h, zH], [xH + tope, h, zH], matRojo);
     puntosMedida.alto.set(xH, h / 2, zH);
 
+    // Con L: cuánto sale la parte corta, en el piso, junto al borde interior del brazo.
+    if (Lm) {
+      const xB = sg * (hw - estado.receta.brazo.fondo / 1000 - 0.1);
+      const z0 = P / 2000, z1 = P / 2000 + Bm;
+      agregarLinea([xB, yPiso, z0], [xB, yPiso, z1], matRojo);
+      agregarLinea([xB - tope, yPiso, z0], [xB + tope, yPiso, z0], matRojo);
+      agregarLinea([xB - tope, yPiso, z1], [xB + tope, yPiso, z1], matRojo);
+      puntosMedida.brazo.set(xB, yPiso + 0.02, (z0 + z1) / 2);
+      elLblBrazo.textContent = `Parte corta: ${Math.round(estado.receta.brazo.largo / 10)} cm de largo`;
+    }
+    elLblBrazo.hidden = !Lm;
+
     elLblAncho.textContent = `${Math.round(A / 10)} cm de ancho`;
     elLblFondo.textContent = `${Math.round(P / 10)} cm de fondo`;
     elLblAlto.textContent = `${Math.round(H / 10)} cm de alto`;
-    grupoMedidas.visible = vista.mostrarMedidas;
-    elEtiquetas.style.display = vista.mostrarMedidas ? "block" : "none";
+    grupoMedidas.visible = medidasVisibles();
+    elEtiquetas.style.display = medidasVisibles() || vista.verCables ? "block" : "none";
   }
 
   function proyectarEtiquetas() {
-    if (!vista.mostrarMedidas) return;
+    if (!medidasVisibles() && !vista.verCables) return;
     const w = elVisor.clientWidth, h = elVisor.clientHeight;
     if (!w || !h) return;
-    const items = [
+    const deMedidas = [elLblAncho, elLblFondo, elLblAlto, elLblBrazo];
+    if (vista.verCables) deMedidas.forEach(el => { el.style.display = "none"; });
+    const items = vista.verCables ? etiquetasCables.slice() : [
       { el: elLblAncho, v: puntosMedida.ancho },
       { el: elLblFondo, v: puntosMedida.fondo },
       { el: elLblAlto, v: puntosMedida.alto },
     ];
+    if (esL() && !vista.verCables) items.push({ el: elLblBrazo, v: puntosMedida.brazo });
+    else elLblBrazo.style.display = "none";
     const colocados = [];
-    const margenX = 64, margenTop = 58, margenBot = 84;
+    const margenX = 64, margenTop = 58;
+    // Debajo de la escena van los botones del visor (en celular ocupan más): la etiqueta sube por encima de ellos.
+    const margenBot = (elVisor.querySelector(".controles-visor")?.offsetHeight || 0) + 34;
     items.forEach(item => {
       const p = item.v.clone().project(camera);
       const visible = p.z >= -1 && p.z <= 1;
@@ -1482,12 +2109,14 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
       const rh = item.el.offsetHeight || 26;
       x = Math.max(Math.max(margenX, rw / 2 + 8), Math.min(w - Math.max(margenX, rw / 2 + 8), x));
       y = Math.max(margenTop, Math.min(h - margenBot, y));
-      for (let i = 0; i < colocados.length; i++) {
-        const o = colocados[i];
-        if (Math.abs(x - o.x) < (rw + o.w) / 2 + 6 && Math.abs(y - o.y) < (rh + o.h) / 2 + 6) {
-          y = o.y + (rh + o.h) / 2 + 8;
-          y = Math.min(h - margenBot, y);
-        }
+      // Si choca con otra etiqueta, va al hueco libre más cercano, debajo o encima, sin salirse.
+      const choca = yy => colocados.some(o => Math.abs(x - o.x) < (rw + o.w) / 2 + 6 && Math.abs(yy - o.y) < (rh + o.h) / 2 + 6);
+      if (choca(y)) {
+        const huecos = colocados
+          .flatMap(o => [o.y + (rh + o.h) / 2 + 8, o.y - (rh + o.h) / 2 - 8])
+          .filter(yy => yy >= margenTop && yy <= h - margenBot && !choca(yy))
+          .sort((p1, p2) => Math.abs(p1 - y) - Math.abs(p2 - y));
+        if (huecos.length) y = huecos[0];
       }
       colocados.push({ x, y, w: rw, h: rh });
       item.el.style.left = `${Math.round(x)}px`;
@@ -1522,7 +2151,8 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
 
   function calcularRadioEncaje(theta, phi) {
     const { ancho: A, profundidad: P, alto: H } = estado.receta.dimensiones;
-    const w = A / 1000 + 0.36, d = P / 1000 + 0.36, h = H / 1000 + (vista.mostrarCosas ? 0.52 : 0.14);
+    const largoB = esL() ? estado.receta.brazo.largo : 0;
+    const w = A / 1000 + 0.36, d = (P + largoB) / 1000 + 0.36, h = H / 1000 + (vista.mostrarCosas ? 0.52 : 0.14);
     const aspect = Math.max(0.45, camera.aspect || 1);
     const vFov = (camera.fov * Math.PI) / 180;
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
@@ -1530,7 +2160,7 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     const projH = h * Math.sin(phi) + (Math.abs(d * Math.cos(theta)) + Math.abs(w * Math.sin(theta))) * Math.abs(Math.cos(phi));
     const distH = (projW / 2) / Math.tan(hFov / 2);
     const distV = (projH / 2) / Math.tan(vFov / 2);
-    return Math.max(distH, distV) * 1.24;
+    return Math.max(distH, distV) * (elVisor.clientWidth < 600 ? 1.06 : 1.24);
   }
 
   function encajarCamara(theta, phi, targetY, inmediato) {
@@ -1541,12 +2171,15 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
       radio: calcularRadioEncaje(theta, phi),
       targetY: tY,
     };
+    // Centro del mueble: con L, el punto medio entre el fondo principal y la parte corta.
+    const zCentro = esL() ? estado.receta.brazo.largo / 2000 : 0.04;
+    camState.target.z = zCentro;
     if (inmediato || REDUCE_MOVIMIENTO) {
       animCam = null;
       camState.theta = dest.theta;
       camState.phi = dest.phi;
       camState.radio = dest.radio;
-      camState.target.set(0, dest.targetY, 0.04);
+      camState.target.set(0, dest.targetY, zCentro);
       pedirCuadro();
       return;
     }
@@ -1682,6 +2315,33 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
   }, { passive: false });
 
   let topeTocado = null;
+  let avisoAncho = null;
+  let recuerdoBrazo = null;
+  const esL = () => Boolean(estado.receta.brazo);
+  const cmDe = mm => Math.round(mm / 10);
+
+  function minimoDe(clave) {
+    if (clave === "ancho" && esL()) return MotorMetal.ANCHO_MINIMO_CON_BRAZO;
+    return MotorMetal.LIMITES[clave].min;
+  }
+
+  function cambiarForma(alL) {
+    salirCables();
+    if (alL && !estado.receta.brazo) {
+      estado.receta.brazo = { ...(recuerdoBrazo || RECETA_BASE.brazo) };
+    } else if (!alL && estado.receta.brazo) {
+      recuerdoBrazo = { ...estado.receta.brazo };
+      estado.receta.brazo = null;
+    }
+    if (esL() && estado.receta.dimensiones.ancho < MotorMetal.ANCHO_MINIMO_CON_BRAZO) {
+      estado.receta.dimensiones.ancho = MotorMetal.ANCHO_MINIMO_CON_BRAZO;
+    }
+    topeTocado = null;
+    avisoAncho = null;
+    actualizarTodo(false);
+    irVistaInicial();
+  }
+
   function actualizarPanel(d) {
     const dims = estado.receta.dimensiones;
     const mapa = [
@@ -1693,10 +2353,14 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
       const lim = MotorMetal.LIMITES[clave];
       const val = dims[clave];
       $(`val-${pref}`).textContent = `${Math.round(val / 10)} cm`;
-      $(`${pref}-menos`).disabled = val <= lim.min;
+      const soloAviso = clave === "ancho" && esL();
+      $(`${pref}-menos`).disabled = soloAviso ? false : val <= minimoDe(clave);
       $(`${pref}-mas`).disabled = val >= lim.max;
       const aviso = $(`tope-${pref}`);
-      if (val >= lim.max && topeTocado === clave) {
+      if (clave === "ancho" && avisoAncho) {
+        aviso.textContent = avisoAncho;
+        aviso.hidden = false;
+      } else if (val >= lim.max && topeTocado === clave) {
         aviso.textContent = lim.tope;
         aviso.hidden = false;
       } else {
@@ -1705,19 +2369,69 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
       }
     });
 
-    const kgTotal = d.kgMarco + d.kgTapa;
-    $("dato-peso").textContent = `Pesa unos ${kgTotal} kg vacío: se levanta entre dos personas, no se arrastra.`;
+    // Forma y parte corta
+    const radioL = document.querySelector('input[name="forma"][value="L"]');
+    const radioR = document.querySelector('input[name="forma"][value="recto"]');
+    radioL.checked = esL();
+    radioR.checked = !esL();
+    const brazo = estado.receta.brazo;
+    document.querySelectorAll('input[name="lado-brazo"]').forEach(r => {
+      r.checked = Boolean(brazo) && r.value === brazo.lado;
+    });
+    $("grupo-parte-corta").hidden = !brazo;
+    $("fila-brazo-largo").hidden = !brazo;
+    $("fila-brazo-fondo").hidden = !brazo;
+    if (brazo) {
+      const ajustes = [
+        ["largo", "brazo-largo", MotorMetal.LIMITES.brazoLargo],
+        ["fondo", "brazo-fondo", MotorMetal.LIMITES.brazoFondo],
+      ];
+      ajustes.forEach(([campo, pref, lim]) => {
+        const val = brazo[campo];
+        $(`val-${pref}`).textContent = `${cmDe(val)} cm`;
+        $(`${pref}-menos`).disabled = val <= lim.min;
+        $(`${pref}-mas`).disabled = val >= lim.max;
+        const aviso = $(`tope-${pref}`);
+        if (val >= lim.max && topeTocado === pref) {
+          aviso.textContent = lim.tope;
+          aviso.hidden = false;
+        } else {
+          aviso.textContent = "";
+          aviso.hidden = true;
+        }
+      });
+    }
+
+    const kgTotal = d.kgMarco + d.kgTapa + d.kgBandeja;
+    if (brazo) {
+      $("dato-peso").textContent = `Pesa unos ${kgTotal} kg en total. Son dos partes unidas con 2 pernos: se arma y se muda por partes.`;
+      $("dato-pared").hidden = false;
+      $("dato-pared").textContent = `Necesitas ${cmDe(d.pared.larga)} cm libres en una pared y ${cmDe(d.pared.corta)} cm en la otra.`;
+    } else {
+      $("dato-peso").textContent = `Pesa unos ${kgTotal} kg vacío: se levanta entre dos personas, no se arrastra.`;
+      $("dato-pared").hidden = true;
+    }
+    $("dato-cosas").textContent = "Tus cosas están a tamaño real: monitor de 27 pulgadas, dos de 24, portátil, micrófono, torre, NAS y router. El tamaño del NAS y del router es aproximado.";
+    $("dato-bandeja").textContent = "Todo se enchufa en la bandeja de metal que cuelga debajo de la tapa. A la pared va un solo cable.";
     const libreAltoCm = Math.round(d.libre.alto / 10);
     const libreAnchoCm = Math.round(d.libre.ancho / 10);
-    $("dato-libre").textContent = `Debajo te quedan ${libreAltoCm} cm de alto libres para las piernas y ${libreAnchoCm} cm de pata a pata.`;
+    if (esL()) {
+      const M = Math.round((estado.receta.dimensiones.ancho - estado.receta.brazo.fondo) / 10);
+      $("dato-libre").textContent = `Debajo te quedan ${libreAltoCm} cm de alto libres para las piernas, y la silla tiene ${M} cm de lado a lado antes de la parte corta.`;
+    } else {
+      $("dato-libre").textContent = `Debajo te quedan ${libreAltoCm} cm de alto libres para las piernas y ${libreAnchoCm} cm de pata a pata.`;
+    }
   }
 
   function actualizarTodo(reencuadrar) {
+    estado.receta.bandeja = true;
+    estado.receta.pasacables.cantidad = esL() ? 3 : 2;
     ultimoDespiece = MotorMetal.despiece(estado.receta);
     actualizarPanel(ultimoDespiece);
     construirEscritorio(ultimoDespiece);
     construirCosas();
     construirMedidas();
+    aplicarVerCables();
     guardarEstado();
     if (reencuadrar) encajarCamara(camState.theta, camState.phi, camState.target.y, true);
     else pedirCuadro();
@@ -1727,13 +2441,19 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     const paso = PASOS[clave];
     $(`${pref}-menos`).addEventListener("click", () => {
       topeTocado = null;
-      const nuevo = Math.max(lim.min, estado.receta.dimensiones[clave] - paso);
-      if (nuevo === estado.receta.dimensiones[clave]) return;
-      estado.receta.dimensiones[clave] = nuevo;
+      avisoAncho = null;
+      const actual = estado.receta.dimensiones[clave];
+      if (actual <= minimoDe(clave)) {
+        if (clave === "ancho" && esL()) avisoAncho = "Más angosto, la silla no entraría.";
+        actualizarPanel(ultimoDespiece);
+        return;
+      }
+      estado.receta.dimensiones[clave] = Math.max(minimoDe(clave), actual - paso);
       actualizarTodo(false);
     });
     $(`${pref}-mas`).addEventListener("click", () => {
       topeTocado = clave;
+      avisoAncho = null;
       const nuevo = Math.min(lim.max, estado.receta.dimensiones[clave] + paso);
       if (nuevo === estado.receta.dimensiones[clave]) return;
       estado.receta.dimensiones[clave] = nuevo;
@@ -1741,9 +2461,46 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     });
   }
 
+  function conectarBrazo(campo, pref) {
+    const lim = MotorMetal.LIMITES[campo === "largo" ? "brazoLargo" : "brazoFondo"];
+    const paso = PASOS_BRAZO[campo];
+    $(`${pref}-menos`).addEventListener("click", () => {
+      topeTocado = null;
+      if (!estado.receta.brazo) return;
+      const nuevo = Math.max(lim.min, estado.receta.brazo[campo] - paso);
+      if (nuevo === estado.receta.brazo[campo]) return;
+      estado.receta.brazo[campo] = nuevo;
+      actualizarTodo(false);
+    });
+    $(`${pref}-mas`).addEventListener("click", () => {
+      topeTocado = pref;
+      if (!estado.receta.brazo) return;
+      const nuevo = Math.min(lim.max, estado.receta.brazo[campo] + paso);
+      if (nuevo === estado.receta.brazo[campo]) return;
+      estado.receta.brazo[campo] = nuevo;
+      actualizarTodo(false);
+    });
+  }
+
   conectarMedida("ancho", "ancho");
   conectarMedida("profundidad", "fondo");
   conectarMedida("alto", "alto");
+  conectarBrazo("largo", "brazo-largo");
+  conectarBrazo("fondo", "brazo-fondo");
+
+  document.querySelectorAll('input[name="forma"]').forEach(r => {
+    r.addEventListener("change", () => { if (r.checked) cambiarForma(r.value === "L"); });
+  });
+  document.querySelectorAll('input[name="lado-brazo"]').forEach(r => {
+    r.addEventListener("change", () => {
+      if (r.checked && estado.receta.brazo) {
+        salirCables();
+        estado.receta.brazo.lado = r.value;
+        actualizarTodo(false);
+        irVistaInicial();
+      }
+    });
+  });
 
   crearMuestras($("muestras-tapa"), "color-tapa", COLORES_TAPA, estado.receta.material.color, nombre => {
     estado.receta.material.color = nombre;
@@ -1754,14 +2511,44 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
     actualizarTodo(false);
   });
 
-  $("btn-frente").addEventListener("click", () => encajarCamara(0, 1.32, vista.mostrarCosas ? 0.50 : 0.38, false));
-  $("btn-costado").addEventListener("click", () => encajarCamara(Math.PI / 2 - 0.14, 1.34, vista.mostrarCosas ? 0.48 : 0.38, false));
-  $("btn-debajo").addEventListener("click", () => encajarCamara(0.55, 1.62, 0.52, false));
+  // "De costado" con L: desde el lado SIN brazo.
+  const ladoSinBrazo = () => (esL() && estado.receta.brazo.lado === "izq" ? -1 : 1);
+  $("btn-frente").addEventListener("click", () => { salirCables(); vista.sinSilla = true; aplicarVerCables(); encajarCamara(0, 1.32, vista.mostrarCosas ? 0.44 : 0.34, false); });
+  $("btn-costado").addEventListener("click", () => {
+    salirCables(); vista.sinSilla = false; aplicarVerCables();
+    const theta = esL() ? -ladoSinBrazo() * (Math.PI / 2 - 0.14) : Math.PI / 2 - 0.14;
+    encajarCamara(theta, 1.34, vista.mostrarCosas ? 0.48 : 0.38, false);
+  });
+  $("btn-debajo").addEventListener("click", () => {
+    salirCables(); vista.sinSilla = true; aplicarVerCables();
+    // Con L, por el lado sin brazo (-s); con recto, 0.55 como antes.
+    const theta = esL() ? -ladoSinBrazo() * 0.55 : 0.55;
+    encajarCamara(theta, 1.62, 0.52, false);
+  });
+
+  $("btn-cables").addEventListener("click", e => {
+    vista.verCables = !vista.verCables;
+    e.currentTarget.setAttribute("aria-pressed", String(vista.verCables));
+    if (vista.verCables) {
+      vistaAntesCables = { theta: camState.theta, phi: camState.phi, targetY: camState.target.y };
+      if (!vista.mostrarCosas) $("btn-cosas").click();
+      encajarCamara(Math.PI - ladoSinBrazo() * 0.72, 1.02, 0.42, false);
+      elAyuda.textContent = TEXTO_CABLES;
+    } else {
+      const v = vistaAntesCables || vistaDeInicio();
+      encajarCamara(v.theta, v.phi, v.targetY, false);
+      elAyuda.textContent = AYUDA_DEFECTO;
+    }
+    aplicarVerCables();
+  });
 
   $("btn-levantar").addEventListener("click", e => {
     vista.tapaArriba = !vista.tapaArriba;
     e.currentTarget.setAttribute("aria-pressed", String(vista.tapaArriba));
     const destino = vista.tapaArriba ? 1 : 0;
+    if (!vista.verCables) elAyuda.textContent = vista.tapaArriba
+      ? "Este es el marco de acero. La caja negra del fondo es la bandeja de los enchufes."
+      : AYUDA_DEFECTO;
     if (REDUCE_MOVIMIENTO) {
       animTapa = null;
       vista.progresoTapa = destino;
@@ -1789,8 +2576,8 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
   $("btn-medidas").addEventListener("click", e => {
     vista.mostrarMedidas = !vista.mostrarMedidas;
     e.currentTarget.setAttribute("aria-pressed", String(vista.mostrarMedidas));
-    grupoMedidas.visible = vista.mostrarMedidas;
-    elEtiquetas.style.display = vista.mostrarMedidas ? "block" : "none";
+    grupoMedidas.visible = medidasVisibles();
+    elEtiquetas.style.display = medidasVisibles() || vista.verCables ? "block" : "none";
     pedirCuadro();
   });
 
@@ -1815,7 +2602,11 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
   }
   window.addEventListener("resize", () => ajustarTamano(false));
 
+  $("btn-medidas").setAttribute("aria-pressed", String(vista.mostrarMedidas));
   actualizarTodo(false);
+  const vistaIni = vistaDeInicio();
+  camState.theta = vistaIni.theta;
+  camState.phi = vistaIni.phi;
   ajustarTamano(true);
 })();
 </script>

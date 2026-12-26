@@ -8,27 +8,49 @@ diagrama optimizado lo da OpenCutList dentro de SketchUp.
 import csv
 
 
-def generar_lista_cortes(mueble, ruta_csv):
-    """CSV: una fila por pieza, agrupando piezas idénticas."""
+def _es_pieza_metalica(pieza):
+    """Distingue tubos y planchuelas de las piezas cortadas de placa."""
+    m = pieza.material.lower()
+    return "acero" in m  # el barral del ropero también es un tubo, pero se compra hecho
+
+
+def _agrupar_piezas(piezas):
     grupos = {}
-    for p in mueble.piezas:
+    for p in piezas:
         clave = (p.largo, p.ancho, p.espesor, p.material, p.nombre.rstrip("0123456789 ()izqder"))
         if clave in grupos:
             grupos[clave]["cantidad"] += 1
             grupos[clave]["nombres"].append(p.nombre)
         else:
             grupos[clave] = {"pieza": p, "cantidad": 1, "nombres": [p.nombre]}
+    return grupos
+
+
+def _escribir_grupos(w, grupos):
+    for g in grupos.values():
+        p = g["pieza"]
+        nombre = g["nombres"][0] if g["cantidad"] == 1 else \
+            p.nombre.split(" cajón")[0].split(" (")[0] + f" (×{g['cantidad']})"
+        w.writerow([nombre, g["cantidad"], p.largo, p.ancho,
+                    p.espesor, p.material, p.cantos, p.notas])
+
+
+def generar_lista_cortes(mueble, ruta_csv):
+    """CSV: una fila por pieza, agrupando piezas idénticas.
+    Separa tubos y planchuelas de las placas."""
+    piezas_placa = [p for p in mueble.piezas if not _es_pieza_metalica(p)]
+    piezas_metal = [p for p in mueble.piezas if _es_pieza_metalica(p)]
 
     with open(ruta_csv, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["Pieza", "Cantidad", "Largo (mm)", "Ancho (mm)",
                     "Espesor (mm)", "Material", "Tapacanto", "Notas"])
-        for g in grupos.values():
-            p = g["pieza"]
-            nombre = g["nombres"][0] if g["cantidad"] == 1 else \
-                p.nombre.split(" cajón")[0].split(" (")[0] + f" (×{g['cantidad']})"
-            w.writerow([nombre, g["cantidad"], p.largo, p.ancho,
-                        p.espesor, p.material, p.cantos, p.notas])
+        _escribir_grupos(w, _agrupar_piezas(piezas_placa))
+        if piezas_metal:
+            w.writerow([])
+            w.writerow(["Piezas metálicas (no son placas: llevar al soldador)",
+                        "", "", "", "", "", "", ""])
+            _escribir_grupos(w, _agrupar_piezas(piezas_metal))
     return ruta_csv
 
 

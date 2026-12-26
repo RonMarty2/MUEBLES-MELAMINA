@@ -562,6 +562,142 @@ try:
 except RecetaInvalida as e:
     prueba("rechaza tipo_tirador inválido (ropero)", "HER-002" in str(e))
 
+# ---------------------------------------------------------------- escritorio_metal
+print("Escritorio de metal: validación, despiece y salidas…")
+import re as _re
+from nucleo.despiece_escritorio_metal import (
+    despiece_escritorio_metal, posiciones_travesanos,
+    TUBO as _TUBO, LUZ_MAX_TAPA as _LUZ_MAX, MATERIAL_TUBO as _MAT_TUBO,
+    MATERIAL_OREJA as _MAT_OREJA,
+)
+from salidas.generador_presupuesto import MAPA_PRECIOS as _MAPA_PRECIOS, _categoria_placa
+from salidas.generador_sketchup import _color_para, COLOR_DEFECTO as _COLOR_DEF
+
+# Medidas por defecto
+r_em, avisos_em = normalizar_y_validar({"version": "1.0", "tipo_mueble": "escritorio_metal"})
+prueba("escritorio_metal: defectos (1600x700x750)",
+       r_em["dimensiones"] == {"ancho": 1600, "profundidad": 700, "alto": 750})
+prueba("escritorio_metal: tapa por defecto doble_18",
+       r_em["tapa"]["tipo"] == "doble_18")
+
+# Helper: solapamiento estricto 3D entre dos cajas (pos, dim)
+def _se_solapan(p1, p2):
+    for i in range(3):
+        a0, a1 = p1.pos[i], p1.pos[i] + p1.dim[i]
+        b0, b1 = p2.pos[i], p2.pos[i] + p2.dim[i]
+        if a1 <= b0 or b1 <= a0:
+            return False
+    return True
+
+# Anchos 900, 1300, 1600 y 2000; tapa simple y doble
+for ancho_em in (900, 1300, 1600, 2000):
+    xs_t = posiciones_travesanos(ancho_em)
+    for i in range(len(xs_t) - 1):
+        luz = xs_t[i + 1] - (xs_t[i] + _TUBO)
+        prueba(f"escritorio_metal {ancho_em}: luz <= 600 ({luz})",
+               luz <= _LUZ_MAX, f"(dio {luz})")
+
+    for tipo_tapa in ("simple_18", "doble_18"):
+        r_var, _ = normalizar_y_validar({
+            "version": "1.0",
+            "tipo_mueble": "escritorio_metal",
+            "dimensiones": {"ancho": ancho_em, "profundidad": 700, "alto": 750},
+            "tapa": {"tipo": tipo_tapa},
+        })
+        m_var = despiece_escritorio_metal(r_var)
+        A, P, H = r_var["dimensiones"]["ancho"], r_var["dimensiones"]["profundidad"], r_var["dimensiones"]["alto"]
+
+        # Ninguna pieza sale de la caja del mueble
+        fuera = [p.nombre for p in m_var.piezas
+                 if p.pos[0] < 0 or p.pos[1] < 0 or p.pos[2] < 0
+                 or p.pos[0] + p.dim[0] > A or p.pos[1] + p.dim[1] > P
+                 or p.pos[2] + p.dim[2] > H]
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: ninguna pieza sale de la caja",
+               not fuera, f"({fuera})")
+
+        # Ninguna pieza se superpone con otra
+        choques = []
+        for i in range(len(m_var.piezas)):
+            for j in range(i + 1, len(m_var.piezas)):
+                if _se_solapan(m_var.piezas[i], m_var.piezas[j]):
+                    choques.append((m_var.piezas[i].nombre, m_var.piezas[j].nombre))
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: sin superposiciones",
+               not choques, f"({choques})")
+
+        # Ningún pasacables cae sobre un tubo
+        tubos_em = [p for p in m_var.piezas if p.material == _MAT_TUBO]
+        pas_perfs = [pf for pf in m_var.perforaciones if "pasacables" in pf.para_que]
+        choque_pas = []
+        for pf in pas_perfs:
+            rad = pf.diametro / 2
+            for tb in tubos_em:
+                if (pf.x + rad > tb.pos[0] and pf.x - rad < tb.pos[0] + tb.dim[0]
+                        and pf.y + rad > tb.pos[1] and pf.y - rad < tb.pos[1] + tb.dim[1]
+                        and tb.pos[2] + tb.dim[2] >= H - 36 - 1):
+                    choque_pas.append((pf.x, pf.y, tb.nombre))
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: pasacables no cae sobre tubo",
+               not choque_pas, f"({choque_pas})")
+
+        # Todo agujero de inserto cae sobre su oreja
+        orejas = [p for p in m_var.piezas if p.material == _MAT_OREJA]
+        ins_perfs = [pf for pf in m_var.perforaciones if "inserto" in pf.para_que]
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: un inserto por oreja",
+               len(ins_perfs) == len(orejas))
+        sin_oreja = [
+            (pf.x, pf.y) for pf in ins_perfs
+            if not any(o.pos[0] <= pf.x <= o.pos[0] + o.dim[0]
+                       and o.pos[1] <= pf.y <= o.pos[1] + o.dim[1]
+                       for o in orejas)
+        ]
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: todo inserto cae sobre su oreja",
+               not sin_oreja, f"({sin_oreja})")
+
+        # Cada pieza aparece en algún paso de instrucciones y sin códigos R-xx
+        pasos_em = instrucciones_armado(m_var, r_var)
+        huerf_em = piezas_huerfanas(m_var, pasos_em)
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: sin piezas huérfanas",
+               not huerf_em, f"({huerf_em})")
+        texto_em = " ".join(p["titulo"] + " " + p["texto"] + " " + p["tip"] for p in pasos_em)
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: instrucciones sin R-xx",
+               not _re.search(r"\bR-\d+\b", texto_em))
+
+# Rechazo de medida fuera de rango y campo desconocido
+casos_invalidos_em = [
+    ("ancho fuera de rango (>2000)", {"dimensiones": {"ancho": 2200}}, "M-28"),
+    ("campo desconocido", {"cajonera": {"posicion": "derecha"}}, "Campo desconocido"),
+]
+for nombre_em, cambios_em, texto_esp_em in casos_invalidos_em:
+    try:
+        normalizar_y_validar({"version": "1.0", "tipo_mueble": "escritorio_metal", **cambios_em})
+        prueba(f"escritorio_metal rechaza: {nombre_em}", False, "(no lanzó error)")
+    except RecetaInvalida as e:
+        prueba(f"escritorio_metal rechaza: {nombre_em}", texto_esp_em in str(e),
+               f"(error no menciona {texto_esp_em}: {e})")
+
+# Salidas: presupuesto, precios H-20..H-27, cortes separados y color de acero
+m_em = despiece_escritorio_metal(r_em)
+with open(Path(__file__).parent.parent / "nucleo" / "precios.json", encoding="utf-8") as f:
+    precios_em = json.load(f)
+for cod in ("H-20", "H-21", "H-22", "H-23", "H-24", "H-25", "H-26", "H-27"):
+    clave_h = _MAPA_PRECIOS.get(cod)
+    prueba(f"escritorio_metal: {cod} en MAPA_PRECIOS y precios.json",
+           clave_h is not None and clave_h in precios_em)
+prueba("escritorio_metal: tubo y planchuela no son placa",
+       all(_categoria_placa(p) is None for p in m_em.piezas
+           if p.material in (_MAT_TUBO, _MAT_OREJA)))
+prueba("escritorio_metal: color acero distinto del defecto",
+       _color_para(_MAT_TUBO) != _COLOR_DEF and _color_para(_MAT_OREJA) != _COLOR_DEF)
+with tempfile.TemporaryDirectory() as tmp_em:
+    tmp_em = Path(tmp_em)
+    generar_lista_cortes(m_em, tmp_em / "c_em.csv")
+    csv_em = (tmp_em / "c_em.csv").read_text(encoding="utf-8-sig")
+    prueba("escritorio_metal: CSV separa piezas metálicas de placas",
+           "Piezas metálicas" in csv_em)
+    generar_compras_y_presupuesto(m_em, precios_em, tmp_em / "co_em.md", tmp_em / "pr_em.md")
+    pr_em = (tmp_em / "pr_em.md").read_text(encoding="utf-8")
+    prueba("escritorio_metal: presupuesto marca herrajes sin cotizar (no inventa precios)",
+           "Sin precio cargado" in pr_em)
+
 # ---------------------------------------------------------------- resultado
 print()
 if FALLAS:

@@ -27,6 +27,14 @@ MAPA_PRECIOS = {
     "H-05e": "corredera_rodillo_par",
     "H-18": "corredera_softclose_par",
     "H-19": "bisagra_softclose",
+    "H-20": "barra_tubo_40x40x2",
+    "H-21": "oreja_planchuela_40x40x3",
+    "H-22": "tuerca_inserto_m6",
+    "H-23": "tornillo_m6x16_arandela",
+    "H-24": "pata_regulable_m8",
+    "H-25": "tapon_plastico_40x40",
+    "H-26": "pintura_marco_juego",
+    "H-27": "mano_obra_soldador",
 }
 
 AREA_PLACA_M2 = 2.6 * 1.83  # placa comercial 2600×1830 (M-10)
@@ -43,6 +51,8 @@ CATEGORIAS_PLACA = {
 def _categoria_placa(pieza):
     """Clasifica una pieza en una categoría comprable, o None si no es placa."""
     m = pieza.material.lower()
+    if "tubo" in m or "planchuela" in m or "acero" in m:
+        return None  # piezas metálicas: se compran aparte, nunca como placa
     if "fibrof" in m:
         return "fondo_3"
     if "crudo" in m or "aglomerado" in m:

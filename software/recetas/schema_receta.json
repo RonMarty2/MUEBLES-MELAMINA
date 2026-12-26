@@ -1,12 +1,12 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Receta de mueble de melamina",
-  "description": "Contrato central del sistema. Explicación humana en AI_OPERATING_SYSTEM/04_ESQUEMA_RECETA_JSON.md (escritorio) y 11_REGLAS_Y_MEDIDAS_ROPERO.md (ropero). Los campos comunes están arriba; cada tipo_mueble valida sus propias secciones en el oneOf de abajo.",
+  "description": "Contrato central del sistema. Explicación humana en AI_OPERATING_SYSTEM/04_ESQUEMA_RECETA_JSON.md (escritorio), 11_REGLAS_Y_MEDIDAS_ROPERO.md (ropero) y 13_ESCRITORIO_DE_METAL.md (escritorio_metal). Los campos comunes están arriba; cada tipo_mueble valida sus propias secciones en el oneOf de abajo.",
   "type": "object",
   "required": ["version", "tipo_mueble"],
   "properties": {
     "version": { "type": "string", "enum": ["1.0"] },
-    "tipo_mueble": { "type": "string", "enum": ["escritorio_gamer", "ropero"] },
+    "tipo_mueble": { "type": "string", "enum": ["escritorio_gamer", "escritorio_metal", "ropero"] },
     "nombre": { "type": "string" },
     "material": {
       "type": "object",
@@ -95,6 +95,45 @@
             "lado": { "type": "string", "enum": ["derecha", "izquierda"] },
             "largo_retorno": { "type": "integer", "minimum": 600, "maximum": 1600 },
             "profundidad_retorno": { "type": "integer", "minimum": 400, "maximum": 700 }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "tipo_mueble": { "const": "escritorio_metal" },
+        "dimensiones": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ancho": { "type": "integer", "minimum": 900, "maximum": 2000 },
+            "profundidad": { "type": "integer", "minimum": 500, "maximum": 900 },
+            "alto": { "type": "integer", "minimum": 700, "maximum": 800 }
+          }
+        },
+        "tapa": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tipo": { "type": "string", "enum": ["doble_18", "simple_18"] }
+          }
+        },
+        "pasacables": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cantidad": { "type": "integer", "minimum": 0, "maximum": 4 },
+            "diametro": { "type": "integer", "enum": [60, 80] }
+          }
+        },
+        "bandeja": { "type": "boolean" },
+        "brazo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lado": { "type": "string", "enum": ["der", "izq"] },
+            "largo": { "type": "integer", "minimum": 900, "maximum": 1400 },
+            "fondo": { "type": "integer", "minimum": 500, "maximum": 700 }
           }
         }
       }
