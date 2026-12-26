@@ -73,11 +73,26 @@
 .iso-fantasma, .iso-fantasma.iso-arriba, .iso-fantasma.iso-frente, .iso-fantasma.iso-costado {
   fill: none; stroke: #52615f; stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke;
 }
+.iso-pared { fill: #f6f8f7; stroke: #b9c2c0; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.iso-hoyo { fill: #2b3634; stroke: #2b3634; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.iso-marca { fill: var(--rojo); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.armado-figura svg .iso-cable { stroke-width: 3; }
 .iso-punto { fill: #fff; stroke: var(--rojo); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .armado-figura svg text.iso-punto { fill: var(--tinta); stroke: none; }
 .det-linea { stroke: var(--tinta); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .det-linea:not([fill]) { fill: none; }
 .armado-figura svg text.det-txt, .det-txt { fill: var(--tinta); stroke: none; }
+
+.iso-tapada { fill: none; stroke: #146b2c; stroke-width: 2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+/* El escritorio con los colores elegidos (armado_pantalla.js pone --tono-tapa y --tono-metal). En papel va en blanco. */
+@media screen {
+  .iso-tabla.iso-arriba { fill: var(--tono-tapa, #f0f3f2); }
+  .iso-tabla.iso-frente { fill: color-mix(in srgb, var(--tono-tapa, #d8dedd) 88%, #000); }
+  .iso-tabla.iso-costado { fill: color-mix(in srgb, var(--tono-tapa, #bcc5c3) 74%, #000); }
+  .iso-metal.iso-arriba { fill: color-mix(in srgb, var(--tono-metal, #f0f3f2) 78%, #fff); }
+  .iso-metal.iso-frente { fill: color-mix(in srgb, var(--tono-metal, #d8dedd) 88%, #fff); }
+  .iso-metal.iso-costado { fill: var(--tono-metal, #bcc5c3); }
+}
 
 /* Impresión: todos los pasos de la pantalla, en A4 y sin color (las reglas generales están en compras.css) */
 @media print {
@@ -96,9 +111,11 @@
   .armado-dibujos { display: flex; gap: 4mm; align-items: flex-start; break-inside: avoid; break-after: avoid; }
   .armado-figura { flex: 1 1 0; min-width: 0; margin: 0 0 2mm; padding: 2mm; border-color: #000; break-inside: avoid; page-break-inside: avoid; }
   .armado-figura figcaption { font-size: 10pt; }
-  .armado-figura svg { max-height: 68mm; }
-  .armado-seccion h3 { margin: 2mm 0 1mm; font-size: 11.5pt; break-after: avoid; }
-  .armado-seccion li { margin-bottom: 1mm; break-inside: avoid; }
+  .armado-figura svg { max-height: 58mm; }
+  /* dibujos altos: sin esto su letra sale muy chica en papel */
+  .paso-armado[data-id="tuercas-corta"] .armado-figura:first-child svg, .paso-armado[data-id="tuercas-repisa"] .armado-figura svg { max-height: 80mm; }
+  .armado-seccion h3 { margin: 1.5mm 0 .5mm; font-size: 11.5pt; break-after: avoid; }
+  .armado-seccion li { margin-bottom: .4mm; break-inside: avoid; }
   .armado-textos > .armado-seccion:first-child ul:not(.armado-revision) { columns: 2; column-gap: 8mm; }
   .armado-seccion p, .armado-cuidado { break-inside: avoid; }
   .armado-cuidado { margin-top: 2mm; padding: 2mm 3mm; border-color: #000; }
@@ -110,5 +127,11 @@
   .iso-costado { fill: #e2e2e2; }
   .iso-resaltada, .iso-resaltada.iso-frente, .iso-resaltada.iso-costado { fill: #aaa; stroke: #000; stroke-width: 2.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .iso-fantasma, .iso-fantasma.iso-arriba, .iso-fantasma.iso-frente, .iso-fantasma.iso-costado { fill: none; stroke: #000; }
+  .iso-pared { fill: #fff; stroke: #999; }
+  .iso-tapada { stroke: #000; }
+  .iso-hoyo, .iso-marca { fill: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .iso-punto, .det-linea { stroke: #000; }
 }
+
+/* En celular el menú va con letra apenas menor: las cinco partes a la vista */
+@media (max-width: 480px) { .camino { gap: 8px; justify-content: space-between; } .camino li { font-size: 13px; } }

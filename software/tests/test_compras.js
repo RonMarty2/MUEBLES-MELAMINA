@@ -59,6 +59,21 @@ function textosSvg(v, out) {
 for (const [nombre, receta] of Object.entries(RECETAS)) {
   const d = MotorMetal.despiece(receta);
   const H = Compras.hojas(receta, "Negro", d);
+  // Hoja del soldador (26-12): en cada vista las letras no se tapan, y la barra larga de la parte corta tiene la suya de costado
+  const svgs = [], filas = [];
+  (function junta(v) {
+    if (typeof v === "string") { if (v.startsWith("<svg") && v.includes('class="marca"')) svgs.push(v); }
+    else if (Array.isArray(v)) { if (v.length === 3 && v.every(x => typeof x === "string")) filas.push(v); v.forEach(junta); }
+    else if (v && typeof v === "object") Object.values(v).forEach(junta);
+  })(H);
+  const vistas = svgs.filter(x => /aria-label="(De frente|De costado|Desde arriba)/.test(x));
+  verifica(vistas.length === (receta.brazo ? 6 : 3), `${nombre}: ${vistas.length} vistas del marco`);
+  vistas.forEach((v, k) => {
+    const c = [...v.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g)].map(m => m.slice(1).map(Number));
+    c.forEach((q, i) => c.slice(i + 1).forEach(o => verifica(Math.hypot(q[0] - o[0], q[1] - o[1]) > q[2] * 1.5, `${nombre}: vista ${k + 1}, dos letras encimadas`)));
+  });
+  const larga = filas.find(f => /Parte corta: barra larga/.test(f[2]));
+  if (receta.brazo) verifica(larga && vistas[4].includes(`>${larga[0][0]}</text>`), `${nombre}: de costado falta la letra de la barra larga`);
   const ctx = nombre;
 
   // 1. Cantidades: cada clave de d.compras en exactamente una hoja, con la misma cantidad

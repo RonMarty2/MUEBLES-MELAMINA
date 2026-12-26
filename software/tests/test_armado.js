@@ -13,6 +13,8 @@ const base = (ancho, prof, alto, tipo, color, pas, extra) => Object.assign({
   dimensiones: { ancho, profundidad: prof, alto }, tapa: { tipo }, material: { color }, pasacables: pas, bandeja: true,
 }, extra || {});
 const RECETAS = {
+  // El de Ronald tal como abre la página: en L la guía pone 3 agujeros en la tapa grande y 1 en la corta
+  de_la_pagina: base(2000, 800, 750, "doble_18", "Roble", { cantidad: 3, diametro: 60 }, { brazo: { largo: 1200, fondo: 600, lado: "der" } }),
   recto_simple: base(1400, 700, 740, "simple_18", "Blanco", { cantidad: 1, diametro: 60 }, { bandeja: false }),
   L_derecha: base(1800, 700, 740, "doble_18", "Roble", { cantidad: 2, diametro: 60 }, { brazo: { largo: 1000, fondo: 600, lado: "der" } }),
   L_izquierda: base(1800, 700, 740, "doble_18", "Nogal", { cantidad: 2, diametro: 60 }, { brazo: { largo: 1000, fondo: 600, lado: "izq" } }),
@@ -132,6 +134,12 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
     ["agarra", "como", "mal", "dibujos"].forEach(k => verifica(Array.isArray(p[k]) && p[k].length > 0, `${nombre}/${p.id}: ${k} vacío`));
     verifica(typeof p.ayuda === "boolean", `${nombre}/${p.id}: ayuda no es sí o no`);
   });
+  // Lector que no sabe del tema (26-12): se protege antes de empezar, y nada se usa sin tenerlo en «Qué agarras»
+  todos.forEach(p => {
+    const tiene = t => p.agarra.some(a => t.test(a.texto)), dice = t => p.como.concat(p.cuidado || "").some(x => t.test(x));
+    [[/taladro/i, /lentes/i], [/taladro/i, /taladro/i], [/brocha/i, /diluyente/i], [/guantes/i, /guantes/i]].forEach(([si, pide]) =>
+      verifica(!dice(si) || tiene(pide), `${nombre}/${p.id}: habla de ${si} y no hace agarrar ${pide}`));
+  });
   verifica(new Set(todos.map(p => p.id)).size === todos.length, `${nombre}: hay id repetidos`);
   textos(P, []).forEach(t => {
     verifica(!PROHIBIDO.test(t), `${nombre}: texto no permitido «${t}»`);
@@ -146,6 +154,25 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
   verifica(P.armar.map(p => p.id).join() === esperado.join(), `${nombre}: orden de armar ${P.armar.map(p => p.id)}`);
   const prep = ["lugar", "tablas", "marco", L && "prueba-union", "pintar", "tapones", "tuercas-tapa", L && "tuercas-corta", L && "tuercas-repisa"].filter(Boolean);
   verifica(P.preparar.map(p => p.id).join() === prep.join(), `${nombre}: orden de preparar ${P.preparar.map(p => p.id)}`);
+
+  // Los agujeros de los cables se ven en todo dibujo que muestre las tapas, y cada número lleva a su punto (crítico, 26-12)
+  const huecos = id => (todos.find(p => p.id === id).dibujos[0].svg.match(/class="iso-hoyo"/g) || []).length;
+  const enTapa = d.perforaciones.filter(h => h.diametro >= 20 && d.piezas.some(p => p.nombre === h.pieza && !/^Brazo/.test(p.nombre))).length;
+  if (receta.pasacables.cantidad) ["tablas", "tuercas-tapa", "tapa", "aros"].forEach(id =>
+    verifica(huecos(id) >= enTapa, `${nombre}/${id}: dibuja ${huecos(id)} agujeros de cables y la tapa tiene ${enTapa}`));
+  ["tuercas-tapa", L && "tuercas-corta"].filter(Boolean).forEach(id => {
+    const p = todos.find(x => x.id === id), n = (p.dibujos[0].svg.match(/class="iso-marca"/g) || []).length;
+    verifica(n === p.usa["H-22"], `${nombre}/${id}: marca ${n} puntos y van ${p.usa["H-22"]} tuercas`);
+  });
+  verifica((todos.find(p => p.id === "marco").dibujos[0].svg.match(/class="iso-marca"/g) || []).length === d.compras["H-21"], `${nombre}: puntos de plaquitas`);
+
+  // Dibujos que pidió el crítico (26-12): la burbuja, los cables hasta la regleta, las plaquitas tapadas y los colores elegidos
+  const svgs = id => (id === "terminado" ? P.terminado : todos.find(p => p.id === id)).dibujos.map(x => x.svg).join("");
+  verifica(/burbuja/.test(svgs("nivelar")), `${nombre}: falta el dibujo de la burbuja`);
+  if (receta.bandeja) verifica((svgs("cables").match(/iso-cable/g) || []).length === 1 + receta.pasacables.cantidad + (L ? 1 : 0) + (L && receta.pasacables.cantidad ? d.perforaciones.filter(h => h.diametro >= 20).length - receta.pasacables.cantidad : 0),
+    `${nombre}: no están todos los cables hasta la regleta`);
+  if (L) verifica(/iso-tapada/.test(svgs("tuercas-corta")), `${nombre}: no se marcan las plaquitas tapadas`);
+  verifica(/iso-tabla/.test(svgs("terminado")) && /iso-metal/.test(svgs("terminado")), `${nombre}: Terminado sin los colores elegidos`);
 
   // 6. Tapones
   const dibujoTap = P.preparar.find(p => p.id === "tapones").dibujos[0].svg;
@@ -172,6 +199,10 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
     verifica(xs.length === 2 && xs[1] > xs[0], `${nombre}: el dibujo sale espejado (s=${s}, invertido=${inv})`);
   }
 }
+
+const pantalla = require("fs").readFileSync(path.join(app, "armado_pantalla.js"), "utf8");
+verifica(pantalla.indexOf("armado-cuidado") > 0 && pantalla.indexOf("armado-cuidado") < pantalla.indexOf('seccion("Cómo se hace"'),
+  "el aviso de cuidado sale después de «Cómo se hace»: se lee tarde");
 
 if (fallos.length) {
   fallos.slice(0, 40).forEach(f => console.log("FALLO: " + f));

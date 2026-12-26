@@ -4,7 +4,8 @@
   "«mi meta final es que el programa me muestre el mueble como quedará, paso a paso, para armar, PASO A PASO NO SUPONIENDO NADA PORQUE NO SÉ NADA, MATERIALES QUE SE NECESITA, DÓNDE VA CADA COSA, CÓMO DEBERÍA QUEDAR» (Ronald, 26-12-2026)",
   "«debes mejorar ese programa, lo veo horrible y no se entiende» (Ronald, 26-12-2026)",
   "«la melamina es basura, ya tuve experiencias de mover un poco y romperse, quedar bailando tambaleando»: eligió marco y patas de acero soldado con tapa de melamina (26-12-2026)",
-  "«tengo un monitor central de 27 pulgadas, una torre amplia, otros dos monitores y mi escritorio actual queda corto; tengo micrófono, cables, cargadores, tomacorrientes… quiero usar mi portátil también sobre el escritorio» (Ronald, 26-12-2026)"
+  "«tengo un monitor central de 27 pulgadas, una torre amplia, otros dos monitores y mi escritorio actual queda corto; tengo micrófono, cables, cargadores, tomacorrientes… quiero usar mi portátil también sobre el escritorio» (Ronald, 26-12-2026)",
+  "«no entiendo, no tengo experiencia, ¿puedes mostrarme realista los pasos?» (Ronald, 26-12-2026, tras abrir la guía): los pasos se muestran en 3D realista, una acción por vez y con la pieza moviéndose a su lugar"
  ],
  "metas": [
   {
@@ -24,8 +25,8 @@
     },
     {
      "que": "Nada sale cortado en 1024, 1280, 1366, 1536 ni en celular",
-     "valor": 50,
-     "prueba": "las 3 pantallas nuevas medidas en 1366, 1024 y 360: nada cortado; faltan 1280 y 1536 en ellas"
+     "valor": 75,
+     "prueba": "Comprar, Preparar, Armar y Terminado medidas en 360, 1024, 1280, 1366 y 1536: nada cortado; falta un celular real"
     }
    ],
    "no_entra": "Pedir el mueble por voz o con IA"
@@ -89,7 +90,7 @@
     {
      "que": "Cada paso dice qué agarro, dónde va, cómo se hace, cómo debe quedar y qué hacer si quedó mal",
      "valor": 75,
-     "prueba": "20 pasos con las 5 partes (9 de preparar y 11 de armar), con dibujo; test_armado.js con 6 muebles; falta que un crítico los siga"
+     "prueba": "20 pasos con las 5 partes; un crítico nuevo los miró y no halló nada grave; falta que Ronald los use"
     },
     {
      "que": "Cada pieza y cada tornillo aparece en algún paso",
@@ -98,7 +99,8 @@
     },
     {
      "que": "Un lector que no sabe del tema lo sigue sin trabarse y sin palabras sin explicar",
-     "valor": 0
+     "valor": 25,
+     "prueba": "Ronald abrió la guía el 26-12 y no entendió los pasos; los lectores de IA sí los habían seguido, así que esa prueba no bastaba"
     }
    ],
    "no_entra": "Enseñar a soldar: eso lo hace el soldador con su hoja"
@@ -110,8 +112,8 @@
    "listo_cuando": [
     {
      "que": "Un crítico independiente la revisó y se corrigió lo grave",
-     "valor": 75,
-     "prueba": "crítico independiente (6 de 10): corregidos sus 3 graves (cables, cables sueltos, celular) y la silla; falta que un crítico nuevo mire la versión corregida"
+     "valor": 100,
+     "prueba": "crítico nuevo: 7 de 10 y nada grave (antes 6 con 2 graves: agujeros que no se veían y números que tapaban el punto)"
     },
     {
      "que": "Ronald la vio y dijo que le gusta",
@@ -123,7 +125,7 @@
  ],
  "ahora": {
   "meta": "M4",
-  "paso": "Que un lector que no sabe del tema siga las 5 pantallas y diga dónde se traba"
+  "paso": "Hacer la muestra de 3 pasos en 3D realista y mostrársela a Ronald antes de hacer los demás"
  },
  "despues": [
   "Pasar el escritorio común y el ropero al mismo formato",
@@ -135,9 +137,13 @@
   "26-12-2026: 160 × 70 quedaba corto para sus 3 monitores y su portátil; pasa a 200 × 80. Falta sumar un lugar para cables y tomacorrientes, y ver si conviene en L",
   "26-12-2026: Ronald eligió en L («A») y contó que tiene NAS, router y un lío de cables: se suma la parte corta de 120 × 60, la bandeja de cables y la repisa del NAS",
   "26-12-2026: el crítico le puso 6 de 10; se corrigieron los cables, la vista en celular, la silla y los textos sin explicar",
-  "26-12-2026: instaladas Preparar, Armar y Terminado: 20 pasos dibujados, para imprimir y con lo hecho que se recuerda"
+  "26-12-2026: instaladas Preparar, Armar y Terminado: 20 pasos dibujados, para imprimir y con lo hecho que se recuerda",
+  "26-12-2026: los avisos de cuidado salen antes de empezar y los dibujos muestran agujeros, paredes y el punto exacto de cada marca",
+  "26-12-2026: se dibujan la burbuja del nivel, el recorrido de los cables y las plaquitas tapadas; «Terminado» sale con los colores elegidos y el menú entra entero en celular",
+  "26-12-2026: Ronald eligió la parte corta a la DERECHA («a»), mirando desde la silla; la guía ya está así",
+  "26-12-2026: Ronald no entendió los pasos con dibujos planos; pasan a 3D realista, empezando por una muestra de 3"
  ],
  "decide_ronald": [
-  "¿Te gusta cómo quedó el escritorio en L? ¿La parte corta va a la derecha o a la izquierda?"
+  "¿Te gusta cómo quedó la guía? ¿Qué cambiarías?"
  ]
 }

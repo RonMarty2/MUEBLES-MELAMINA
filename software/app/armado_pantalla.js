@@ -34,7 +34,7 @@
     const como = (p.como || []).map((t, n) => esc(String(t).replace(new RegExp(`^${n + 1}[.)]?\\s+`), "")));
     const mal = (p.mal || []).map(m =>
       `<strong>Si ${esc(String(m.si).replace(/^si\s+/i, "").replace(/\s*[:.]$/, ""))}:</strong> ${esc(m.haz)}`);
-    return `<article class="paso-armado" data-paso="${i}" hidden>
+    return `<article class="paso-armado" data-paso="${i}" data-id="${esc(p.id)}" hidden>
   <h2 class="armado-titulo-paso" tabindex="-1"><span class="armado-casilla" aria-hidden="true"></span><span class="armado-num">${i + 1}. </span>${esc(p.titulo)}</h2>
   ${p.ayuda ? '<p class="armado-ayuda">Para esto necesitas a otra persona</p>' : ""}
   <div class="armado-columnas">
@@ -42,11 +42,11 @@
     <div class="armado-textos">
       ${agarra.length ? seccion("Qué agarras", lista("ul", agarra)) : ""}
       ${p.donde ? seccion("Dónde va", `<p>${esc(p.donde)}</p>`) : ""}
+      ${p.cuidado ? `<div class="armado-cuidado"><strong>Cuidado, antes de empezar</strong><p>${esc(String(p.cuidado).replace(/^cuidado:\s*/i, ""))}</p></div>` : ""}
       ${como.length ? seccion("Cómo se hace", lista("ol", como)) : ""}
       ${p.queda ? seccion("Cómo debe quedar", `<p>${esc(p.queda)}</p>`) : ""}
       ${mal.length ? seccion("Si quedó mal", lista("ul", mal)) : ""}
       ${p.porque ? seccion("Por qué", `<p>${esc(p.porque)}</p>`) : ""}
-      ${p.cuidado ? `<div class="armado-cuidado"><strong>Cuidado</strong><p>${esc(String(p.cuidado).replace(/^cuidado:\s*/i, ""))}</p></div>` : ""}
     </div>
   </div>
 </article>`;
@@ -138,7 +138,8 @@
   }
 
   // El contenedor tiene que estar visible: si no, el foco no se mueve
-  Armado.montar = function (contenedor, { cual, receta, metal, d, irA }) {
+  Armado.montar = function (contenedor, { cual, receta, metal, d, irA, tonos }) {
+    if (tonos) { contenedor.style.setProperty("--tono-tapa", tonos.tapa); contenedor.style.setProperty("--tono-metal", tonos.metal); }
     const datos = Armado.pasos(receta, metal, d);
     if (cual === "terminado") montarTerminado(contenedor, datos.terminado, irA);
     else montarPasos(contenedor, cual, datos[cual], irA);

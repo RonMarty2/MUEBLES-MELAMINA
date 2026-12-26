@@ -114,7 +114,7 @@
 .figura figcaption { font-weight: 700; margin: 0 0 4px; }
 .svg-wrap { width: 100%; }
 .svg-wrap svg { display: block; width: 100%; height: auto; }
-.svg-wrap.chica svg { max-width: 420px; }
+.svg-wrap.chica svg { max-width: 640px; max-height: 340px; }
 .marco { margin: 0 0 16px; break-inside: avoid; }
 .placa { fill: #fff; stroke: var(--gris); stroke-width: 6; }
 .corte { fill: var(--verde-claro); stroke: var(--tinta); stroke-width: 4; }

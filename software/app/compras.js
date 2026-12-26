@@ -241,10 +241,16 @@ const Compras = (() => {
     for (const c of cajas) {
       g += `<rect x="${c.x}" y="${-(c.y + c.h)}" width="${c.w}" height="${c.h}" class="${esTubo(c.p) ? "tubo" : "plaquita"}"/>`;
     }
-    for (const c of cajas) {
+    // Primero los tubos vistos de punta; los largos corren su letra a lo largo del tubo para no tapar otra
+    const puestas = [], largoDe = c => Math.max(c.w, c.h);
+    for (const c of cajas.filter(k => letras[k.p.nombre]).sort((a, b) => largoDe(a) - largoDe(b))) {
       const letra = letras[c.p.nombre];
-      if (!letra) continue;
-      const cx = c.x + c.w / 2, cy = -(c.y + c.h / 2);
+      const sitios = (largoDe(c) > fs * 2 ? [0, 0.12, -0.12, 0.2, -0.2, 0.28, -0.28, 0.36, -0.36, 0.42, -0.42] : [0]).map(t =>
+        [c.x + c.w / 2 + (c.w >= c.h ? t * c.w : 0), -(c.y + c.h / 2) + (c.h > c.w ? t * c.h : 0)]);
+      const cerca = (s, o) => Math.hypot(s[0] - o.x, s[1] - o.y) < fs * 1.3;
+      if (puestas.some(o => o.letra === letra && Math.hypot(sitios[0][0] - o.x0, sitios[0][1] - o.y0) < 1)) continue;   // un tubo igual justo detrás
+      const [cx, cy] = sitios.find(s => !puestas.some(o => cerca(s, o))) || sitios[0];
+      puestas.push({ letra, x: cx, y: cy, x0: sitios[0][0], y0: sitios[0][1] });
       g += `<circle cx="${cx}" cy="${cy}" r="${fs * 0.62}" class="marca"/>`;
       g += `<text x="${cx}" y="${cy + fs * 0.34}" font-size="${fs}" class="letra">${letra}</text>`;
     }
@@ -396,13 +402,13 @@ const Compras = (() => {
       id: "maderera",
       titulo: "Maderera: tablas cortadas a medida",
       frase: doble
-        ? "Quiero estas tablas cortadas a medida. Las dos capas de cada tapa van pegadas y atornilladas una sobre otra, y después el canto."
+        ? "Quiero estas tablas cortadas a medida. Las dos capas de cada tapa van pegadas y atornilladas una sobre otra, y después el canto (la cinta que tapa el borde)."
         : "Quiero estas tablas cortadas a medida, y la cinta para el borde.",
       grupos: [{ renglones: madRen }],
       secciones: [
         { tipo: "tabla", id: "cortes", titulo: "Tabla de cortes (en cm)",
           cabeza: ["Tabla", "Largo × ancho (cm)", "Material", "Cuántas"],
-          filas: cortes.map(t => [t.pieza + (t.veta ? " (con la veta a lo largo)" : ""), `${cmTxt(t.largo)} × ${cmTxt(t.ancho)}`, t.material, String(t.cantidad)]) },
+          filas: cortes.map(t => [t.pieza + (t.veta ? " (con la veta, las líneas de la madera, a lo largo)" : ""), `${cmTxt(t.largo)} × ${cmTxt(t.ancho)}`, t.material, String(t.cantidad)]) },
         { tipo: "placas", id: "placas", titulo: "Cómo cortar cada placa",
           figuras: [{ titulo: doble ? "Placa 1: melamina (la que se ve)" : "Placa: melamina",
               svg: svgPlaca(plano),
@@ -436,9 +442,12 @@ const Compras = (() => {
       { id: "her-broca-8", nombre: "Broca de 8 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para hacer los agujeros chicos de la tapa, donde entran las tuercas. Se hacen después, con el marco puesto, no en la maderera.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.broca, codigo: null, piezas: [] },
       { id: "her-lija", nombre: "Lija fina para metal", cantidad: 1, unidad: "hoja", paraQue: "Para pasar por el metal antes de pintar.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.lija, codigo: null, piezas: [] },
       { id: "her-brocha", nombre: "Brocha", cantidad: 1, unidad: "brocha", paraQue: "Para pintar el marco.", comoPedirlo: "Pide una brocha para esmalte, de unos 5 cm de ancho.", dibujo: ICONOS.brocha, codigo: null, piezas: [] },
+      { id: "her-diluyente", nombre: "Diluyente para pintura (aguarrás)", cantidad: 1, unidad: "frasco", paraQue: "Para lavar la brocha entre una capa de pintura y la otra. Si se seca, ya no sirve.", comoPedirlo: "Muestra tu lata de pintura y pide el diluyente que le corresponde.", dibujo: ICONOS.cola, codigo: null, piezas: [] },
       { id: "her-guantes", nombre: "Guantes y lentes de protección", cantidad: 1, unidad: "juego", paraQue: "Para cuidarte las manos y los ojos al lijar, pintar y agujerear.", comoPedirlo: "Pide guantes de trabajo y lentes transparentes.", dibujo: ICONOS.lentes, codigo: null, piezas: [] },
-      { id: "her-manta", nombre: "Manta o cartones grandes", cantidad: 1, unidad: "manta", paraQue: "Para apoyar la tapa en el piso sin rayarla.", comoPedirlo: "No la compres: usa una de tu casa.", dibujo: ICONOS.manta, codigo: null, piezas: [] },
+      { id: "her-manta", nombre: "Manta", cantidad: 1, unidad: "manta", paraQue: "Para apoyar la tapa en el piso sin rayarla.", comoPedirlo: "No la compres: usa una de tu casa.", dibujo: ICONOS.manta, codigo: null, piezas: [] },
+      { id: "her-cartones", nombre: "Cartones o diarios viejos", cantidad: 1, unidad: "montón", paraQue: "Para poner debajo del marco al pintar. Van aparte de la manta, porque se manchan.", comoPedirlo: "No los compres: junta cajas viejas.", dibujo: ICONOS.manta, codigo: null, piezas: [] },
       { id: "her-trapo", nombre: "Trapo", cantidad: 1, unidad: "trapo", paraQue: "Para limpiar el polvo del metal antes de pintar.", comoPedirlo: "Cualquier trapo viejo.", dibujo: ICONOS.trapo, codigo: null, piezas: [] },
+      c["H-32"] ? { id: "her-alcohol", nombre: "Alcohol", cantidad: 1, unidad: "frasco", paraQue: "Para limpiar la tabla antes de pegar las bases de los cables.", comoPedirlo: "El de farmacia; seguro ya tienes en casa.", dibujo: ICONOS.cola, codigo: null, piezas: [] } : null,
       { id: "her-cinta", nombre: "Cinta de papel", cantidad: 1, unidad: "rollo", paraQue: "Para tapar lo que no se pinta.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.cinta, codigo: null, piezas: [] },
       { id: "her-lapiz", nombre: "Lápiz", cantidad: 1, unidad: "lápiz", paraQue: "Para marcar las medidas.", comoPedirlo: "Cualquiera.", dibujo: ICONOS.lapiz, codigo: null, piezas: [] },
       { id: "her-metro", nombre: "Metro", cantidad: 1, unidad: "metro", paraQue: "Para medir.", comoPedirlo: "Si alguien te lo presta, mejor.", dibujo: ICONOS.metro, codigo: null, piezas: [] },
@@ -482,7 +491,7 @@ const Compras = (() => {
             comoPedirlo: "Pide una regleta de 8 tomas con protector contra picos de luz y cable de 3 m.", dibujo: ICONOS.regleta, piezas: [] }),
           R("H-32", { id: "fer-base-adhesiva", nombre: "Base adhesiva con precinto para cable", unidad: "bases",
             paraQue: "Se pega debajo de la tapa o en la bandeja para sujetar los cables. No se ve.",
-            comoPedirlo: "Pide bases adhesivas con precinto para cable.", dibujo: ICONOS.base, piezas: [] }),
+            comoPedirlo: "Pide bases adhesivas con precinto para cable. Lleva un par más, por si una se despega.", dibujo: ICONOS.base, piezas: [] }),
         ]) },
         { titulo: "Para prepararlo y armarlo", nota: "De las herramientas di: «Si alguien te las presta, mejor».", renglones: herr },
       ],

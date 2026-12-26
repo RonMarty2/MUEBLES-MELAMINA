@@ -2391,7 +2391,7 @@ __ARMADO_PANTALLA_JS__
     else if (nombre === "comprar") {
       Compras.montar(elCompras, { ...datos, hoja: "maderera", alVolver: () => irA("mueble"), alPreparar: () => irA("preparar") });
       elCompras.scrollTop = 0;
-    } else Armado.montar(elArmado, { ...datos, cual: nombre, irA });
+    } else Armado.montar(elArmado, { ...datos, cual: nombre, irA, tonos: { tapa: colorHex(COLORES_TAPA, estado.receta.material.color), metal: colorHex(COLORES_METAL, estado.metal) } });
   }
   PANTALLAS.forEach(n => $("paso-" + n).addEventListener("click", () => irA(n)));
 
