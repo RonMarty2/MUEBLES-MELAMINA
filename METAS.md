@@ -1,6 +1,6 @@
 # METAS · MUEBLES
 
-> Lo escribe `metas.py` desde `METAS.json` (26-12-2026 09:00). No se edita a mano.
+> Lo escribe `metas.py` desde `METAS.json` (26-12-2026 09:56). No se edita a mano.
 
 ## A dónde vamos
 - «mi meta final es que el programa me muestre el mueble como quedará, paso a paso, para armar, PASO A PASO NO SUPONIENDO NADA PORQUE NO SÉ NADA, MATERIALES QUE SE NECESITA, DÓNDE VA CADA COSA, CÓMO DEBERÍA QUEDAR» (Ronald, 26-12-2026)
@@ -8,17 +8,17 @@
 - «la melamina es basura, ya tuve experiencias de mover un poco y romperse, quedar bailando tambaleando»: eligió marco y patas de acero soldado con tapa de melamina (26-12-2026)
 - «tengo un monitor central de 27 pulgadas, una torre amplia, otros dos monitores y mi escritorio actual queda corto; tengo micrófono, cables, cargadores, tomacorrientes… quiero usar mi portátil también sobre el escritorio» (Ronald, 26-12-2026)
 
-## Avance total: 21 %
+## Avance total: 39 %
 Es el promedio de las metas, no el tiempo que falta.
 
-**Ahora (M3):** Aplicar la conexión del metal en Python y hacer la pantalla «Qué comprar», con una hoja por lugar
+**Ahora (M4):** Hacer las pantallas Preparar y Armar, con cada pieza en algún paso, también las de la parte corta
 
-## M1 · Entiendo la pantalla apenas abro: 13 %
+## M1 · Entiendo la pantalla apenas abro: 17 %
 Ronald abre el programa y sabe qué mirar y qué tocar, sin que nadie le explique.
 
 | Listo cuando… | Avance | Prueba |
 |---|---|---|
-| Hay un solo botón principal por pantalla, en las 5 partes: Mi mueble, Qué comprar, Preparar, Armar y Terminado | 10 % | 1 de las 5 pantallas (Mi mueble) tiene su único botón principal |
+| Hay un solo botón principal por pantalla, en las 5 partes: Mi mueble, Qué comprar, Preparar, Armar y Terminado | 20 % | 2 de las 5 pantallas (Mi mueble y Qué comprar) tienen su único botón principal |
 | Ningún código ni aviso encima del mueble | 15 % | visto en Mi mueble; faltan las otras 4 pantallas |
 | Nada sale cortado en 1024, 1280, 1366, 1536 ni en celular | 15 % | Mi mueble medida en 1024, 1280, 1366, 1536 y 390: nada cortado (en celular el camino de arriba se desliza) |
 
@@ -36,14 +36,14 @@ Ronald reconoce el mueble que va a tener en su cuarto antes de gastar.
 
 **No entra:** Poner una foto de su cuarto de fondo
 
-## M3 · Sé qué comprar y qué pedir: 0 %
+## M3 · Sé qué comprar y qué pedir: 83 %
 Ronald va a cada tienda con una hoja y vuelve con lo justo.
 
 | Listo cuando… | Avance | Prueba |
 |---|---|---|
-| Cada material tiene dibujo, para qué sirve, cuántos y dónde se pide | 0 % | sin prueba escrita |
-| Hay una hoja para imprimir por lugar: maderera, ferretería y soldador | 0 % | sin prueba escrita |
-| Las cantidades coinciden con el dibujo | 0 % | sin prueba escrita |
+| Cada material tiene dibujo, para qué sirve, cuántos y dónde se pide | 75 % | cada renglón de las 3 hojas tiene dibujo, para qué sirve, cantidad y cómo pedirlo; falta que un crítico y Ronald las vean |
+| Hay una hoja para imprimir por lugar: maderera, ferretería y soldador | 75 % | 3 hojas en A4 revisadas en PDF; falta imprimirlas de verdad |
+| Las cantidades coinciden con el dibujo | 100 % | test_compras.js y test_motor_metal.py: cantidades iguales a las del dibujo |
 
 **No entra:** Clientes, pedidos y ganancias
 

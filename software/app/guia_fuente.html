@@ -403,19 +403,21 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
   .btn-visor { flex: none; min-height: 40px; }
   .etiqueta-cable { font-size: 12px; padding: 1px 6px; }
 }
+__COMPRAS_CSS__
 </style>
 </head>
 <body>
 <div class="app">
   <nav aria-label="Pasos">
     <ol class="camino">
-      <li class="activo" aria-current="step">Mi mueble</li>
-      <li>Qué comprar</li>
-      <li>Preparar</li>
-      <li>Armar</li>
-      <li>Terminado</li>
+      <li class="activo"><button type="button" class="paso" id="paso-mueble" aria-current="step">Mi mueble</button></li>
+      <li><button type="button" class="paso" id="paso-comprar">Qué comprar</button></li>
+      <li class="pronto">Preparar <small>pronto</small></li>
+      <li class="pronto">Armar <small>pronto</small></li>
+      <li class="pronto">Terminado <small>pronto</small></li>
     </ol>
   </nav>
+  <div id="pantalla-compras" class="pantalla-compras" hidden></div>
 
   <main class="contenido">
     <section class="visor" id="visor" aria-label="Vista en tres dimensiones del escritorio">
@@ -545,10 +547,14 @@ __THREE_JS__
 __MOTOR_METAL__
 </script>
 <script>
+__COMPRAS_JS__
+</script>
+<script>
 (() => {
   "use strict";
 
   const CLAVE_STORAGE = "mi_escritorio";
+  let viendoCompras = false;   // mientras se ve «Qué comprar», el 3D no dibuja cuadros
   const COLORES_TAPA = [
     { nombre: "Blanco", hex: "#efeeea", veta: false },
     { nombre: "Roble", hex: "#c79a63", veta: true },
@@ -2004,7 +2010,7 @@ __MOTOR_METAL__
   }
 
   function pedirCuadro() {
-    if (rafPendiente) return;
+    if (rafPendiente || viendoCompras) return;
     rafPendiente = true;
     requestAnimationFrame(renderizar);
   }
@@ -2350,10 +2356,38 @@ __MOTOR_METAL__
     pedirCuadro();
   });
 
+  // Pasos: «Mi mueble» (3D) y «Qué comprar» (pantalla de compras, en el mismo lugar)
+  const elCompras = $("pantalla-compras");
+  const elMueble = document.querySelector(".contenido");
+  function setPaso(cual) {
+    [["paso-mueble", "mueble"], ["paso-comprar", "comprar"]].forEach(([id, nombre]) => {
+      const boton = $(id), activo = nombre === cual;
+      boton.parentElement.classList.toggle("activo", activo);
+      if (activo) boton.setAttribute("aria-current", "step"); else boton.removeAttribute("aria-current");
+    });
+  }
+  function mostrarCompras() {
+    viendoCompras = true;
+    elMueble.hidden = true;
+    elCompras.hidden = false;
+    setPaso("comprar");
+    Compras.montar(elCompras, { receta: estado.receta, metal: estado.metal, d: ultimoDespiece, hoja: "maderera", alVolver: volverMueble });
+    elCompras.scrollTop = 0;
+  }
+  function volverMueble() {
+    viendoCompras = false;
+    elCompras.hidden = true;
+    elCompras.innerHTML = "";
+    elMueble.hidden = false;
+    setPaso("mueble");
+    ajustarTamano(false);
+  }
+  $("paso-mueble").addEventListener("click", () => { if (viendoCompras) volverMueble(); });
+  $("paso-comprar").addEventListener("click", () => { if (!viendoCompras) mostrarCompras(); });
+
   $("btn-guardar").addEventListener("click", () => {
     guardarEstado();
-    elEstadoGuardado.textContent = "Guardado. La lista de compras es la próxima parte que voy a hacer; todavía no está.";
-    elEstadoGuardado.hidden = false;
+    mostrarCompras();
   });
 
   function ajustarTamano(reencuadrar) {
@@ -2377,6 +2411,7 @@ __MOTOR_METAL__
   camState.theta = vistaIni.theta;
   camState.phi = vistaIni.phi;
   ajustarTamano(true);
+  if (location.hash === "#comprar") mostrarCompras();
 })();
 </script>
 </body>

@@ -14,8 +14,8 @@
       "listo_cuando": [
         {
           "que": "Hay un solo botón principal por pantalla, en las 5 partes: Mi mueble, Qué comprar, Preparar, Armar y Terminado",
-          "valor": 10,
-          "prueba": "1 de las 5 pantallas (Mi mueble) tiene su único botón principal"
+          "valor": 20,
+          "prueba": "2 de las 5 pantallas (Mi mueble y Qué comprar) tienen su único botón principal"
         },
         {
           "que": "Ningún código ni aviso encima del mueble",
@@ -65,15 +65,18 @@
       "listo_cuando": [
         {
           "que": "Cada material tiene dibujo, para qué sirve, cuántos y dónde se pide",
-          "valor": 0
+          "valor": 75,
+          "prueba": "cada renglón de las 3 hojas tiene dibujo, para qué sirve, cantidad y cómo pedirlo; falta que un crítico y Ronald las vean"
         },
         {
           "que": "Hay una hoja para imprimir por lugar: maderera, ferretería y soldador",
-          "valor": 0
+          "valor": 75,
+          "prueba": "3 hojas en A4 revisadas en PDF; falta imprimirlas de verdad"
         },
         {
           "que": "Las cantidades coinciden con el dibujo",
-          "valor": 0
+          "valor": 100,
+          "prueba": "test_compras.js y test_motor_metal.py: cantidades iguales a las del dibujo"
         }
       ],
       "no_entra": "Clientes, pedidos y ganancias"
@@ -117,8 +120,8 @@
     }
   ],
   "ahora": {
-    "meta": "M3",
-    "paso": "Aplicar la conexión del metal en Python y hacer la pantalla «Qué comprar», con una hoja por lugar"
+    "meta": "M4",
+    "paso": "Hacer las pantallas Preparar y Armar, con cada pieza en algún paso, también las de la parte corta"
   },
   "despues": [
     "Pasar el escritorio común y el ropero al mismo formato",
