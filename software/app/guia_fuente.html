@@ -1,0 +1,1709 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi mueble — Tu escritorio</title>
+<style>
+@font-face {
+  font-family: "Atkinson";
+  src: url("__LETRA_400__") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson";
+  src: url("__LETRA_700__") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --tinta: #1c2b2d;
+  --gris: #4d5f61;
+  --linea: #cfd8d6;
+  --papel: #fbfcfb;
+  --verde: #0d5b58;
+  --verde-claro: #dcebe8;
+  --rojo: #b8321a;
+  --radio: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: "Atkinson", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.camino {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--linea);
+  background: var(--papel);
+  flex-shrink: 0;
+  overflow-x: auto;
+  list-style: none;
+  margin: 0;
+}
+
+.camino li {
+  white-space: nowrap;
+  color: var(--gris);
+  padding: 4px 0 6px;
+  border-bottom: 3px solid transparent;
+  font-size: 15px;
+}
+
+.camino li.activo {
+  color: var(--tinta);
+  font-weight: 700;
+  border-bottom-color: var(--verde);
+}
+
+.contenido {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.visor {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #e6ebe9;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.visor canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.visor canvas:active { cursor: grabbing; }
+
+.ayuda-visor {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: min(440px, calc(100% - 28px));
+  background: rgba(251, 252, 251, 0.94);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--tinta);
+  pointer-events: none;
+}
+
+.etiquetas-medidas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.etiqueta-medida {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  background: rgba(251, 252, 251, 0.95);
+  border: 1px solid var(--rojo);
+  border-radius: var(--radio);
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rojo);
+  white-space: nowrap;
+}
+
+.controles-visor {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.btn-visor {
+  pointer-events: auto;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 7px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--tinta);
+}
+
+.btn-visor:hover { border-color: var(--verde); }
+
+.btn-visor[aria-pressed="true"] {
+  background: var(--verde-claro);
+  border-color: var(--verde);
+  color: var(--verde);
+  font-weight: 700;
+}
+
+.panel {
+  width: 372px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--linea);
+  background: var(--papel);
+  min-height: 0;
+}
+
+.panel-cuerpo {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+.panel h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.intro {
+  margin: 0 0 20px;
+  color: var(--gris);
+  font-size: 15px;
+}
+
+.seccion {
+  padding: 16px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.seccion-titulo {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.fila-medida {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fila-medida:last-child { margin-bottom: 0; }
+
+.paso-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-paso {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--papel);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-paso:hover:not(:disabled) { border-color: var(--verde); color: var(--verde); }
+.btn-paso:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.valor-medida {
+  min-width: 66px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.aviso-tope {
+  grid-column: 1 / -1;
+  margin: -4px 0 2px;
+  font-size: 13px;
+  color: var(--rojo);
+}
+
+fieldset.muestras-grupo {
+  border: 0;
+  padding: 0;
+  margin: 0 0 14px;
+}
+
+fieldset.muestras-grupo:last-child { margin-bottom: 0; }
+
+.muestras {
+  display: flex;
+  gap: 8px;
+}
+
+.muestra {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  gap: 3px;
+  padding: 6px 6px 4px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  cursor: pointer;
+  font-size: 14px;
+  background: var(--papel);
+}
+
+.muestra input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.muestra-color {
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid rgba(28, 43, 45, 0.25);
+  flex-shrink: 0;
+}
+
+.muestra:has(input:checked) {
+  border-color: var(--verde);
+  background: var(--verde-claro);
+  font-weight: 700;
+}
+
+.muestra:has(input:focus-visible) {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+.datos {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--tinta);
+  font-size: 15px;
+}
+
+.datos li { margin-bottom: 8px; }
+.datos li:last-child { margin-bottom: 0; }
+
+.panel-pie {
+  padding: 14px 22px;
+  border-top: 1px solid var(--linea);
+  background: var(--papel);
+  flex-shrink: 0;
+}
+
+.btn-principal {
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--verde);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-principal:hover { opacity: 0.92; }
+
+.estado-guardado {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--verde);
+}
+
+@media (max-width: 859px) {
+  .contenido {
+    flex-direction: column;
+  }
+  .visor {
+    flex: none;
+    height: 56dvh;
+    width: 100%;
+  }
+  .panel {
+    width: 100%;
+    flex: 1;
+    border-left: 0;
+    border-top: 1px solid var(--linea);
+  }
+  .panel-cuerpo {
+    padding: 16px;
+  }
+  .panel-pie {
+    position: sticky;
+    bottom: 0;
+    padding: 12px 16px;
+  }
+  .camino {
+    padding: 10px 16px;
+    gap: 18px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="Pasos">
+    <ol class="camino">
+      <li class="activo" aria-current="step">Mi mueble</li>
+      <li>Qué comprar</li>
+      <li>Preparar</li>
+      <li>Armar</li>
+      <li>Terminado</li>
+    </ol>
+  </nav>
+
+  <main class="contenido">
+    <section class="visor" id="visor" aria-label="Vista en tres dimensiones del escritorio">
+      <canvas id="lienzo"></canvas>
+      <div class="ayuda-visor" id="ayuda-visor" role="status" aria-live="polite">Arrastra para girarlo. Toca una parte y te digo qué es.</div>
+      <div class="etiquetas-medidas" id="etiquetas-medidas" aria-hidden="true">
+        <div class="etiqueta-medida" id="lbl-ancho">200 cm de ancho</div>
+        <div class="etiqueta-medida" id="lbl-fondo">80 cm de fondo</div>
+        <div class="etiqueta-medida" id="lbl-alto">75 cm de alto</div>
+      </div>
+      <div class="controles-visor">
+        <button type="button" class="btn-visor" id="btn-frente">De frente</button>
+        <button type="button" class="btn-visor" id="btn-costado">De costado</button>
+        <button type="button" class="btn-visor" id="btn-debajo">Por debajo</button>
+        <button type="button" class="btn-visor" id="btn-levantar" aria-pressed="false">Levantar la tapa</button>
+        <button type="button" class="btn-visor" id="btn-cosas" aria-pressed="true">Mis cosas encima</button>
+        <button type="button" class="btn-visor" id="btn-medidas" aria-pressed="true">Medidas</button>
+      </div>
+    </section>
+    <aside class="panel" aria-label="Opciones de tu escritorio">
+      <div class="panel-cuerpo">
+        <h1>Así va a quedar tu escritorio</h1>
+        <p class="intro">Las patas y el marco son de acero soldado: por eso no baila. La tapa va atornillada y se saca para mudarlo.</p>
+
+        <section class="seccion" aria-labelledby="tit-tamano">
+          <h2 class="seccion-titulo" id="tit-tamano">Tamaño</h2>
+          <div class="fila-medida">
+            <span>Ancho</span>
+            <div class="paso-grupo">
+              <button type="button" class="btn-paso" id="ancho-menos" aria-label="Quitar 5 cm de ancho">−</button>
+              <span class="valor-medida" id="val-ancho">200 cm</span>
+              <button type="button" class="btn-paso" id="ancho-mas" aria-label="Sumar 5 cm de ancho">+</button>
+            </div>
+            <p class="aviso-tope" id="tope-ancho" hidden></p>
+          </div>
+          <div class="fila-medida">
+            <span>Fondo</span>
+            <div class="paso-grupo">
+              <button type="button" class="btn-paso" id="fondo-menos" aria-label="Quitar 5 cm de fondo">−</button>
+              <span class="valor-medida" id="val-fondo">80 cm</span>
+              <button type="button" class="btn-paso" id="fondo-mas" aria-label="Sumar 5 cm de fondo">+</button>
+            </div>
+            <p class="aviso-tope" id="tope-fondo" hidden></p>
+          </div>
+          <div class="fila-medida">
+            <span>Alto</span>
+            <div class="paso-grupo">
+              <button type="button" class="btn-paso" id="alto-menos" aria-label="Quitar 1 cm de alto">−</button>
+              <span class="valor-medida" id="val-alto">75 cm</span>
+              <button type="button" class="btn-paso" id="alto-mas" aria-label="Sumar 1 cm de alto">+</button>
+            </div>
+            <p class="aviso-tope" id="tope-alto" hidden></p>
+          </div>
+        </section>
+
+        <section class="seccion" aria-label="Colores">
+          <fieldset class="muestras-grupo">
+            <legend class="seccion-titulo">Color de la tapa</legend>
+            <div class="muestras" id="muestras-tapa"></div>
+          </fieldset>
+          <fieldset class="muestras-grupo">
+            <legend class="seccion-titulo">Color del metal</legend>
+            <div class="muestras" id="muestras-metal"></div>
+          </fieldset>
+        </section>
+
+        <section class="seccion" aria-label="Datos clave">
+          <ul class="datos">
+            <li id="dato-peso"></li>
+            <li id="dato-libre"></li>
+            <li>Tus cosas están a tamaño real: monitor de 27 pulgadas al centro, dos de 24 a los lados, portátil, micrófono y la torre en el piso.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="panel-pie">
+        <button type="button" class="btn-principal" id="btn-guardar">Me gusta así</button>
+        <p class="estado-guardado" id="estado-guardado" role="status" aria-live="polite" hidden></p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+__THREE_JS__
+</script>
+<script>
+__MOTOR_METAL__
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const CLAVE_STORAGE = "mi_escritorio";
+  const COLORES_TAPA = [
+    { nombre: "Blanco", hex: "#efeeea", veta: false },
+    { nombre: "Roble", hex: "#c79a63", veta: true },
+    { nombre: "Nogal", hex: "#7a5236", veta: true },
+    { nombre: "Grafito", hex: "#4b4f52", veta: false },
+  ];
+  const COLORES_METAL = [
+    { nombre: "Negro", hex: "#1d1f21" },
+    { nombre: "Blanco", hex: "#e8e8e5" },
+    { nombre: "Gris", hex: "#83898c" },
+  ];
+  const PASOS = { ancho: 50, profundidad: 50, alto: 10 };
+  const REDUCE_MOVIMIENTO = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const AYUDA_DEFECTO = "Arrastra para girarlo. Toca una parte y te digo qué es.";
+
+  const RECETA_BASE = {
+    dimensiones: { ancho: 2000, profundidad: 800, alto: 750 },
+    tapa: { tipo: "doble_18" },
+    material: { color: "Roble" },
+    pasacables: { cantidad: 2, diametro: 60 },
+  };
+  function describirPieza(nombre) {
+    if (nombre.startsWith("Tapa")) return "La tapa: dos tablas unidas, 3,6 cm en total. Arriba va de melamina.";
+    if (nombre.startsWith("Pata")) return "Una pata: tubo de acero de 4 × 4 cm. La corta y suelda el soldador.";
+    if (nombre.startsWith("Larguero superior")) return "Barra larga de arriba: sostiene la tapa por el borde, de punta a punta.";
+    if (nombre.startsWith("Larguero inferior")) return "Barra larga de atrás: une las patas traseras. Es la que evita que baile hacia los costados.";
+    if (nombre.startsWith("Travesaño superior")) return "Barra corta de arriba: une la parte de adelante con la de atrás.";
+    if (nombre.startsWith("Travesaño intermedio")) return "Barra del medio: evita que la tapa se hunda con el peso.";
+    if (nombre.startsWith("Travesaño inferior")) return "Barra baja del costado: traba las dos patas para que no se abran.";
+    if (nombre.startsWith("Oreja")) return "Plaquita con agujero: por aquí entra desde abajo el tornillo que sujeta la tapa.";
+    return AYUDA_DEFECTO;
+  }
+
+  function acotar(valor, min, max, paso) {
+    const n = Number(valor);
+    if (!Number.isFinite(n)) return min;
+    const redondo = Math.round(n / paso) * paso;
+    return Math.max(min, Math.min(max, redondo));
+  }
+
+  function cargarEstado() {
+    const receta = {
+      dimensiones: { ...RECETA_BASE.dimensiones },
+      tapa: { ...RECETA_BASE.tapa },
+      material: { ...RECETA_BASE.material },
+      pasacables: { ...RECETA_BASE.pasacables },
+    };
+    let metal = "Negro";
+    try {
+      const guardado = JSON.parse(localStorage.getItem(CLAVE_STORAGE) || "null");
+      if (guardado && typeof guardado === "object") {
+        const d = guardado.dimensiones || {};
+        for (const k of ["ancho", "profundidad", "alto"]) {
+          if (d[k] !== undefined) {
+            receta.dimensiones[k] = acotar(d[k], MotorMetal.LIMITES[k].min, MotorMetal.LIMITES[k].max, PASOS[k]);
+          }
+        }
+        if (guardado.material && COLORES_TAPA.some(c => c.nombre === guardado.material.color)) {
+          receta.material.color = guardado.material.color;
+        }
+        if (guardado.metal && COLORES_METAL.some(c => c.nombre === guardado.metal.color)) {
+          metal = guardado.metal.color;
+        }
+      }
+    } catch (_) {}
+    return { receta, metal };
+  }
+
+  function guardarEstado() {
+    try {
+      localStorage.setItem(CLAVE_STORAGE, JSON.stringify({
+        ...estado.receta,
+        metal: { color: estado.metal },
+      }));
+    } catch (_) {}
+  }
+
+  const estado = cargarEstado();
+  const vista = {
+    tapaArriba: false,
+    progresoTapa: 0,
+    mostrarCosas: true,
+    mostrarMedidas: true,
+    seleccion: null,
+  };
+  let ultimoDespiece = null;
+
+  const $ = id => document.getElementById(id);
+  const elVisor = $("visor");
+  const elLienzo = $("lienzo");
+  const elAyuda = $("ayuda-visor");
+  const elEtiquetas = $("etiquetas-medidas");
+  const elLblAncho = $("lbl-ancho");
+  const elLblFondo = $("lbl-fondo");
+  const elLblAlto = $("lbl-alto");
+  const elEstadoGuardado = $("estado-guardado");
+
+  function colorHex(lista, nombre) {
+    const f = lista.find(c => c.nombre === nombre);
+    return f ? f.hex : lista[0].hex;
+  }
+
+  function crearMuestras(contenedor, nombreGrupo, lista, activo, alCambiar) {
+    contenedor.innerHTML = "";
+    lista.forEach(item => {
+      const label = document.createElement("label");
+      label.className = "muestra";
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = nombreGrupo;
+      input.value = item.nombre;
+      input.checked = item.nombre === activo;
+      input.addEventListener("change", () => {
+        if (input.checked) alCambiar(item.nombre);
+      });
+      const cuadro = document.createElement("span");
+      cuadro.className = "muestra-color";
+      cuadro.style.background = item.hex;
+      cuadro.setAttribute("aria-hidden", "true");
+      const texto = document.createElement("span");
+      texto.textContent = item.nombre;
+      label.append(input, cuadro, texto);
+      contenedor.appendChild(label);
+    });
+  }
+  const colorLineal = hex => new THREE.Color(hex).convertSRGBToLinear();
+
+  const renderer = new THREE.WebGLRenderer({ canvas: elLienzo, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.82;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = colorLineal("#c3cec9");
+
+  function crearEntorno() {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    envScene.background = colorLineal("#d8e0dd");
+    const cuarto = new THREE.Mesh(
+      new THREE.BoxGeometry(10, 6, 10),
+      new THREE.MeshBasicMaterial({ color: colorLineal("#d7dedb"), side: THREE.BackSide })
+    );
+    cuarto.position.set(0, 3, 0);
+    envScene.add(cuarto);
+    const pisoEnv = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 10),
+      new THREE.MeshBasicMaterial({ color: colorLineal("#b89c7e") })
+    );
+    pisoEnv.rotation.x = -Math.PI / 2;
+    pisoEnv.position.y = 0.01;
+    envScene.add(pisoEnv);
+    const ventana = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 2.8),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.15, 2.0) })
+    );
+    ventana.position.set(-4.9, 2.4, 1.5);
+    ventana.lookAt(0, 0.8, 0);
+    envScene.add(ventana);
+    const techo = new THREE.Mesh(
+      new THREE.PlaneGeometry(5, 5),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.4, 1.38) })
+    );
+    techo.rotation.x = Math.PI / 2;
+    techo.position.set(0.5, 5.9, 0.5);
+    envScene.add(techo);
+    const envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    pmrem.dispose();
+  }
+  crearEntorno();
+
+  const sol = new THREE.DirectionalLight(0xfff1dc, 1.35);
+  sol.position.set(-2.6, 3.8, 2.8);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.camera.near = 0.5;
+  sol.shadow.camera.far = 12;
+  sol.shadow.camera.left = -2.4;
+  sol.shadow.camera.right = 2.4;
+  sol.shadow.camera.top = 2.4;
+  sol.shadow.camera.bottom = -1.6;
+  sol.shadow.bias = -0.0005;
+  sol.shadow.normalBias = 0.015;
+  scene.add(sol);
+
+  const hemisferio = new THREE.HemisphereLight(0xeaf2f0, 0x9b8265, 0.12);
+  scene.add(hemisferio);
+
+  const relleno = new THREE.DirectionalLight(0xd9e8ee, 0.15);
+  relleno.position.set(3.2, 2.2, 1.6);
+  scene.add(relleno);
+
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 40);
+
+  function semillaAzar(s) {
+    let n = s % 2147483647;
+    if (n <= 0) n += 2147483646;
+    return () => { n = (n * 16807) % 2147483647; return (n - 1) / 2147483646; };
+  }
+
+  function configurarTextura(canvas, repX, repY) {
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repX, repY);
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return tex;
+  }
+
+  function crearTexturaPiso() {
+    const c = document.createElement("canvas");
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext("2d");
+    const rnd = semillaAzar(42);
+    const filas = 8, alto = c.height / filas;
+    for (let f = 0; f < filas; f++) {
+      const baseL = 165 + Math.floor(rnd() * 24);
+      const baseR = baseL + 22, baseG = baseL - 2, baseB = baseL - 32;
+      ctx.fillStyle = `rgb(${baseR},${baseG},${baseB})`;
+      ctx.fillRect(0, f * alto, c.width, alto);
+      for (let i = 0; i < 42; i++) {
+        ctx.fillStyle = rnd() > 0.5 ? "rgba(80,55,30,0.06)" : "rgba(255,240,210,0.06)";
+        const y = f * alto + rnd() * alto;
+        ctx.fillRect(0, y, c.width, 1 + rnd() * 2);
+      }
+      ctx.fillStyle = "rgba(65,45,25,0.22)";
+      ctx.fillRect(0, f * alto, c.width, 2);
+      const corte = Math.floor(((f % 2) * 0.45 + 0.2 + rnd() * 0.2) * c.width);
+      ctx.fillRect(corte, f * alto, 2, alto);
+    }
+    return configurarTextura(c, 5, 5);
+  }
+  function crearTexturaTapa(infoColor) {
+    const c = document.createElement("canvas");
+    c.width = 1024; c.height = 512;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = infoColor.hex;
+    ctx.fillRect(0, 0, c.width, c.height);
+    const rnd = semillaAzar(infoColor.veta ? 137 : 91);
+    if (infoColor.veta) {
+      for (let i = 0; i < 330; i++) {
+        const y = rnd() * c.height;
+        const h = 0.8 + rnd() * 2.4;
+        const oscuro = rnd() > 0.35;
+        ctx.fillStyle = oscuro
+          ? `rgba(48,28,12,${(0.05 + rnd() * 0.1).toFixed(3)})`
+          : `rgba(255,235,205,${(0.04 + rnd() * 0.06).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        const amp = 2 + rnd() * 5;
+        const freq = 0.008 + rnd() * 0.015;
+        const fase = rnd() * Math.PI * 2;
+        for (let x = 0; x <= c.width; x += 32) {
+          ctx.lineTo(x, y + Math.sin(x * freq + fase) * amp);
+        }
+        ctx.lineTo(c.width, y + h);
+        ctx.lineTo(0, y + h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      for (let k = 0; k < 3; k++) {
+        const kx = 60 + rnd() * (c.width - 120);
+        const ky = 30 + rnd() * (c.height - 60);
+        ctx.strokeStyle = "rgba(52,30,12,0.12)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(kx, ky, 14 + rnd() * 14, 3 + rnd() * 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      for (let i = 0; i < 2400; i++) {
+        ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.025)";
+        ctx.fillRect(rnd() * c.width, rnd() * c.height, 2, 2);
+      }
+    }
+    return configurarTextura(c, 1, 1);
+  }
+
+  function crearTexturaPantalla(c1, c2, c3) {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 160;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+    g.addColorStop(0, c1);
+    g.addColorStop(0.55, c2);
+    g.addColorStop(1, c3);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, c.width, c.height);
+    const r = ctx.createRadialGradient(c.width * 0.72, c.height * 0.3, 10, c.width * 0.72, c.height * 0.3, 120);
+    r.addColorStop(0, "rgba(255,255,255,0.18)");
+    r.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = r;
+    ctx.fillRect(0, 0, c.width, c.height);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function crearTexturaTeclado() {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 96;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#262a2d";
+    ctx.fillRect(0, 0, c.width, c.height);
+    const filas = 5, cols = 15, pad = 4, gap = 2;
+    const w = (c.width - pad * 2 - gap * (cols - 1)) / cols;
+    const h = (c.height - pad * 2 - gap * (filas - 1)) / filas;
+    for (let r = 0; r < filas; r++) {
+      for (let col = 0; col < cols; col++) {
+        if (r === 4 && col >= 4 && col <= 9) continue;
+        ctx.fillStyle = (r === 0 || col === 0 || col === cols - 1) ? "#3b4246" : "#495156";
+        ctx.fillRect(pad + col * (w + gap), pad + r * (h + gap), w, h);
+      }
+    }
+    ctx.fillStyle = "#3b4246";
+    ctx.fillRect(pad + 4 * (w + gap), pad + 4 * (h + gap), w * 6 + gap * 5, h);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  const pisoMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 16),
+    new THREE.MeshStandardMaterial({ map: crearTexturaPiso(), roughness: 0.72, metalness: 0.04 })
+  );
+  pisoMesh.rotation.x = -Math.PI / 2;
+  pisoMesh.receiveShadow = true;
+  scene.add(pisoMesh);
+
+  const grupoPared = new THREE.Group();
+  const paredMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 4.2),
+    new THREE.MeshStandardMaterial({ color: colorLineal("#c3cec9"), roughness: 0.92, metalness: 0.0, side: THREE.FrontSide })
+  );
+  paredMesh.position.set(0, 2.1, 0);
+  paredMesh.receiveShadow = true;
+  grupoPared.add(paredMesh);
+  const zocaloMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(16, 0.09, 0.016),
+    new THREE.MeshStandardMaterial({ color: colorLineal("#f2f4f2"), roughness: 0.65, metalness: 0.0 })
+  );
+  zocaloMesh.position.set(0, 0.045, 0.008);
+  zocaloMesh.receiveShadow = true;
+  grupoPared.add(zocaloMesh);
+  scene.add(grupoPared);
+  const grupoMarco = new THREE.Group();
+  const grupoTapa = new THREE.Group();
+  const grupoCosasTapa = new THREE.Group();
+  const grupoCosasPiso = new THREE.Group();
+  const grupoMedidas = new THREE.Group();
+  grupoTapa.add(grupoCosasTapa);
+  scene.add(grupoMarco, grupoTapa, grupoCosasPiso, grupoMedidas);
+
+  let interactivos = [];
+  let materialSeleccionOrig = null;
+  let meshSeleccionado = null;
+  const materialNaranja = new THREE.MeshStandardMaterial({
+    color: colorLineal("#e06d1b"),
+    roughness: 0.42,
+    metalness: 0.15,
+    emissive: colorLineal("#7a3006"),
+    emissiveIntensity: 0.35,
+  });
+
+  function limpiarGrupo(grupo) {
+    while (grupo.children.length > 0) {
+      const h = grupo.children.pop();
+      if (h.geometry) h.geometry.dispose();
+      if (h.material && h.material !== materialNaranja) {
+        if (Array.isArray(h.material)) h.material.forEach(m => m.dispose());
+        else h.material.dispose();
+      }
+      if (h.children && h.children.length) limpiarGrupo(h);
+    }
+  }
+
+  function formaRectanguloRedondo(w, h, r) {
+    const hw = w / 2, hh = h / 2;
+    const rad = Math.min(r, hw * 0.49, hh * 0.49);
+    const s = new THREE.Shape();
+    s.moveTo(-hw + rad, -hh);
+    s.lineTo(hw - rad, -hh);
+    s.quadraticCurveTo(hw, -hh, hw, -hh + rad);
+    s.lineTo(hw, hh - rad);
+    s.quadraticCurveTo(hw, hh, hw - rad, hh);
+    s.lineTo(-hw + rad, hh);
+    s.quadraticCurveTo(-hw, hh, -hw, hh - rad);
+    s.lineTo(-hw, -hh + rad);
+    s.quadraticCurveTo(-hw, -hh, -hw + rad, -hh);
+    return s;
+  }
+
+  function geometriaTubo(sx, sy, sz) {
+    const r = 0.005;
+    let largo, w, h, rotX = 0, rotY = 0;
+    if (sx >= sy && sx >= sz) { largo = sx; w = sz; h = sy; rotY = Math.PI / 2; }
+    else if (sz >= sx && sz >= sy) { largo = sz; w = sx; h = sy; }
+    else { largo = sy; w = sx; h = sz; rotX = Math.PI / 2; }
+    const g = new THREE.ExtrudeGeometry(formaRectanguloRedondo(w, h, r), {
+      depth: largo,
+      bevelEnabled: false,
+      curveSegments: 4,
+    });
+    g.translate(0, 0, -largo / 2);
+    if (rotX) g.rotateX(rotX);
+    if (rotY) g.rotateY(rotY);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  function geometriaOreja(sx, sy, sz) {
+    const s = formaRectanguloRedondo(sx, sz, 0.003);
+    const agujero = new THREE.Path();
+    agujero.absarc(0, 0, 0.004, 0, Math.PI * 2, true);
+    s.holes.push(agujero);
+    const g = new THREE.ExtrudeGeometry(s, { depth: sy, bevelEnabled: false, curveSegments: 10 });
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, -sy / 2, 0);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  function geometriaTapa(anchoM, fondoM, espesorM, perforaciones, A, P) {
+    const bevel = 0.0018;
+    const s = formaRectanguloRedondo(anchoM, fondoM, 0.006);
+    perforaciones.filter(p => p.pieza === "Tapa").forEach(p => {
+      const ux = (p.x - A / 2) / 1000;
+      const uy = (p.y - P / 2) / 1000;
+      const hole = new THREE.Path();
+      hole.absarc(ux, uy, p.diametro / 2000, 0, Math.PI * 2, true);
+      s.holes.push(hole);
+    });
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth: Math.max(0.004, espesorM - bevel * 2),
+      bevelEnabled: true,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 2,
+      curveSegments: 16,
+    });
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, bevel, 0);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  function limpiarSeleccion() {
+    if (meshSeleccionado && materialSeleccionOrig) {
+      meshSeleccionado.material = materialSeleccionOrig;
+    }
+    meshSeleccionado = null;
+    materialSeleccionOrig = null;
+    vista.seleccion = null;
+    elAyuda.textContent = AYUDA_DEFECTO;
+  }
+  function normalizarUVsTapa(geom, anchoM, fondoM) {
+    const pos = geom.attributes.position;
+    const uv = geom.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      uv.setXY(i, (pos.getX(i) + anchoM / 2) / anchoM, (pos.getZ(i) + fondoM / 2) / fondoM);
+    }
+    uv.needsUpdate = true;
+  }
+
+  function construirEscritorio(d) {
+    const nombreSel = vista.seleccion;
+    limpiarSeleccion();
+    limpiarGrupo(grupoMarco);
+    const hijosTapa = grupoTapa.children.filter(c => c !== grupoCosasTapa);
+    hijosTapa.forEach(h => {
+      grupoTapa.remove(h);
+      if (h.geometry) h.geometry.dispose();
+      if (h.material && h.material !== materialNaranja) h.material.dispose();
+    });
+    interactivos = [];
+
+    const { ancho: A, profundidad: P, alto: H } = estado.receta.dimensiones;
+    const anchoM = A / 1000, fondoM = P / 1000, altoM = H / 1000;
+    const espM = d.espesorTapa / 1000;
+    grupoPared.position.set(0, 0, -fondoM / 2 - 0.015);
+
+    const metalHex = colorHex(COLORES_METAL, estado.metal);
+    const matMetal = new THREE.MeshStandardMaterial({
+      color: colorLineal(metalHex),
+      roughness: 0.48,
+      metalness: 0.35,
+    });
+    const matGoma = new THREE.MeshStandardMaterial({
+      color: colorLineal("#222528"),
+      roughness: 0.88,
+      metalness: 0.05,
+    });
+    const matAnillo = new THREE.MeshStandardMaterial({
+      color: colorLineal("#2b2f33"),
+      roughness: 0.62,
+      metalness: 0.12,
+    });
+
+    d.piezas.forEach(p => {
+      if (p.nombre.startsWith("Tapa")) return;
+      const [px, py, pz] = p.pos, [dx, dy, dz] = p.dim;
+      const sx = dx / 1000, sy = dz / 1000, sz = dy / 1000;
+      const cx = (px + dx / 2 - A / 2) / 1000;
+      const cy = (pz + dz / 2) / 1000;
+      const cz = (P / 2 - (py + dy / 2)) / 1000;
+      const esOreja = p.nombre.startsWith("Oreja");
+      const geom = esOreja ? geometriaOreja(sx, sy, sz) : geometriaTubo(sx, sy, sz);
+      const mesh = new THREE.Mesh(geom, matMetal);
+      mesh.position.set(cx, cy, cz);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData.nombre = p.nombre;
+      grupoMarco.add(mesh);
+      interactivos.push(mesh);
+
+      if (p.nombre.startsWith("Pata")) {
+        const altoPie = MotorMetal.ALTO_NIVELADOR / 1000;
+        const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, altoPie, 16), matGoma);
+        pie.position.set(cx, altoPie / 2, cz);
+        pie.castShadow = true;
+        pie.receiveShadow = true;
+        grupoMarco.add(pie);
+      }
+    });
+
+    const infoTapa = COLORES_TAPA.find(c => c.nombre === estado.receta.material.color) || COLORES_TAPA[1];
+    const texTapa = crearTexturaTapa(infoTapa);
+    const matTapa = new THREE.MeshStandardMaterial({
+      map: texTapa,
+      roughness: infoTapa.veta ? 0.58 : 0.45,
+      metalness: 0.02,
+    });
+    const geomTapa = geometriaTapa(anchoM, fondoM, espM, d.perforaciones, A, P);
+    normalizarUVsTapa(geomTapa, anchoM, fondoM);
+    const meshTapa = new THREE.Mesh(geomTapa, matTapa);
+    meshTapa.position.set(0, altoM - espM, 0);
+    meshTapa.castShadow = true;
+    meshTapa.receiveShadow = true;
+    meshTapa.userData.nombre = "Tapa";
+    grupoTapa.add(meshTapa);
+    interactivos.push(meshTapa);
+
+    d.perforaciones.filter(p => p.pieza === "Tapa").forEach(p => {
+      const gx = (p.x - A / 2) / 1000;
+      const gz = (P / 2 - p.y) / 1000;
+      const rExt = p.diametro / 2000 + 0.004;
+      const rInt = p.diametro / 2000 - 0.002;
+      const anillo = new THREE.Mesh(
+        new THREE.RingGeometry(rInt, rExt, 24),
+        matAnillo
+      );
+      anillo.rotation.x = -Math.PI / 2;
+      anillo.position.set(gx, altoM + 0.0008, gz);
+      grupoTapa.add(anillo);
+    });
+
+    if (nombreSel) {
+      const otra = interactivos.find(m => m.userData.nombre === nombreSel);
+      if (otra) seleccionarMesh(otra);
+    }
+  }
+  function crearMonitor(w, h, coloresGrad, matCuerpo, matBase) {
+    const g = new THREE.Group();
+    const baseW = w * 0.34, baseD = 0.165, baseH = 0.012;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(baseW, baseH, baseD), matBase);
+    base.position.set(0, baseH / 2, -0.02);
+    base.castShadow = true; base.receiveShadow = true;
+    g.add(base);
+    const cuello = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.24, 0.028), matBase);
+    cuello.position.set(0, baseH + 0.12, -0.068);
+    cuello.castShadow = true;
+    g.add(cuello);
+    const brazo = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.045, 0.045), matBase);
+    brazo.position.set(0, baseH + 0.21, -0.042);
+    g.add(brazo);
+    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.022), matCuerpo);
+    cuerpo.position.set(0, 0.105 + h / 2, -0.011);
+    cuerpo.castShadow = true; cuerpo.receiveShadow = true;
+    g.add(cuerpo);
+    const tex = crearTexturaPantalla(coloresGrad[0], coloresGrad[1], coloresGrad[2]);
+    const matPan = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveMap: tex,
+      emissiveIntensity: 0.42,
+      roughness: 0.22,
+      metalness: 0.05,
+    });
+    const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.016, h - 0.018), matPan);
+    pantalla.position.set(0, 0.105 + h / 2 + 0.002, 0.001);
+    g.add(pantalla);
+    return g;
+  }
+
+  function construirCosas() {
+    limpiarGrupo(grupoCosasTapa);
+    limpiarGrupo(grupoCosasPiso);
+    const { ancho: A, profundidad: P, alto: H } = estado.receta.dimensiones;
+    const anchoM = A / 1000, fondoM = P / 1000, yTop = H / 1000;
+    const escalaAncho = Math.min(1, anchoM / 1.9);
+    const zMon = -Math.min(0.25, fondoM / 2 - 0.15);
+
+    const matOscuro = new THREE.MeshStandardMaterial({ color: colorLineal("#23272a"), roughness: 0.45, metalness: 0.35 });
+    const matBase = new THREE.MeshStandardMaterial({ color: colorLineal("#2f3539"), roughness: 0.5, metalness: 0.45 });
+    const matAlum = new THREE.MeshStandardMaterial({ color: colorLineal("#b8bec2"), roughness: 0.35, metalness: 0.65 });
+    const matTela = new THREE.MeshStandardMaterial({ color: colorLineal("#3e484a"), roughness: 0.88, metalness: 0.02 });
+    const matRueda = new THREE.MeshStandardMaterial({ color: colorLineal("#1c1f21"), roughness: 0.8, metalness: 0.1 });
+
+    // Monitor central 27" (61.4 x 36.5 cm)
+    const monCentro = crearMonitor(0.614, 0.365, ["#1f4f5a", "#2d7b74", "#7db6a4"], matOscuro, matBase);
+    monCentro.position.set(0, yTop, zMon);
+    grupoCosasTapa.add(monCentro);
+
+    // Dos monitores laterales 24" (54 x 32.5 cm) girados 24 grados hacia el usuario
+    const ang = 24 * Math.PI / 180;
+    const dxLat = 0.307 + 0.015 + 0.27 * Math.cos(ang);
+    const dzLat = 0.27 * Math.sin(ang);
+    const offsetLatX = Math.min(dxLat, Math.max(0.32, anchoM / 2 - 0.25));
+    const monIzq = crearMonitor(0.54, 0.325, ["#233a59", "#3d6a8d", "#8ab6c9"], matOscuro, matBase);
+    monIzq.position.set(-offsetLatX * (escalaAncho < 1 ? 0.92 : 1), yTop, zMon + dzLat);
+    monIzq.rotation.y = ang;
+    grupoCosasTapa.add(monIzq);
+
+    const monDer = crearMonitor(0.54, 0.325, ["#2a3f54", "#457678", "#a4c8b6"], matOscuro, matBase);
+    monDer.position.set(offsetLatX * (escalaAncho < 1 ? 0.92 : 1), yTop, zMon + dzLat);
+    monDer.rotation.y = -ang;
+    grupoCosasTapa.add(monDer);
+
+    // Teclado
+    const zTeclado = Math.min(fondoM / 2 - 0.16, 0.17);
+    const xTeclado = -0.06;
+    const tecladoBase = new THREE.Mesh(
+      new THREE.BoxGeometry(0.38, 0.018, 0.135),
+      new THREE.MeshStandardMaterial({ color: colorLineal("#262b2e"), roughness: 0.55, metalness: 0.2 })
+    );
+    tecladoBase.position.set(xTeclado, yTop + 0.009, zTeclado);
+    tecladoBase.castShadow = true; tecladoBase.receiveShadow = true;
+    grupoCosasTapa.add(tecladoBase);
+    const tecladoTop = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.368, 0.123),
+      new THREE.MeshStandardMaterial({ map: crearTexturaTeclado(), roughness: 0.6, metalness: 0.05 })
+    );
+    tecladoTop.rotation.x = -Math.PI / 2;
+    tecladoTop.position.set(xTeclado, yTop + 0.0186, zTeclado);
+    grupoCosasTapa.add(tecladoTop);
+
+    // Raton
+    const raton = new THREE.Mesh(
+      new THREE.SphereGeometry(0.036, 18, 12),
+      new THREE.MeshStandardMaterial({ color: colorLineal("#2c3236"), roughness: 0.42, metalness: 0.15 })
+    );
+    raton.scale.set(0.88, 0.48, 1.55);
+    raton.position.set(0.22, yTop + 0.017, zTeclado + 0.005);
+    raton.castShadow = true;
+    grupoCosasTapa.add(raton);
+    const ruedaRaton = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.006, 0.022), matAlum);
+    ruedaRaton.position.set(0.22, yTop + 0.033, zTeclado - 0.018);
+    grupoCosasTapa.add(ruedaRaton);
+    const portatil = new THREE.Group();
+    const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.013, 0.25), matAlum);
+    pBase.position.set(0, 0.0065, 0);
+    pBase.castShadow = true; pBase.receiveShadow = true;
+    portatil.add(pBase);
+    const pTeclas = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.31, 0.13),
+      new THREE.MeshStandardMaterial({ map: crearTexturaTeclado(), roughness: 0.65, metalness: 0.05 })
+    );
+    pTeclas.rotation.x = -Math.PI / 2;
+    pTeclas.position.set(0, 0.0136, -0.025);
+    portatil.add(pTeclas);
+    const bisagra = new THREE.Group();
+    bisagra.position.set(0, 0.013, -0.122);
+    bisagra.rotation.x = -0.36;
+    const pTapa = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.008), matAlum);
+    pTapa.position.set(0, 0.12, 0);
+    pTapa.castShadow = true;
+    bisagra.add(pTapa);
+    const texLap = crearTexturaPantalla("#1c3f4c", "#35747b", "#92bfb1");
+    const pPan = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.338, 0.218),
+      new THREE.MeshStandardMaterial({
+        map: texLap, emissive: new THREE.Color(0xffffff), emissiveMap: texLap, emissiveIntensity: 0.38, roughness: 0.2,
+      })
+    );
+    pPan.position.set(0, 0.12, 0.0046);
+    bisagra.add(pPan);
+    portatil.add(bisagra);
+    portatil.position.set(Math.min(0.64, anchoM / 2 - 0.24), yTop, Math.min(fondoM / 2 - 0.18, 0.17));
+    portatil.rotation.y = -0.36;
+    grupoCosasTapa.add(portatil);
+
+    const micro = new THREE.Group();
+    const mBase = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.068, 0.016, 24), matOscuro);
+    mBase.position.set(0, 0.008, 0);
+    mBase.castShadow = true; mBase.receiveShadow = true;
+    micro.add(mBase);
+    const mPoste = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.008, 0.15, 14), matBase);
+    mPoste.position.set(0, 0.088, -0.01);
+    mPoste.rotation.x = 0.14;
+    mPoste.castShadow = true;
+    micro.add(mPoste);
+    const mCapsula = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.024, 0.13, 20), matOscuro);
+    mCapsula.position.set(0, 0.19, 0.004);
+    mCapsula.rotation.x = -0.25;
+    mCapsula.castShadow = true;
+    micro.add(mCapsula);
+    const mRejilla = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.026, 0.026, 0.065, 20),
+      new THREE.MeshStandardMaterial({ color: colorLineal("#5a6266"), roughness: 0.52, metalness: 0.55 })
+    );
+    mRejilla.position.set(0, 0.215, 0.012);
+    mRejilla.rotation.x = -0.25;
+    micro.add(mRejilla);
+    const mLed = new THREE.Mesh(
+      new THREE.SphereGeometry(0.004, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0x35b37e })
+    );
+    mLed.position.set(0, 0.175, 0.032);
+    micro.add(mLed);
+    micro.position.set(Math.max(-0.62, -anchoM / 2 + 0.14), yTop, Math.min(fondoM / 2 - 0.14, 0.18));
+    grupoCosasTapa.add(micro);
+    const torre = new THREE.Group();
+    const tCuerpo = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.46, 0.48), matOscuro);
+    tCuerpo.position.set(0, 0.25, 0);
+    tCuerpo.castShadow = true; tCuerpo.receiveShadow = true;
+    torre.add(tCuerpo);
+    const tFrente = new THREE.Mesh(
+      new THREE.BoxGeometry(0.21, 0.42, 0.012),
+      new THREE.MeshStandardMaterial({ color: colorLineal("#30363b"), roughness: 0.65, metalness: 0.35 })
+    );
+    tFrente.position.set(0, 0.25, 0.241);
+    torre.add(tFrente);
+    const tLed = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: 0x7fd1c4 }));
+    tLed.position.set(0.06, 0.445, 0.248);
+    torre.add(tLed);
+    const tVidrio = new THREE.Mesh(
+      new THREE.BoxGeometry(0.008, 0.39, 0.40),
+      new THREE.MeshStandardMaterial({ color: colorLineal("#182024"), roughness: 0.12, metalness: 0.72 })
+    );
+    tVidrio.position.set(-0.116, 0.255, 0);
+    torre.add(tVidrio);
+    for (const [fx, fz] of [[-0.085, -0.19], [0.085, -0.19], [-0.085, 0.19], [0.085, 0.19]]) {
+      const pataT = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 12), matRueda);
+      pataT.position.set(fx, 0.01, fz);
+      torre.add(pataT);
+    }
+    const maxTorreX = anchoM / 2 - 0.06 - 0.115 - 0.06;
+    torre.position.set(Math.max(0.18, maxTorreX), 0, Math.max(-fondoM / 2 + 0.32, -0.04));
+    grupoCosasPiso.add(torre);
+
+    const silla = new THREE.Group();
+    const centroEstrella = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.055, 16), matOscuro);
+    centroEstrella.position.y = 0.095;
+    silla.add(centroEstrella);
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5;
+      const pata = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.024, 0.3), matOscuro);
+      pata.position.set(Math.sin(a) * 0.14, 0.072, Math.cos(a) * 0.14);
+      pata.rotation.y = a;
+      pata.castShadow = true;
+      silla.add(pata);
+      const rueda = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.032, 14), matRueda);
+      rueda.rotation.z = Math.PI / 2;
+      rueda.rotation.y = a;
+      rueda.position.set(Math.sin(a) * 0.275, 0.028, Math.cos(a) * 0.275);
+      rueda.castShadow = true;
+      silla.add(rueda);
+    }
+    const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.32, 16), matBase);
+    piston.position.y = 0.275;
+    piston.castShadow = true;
+    silla.add(piston);
+    const asiento = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.068, 0.45), matTela);
+    asiento.position.set(0, 0.46, 0);
+    asiento.castShadow = true; asiento.receiveShadow = true;
+    silla.add(asiento);
+    const soporteResp = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.28, 0.026), matOscuro);
+    soporteResp.position.set(0, 0.58, -0.22);
+    soporteResp.rotation.x = -0.1;
+    silla.add(soporteResp);
+    const respaldo = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.36, 0.052), matTela);
+    respaldo.position.set(0, 0.74, -0.235);
+    respaldo.rotation.x = -0.09;
+    respaldo.castShadow = true; respaldo.receiveShadow = true;
+    silla.add(respaldo);
+    for (const sx of [-1, 1]) {
+      const apoyoV = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.19, 0.03), matOscuro);
+      apoyoV.position.set(sx * 0.25, 0.54, 0.02);
+      silla.add(apoyoV);
+      const apoyoH = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.022, 0.25), matOscuro);
+      apoyoH.position.set(sx * 0.25, 0.64, 0.03);
+      apoyoH.castShadow = true;
+      silla.add(apoyoH);
+    }
+    silla.position.set(-Math.max(0.2, anchoM * 0.31), 0, fondoM / 2 + 0.2);
+    silla.rotation.y = Math.PI - 0.22;
+    grupoCosasPiso.add(silla);
+
+    grupoCosasTapa.visible = vista.mostrarCosas;
+    grupoCosasPiso.visible = vista.mostrarCosas;
+  }
+  const puntosMedida = {
+    ancho: new THREE.Vector3(),
+    fondo: new THREE.Vector3(),
+    alto: new THREE.Vector3(),
+  };
+
+  function agregarLinea(p1, p2, mat) {
+    const geom = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(p1[0], p1[1], p1[2]),
+      new THREE.Vector3(p2[0], p2[1], p2[2]),
+    ]);
+    grupoMedidas.add(new THREE.Line(geom, mat));
+  }
+
+  function construirMedidas() {
+    limpiarGrupo(grupoMedidas);
+    const { ancho: A, profundidad: P, alto: H } = estado.receta.dimensiones;
+    const hw = A / 2000, hd = P / 2000, h = H / 1000;
+    const matRojo = new THREE.LineBasicMaterial({ color: colorLineal("#b8321a") });
+    const dOff = 0.14, yPiso = 0.014, tope = 0.04;
+
+    const zA = hd + dOff;
+    agregarLinea([-hw, yPiso, zA], [hw, yPiso, zA], matRojo);
+    agregarLinea([-hw, yPiso, zA - tope], [-hw, yPiso, zA + tope], matRojo);
+    agregarLinea([hw, yPiso, zA - tope], [hw, yPiso, zA + tope], matRojo);
+    puntosMedida.ancho.set(0, yPiso + 0.02, zA);
+
+    const xF = hw + dOff;
+    agregarLinea([xF, yPiso, -hd], [xF, yPiso, hd], matRojo);
+    agregarLinea([xF - tope, yPiso, -hd], [xF + tope, yPiso, -hd], matRojo);
+    agregarLinea([xF - tope, yPiso, hd], [xF + tope, yPiso, hd], matRojo);
+    puntosMedida.fondo.set(xF, yPiso + 0.02, 0);
+
+    const xH = -hw - dOff, zH = hd;
+    agregarLinea([xH, 0, zH], [xH, h, zH], matRojo);
+    agregarLinea([xH - tope, 0, zH], [xH + tope, 0, zH], matRojo);
+    agregarLinea([xH - tope, h, zH], [xH + tope, h, zH], matRojo);
+    puntosMedida.alto.set(xH, h / 2, zH);
+
+    elLblAncho.textContent = `${Math.round(A / 10)} cm de ancho`;
+    elLblFondo.textContent = `${Math.round(P / 10)} cm de fondo`;
+    elLblAlto.textContent = `${Math.round(H / 10)} cm de alto`;
+    grupoMedidas.visible = vista.mostrarMedidas;
+    elEtiquetas.style.display = vista.mostrarMedidas ? "block" : "none";
+  }
+
+  function proyectarEtiquetas() {
+    if (!vista.mostrarMedidas) return;
+    const w = elVisor.clientWidth, h = elVisor.clientHeight;
+    if (!w || !h) return;
+    const items = [
+      { el: elLblAncho, v: puntosMedida.ancho },
+      { el: elLblFondo, v: puntosMedida.fondo },
+      { el: elLblAlto, v: puntosMedida.alto },
+    ];
+    const colocados = [];
+    const margenX = 64, margenTop = 58, margenBot = 84;
+    items.forEach(item => {
+      const p = item.v.clone().project(camera);
+      const visible = p.z >= -1 && p.z <= 1;
+      item.el.style.display = visible ? "block" : "none";
+      if (!visible) return;
+      let x = (p.x * 0.5 + 0.5) * w;
+      let y = (-p.y * 0.5 + 0.5) * h;
+      const rw = item.el.offsetWidth || 110;
+      const rh = item.el.offsetHeight || 26;
+      x = Math.max(Math.max(margenX, rw / 2 + 8), Math.min(w - Math.max(margenX, rw / 2 + 8), x));
+      y = Math.max(margenTop, Math.min(h - margenBot, y));
+      for (let i = 0; i < colocados.length; i++) {
+        const o = colocados[i];
+        if (Math.abs(x - o.x) < (rw + o.w) / 2 + 6 && Math.abs(y - o.y) < (rh + o.h) / 2 + 6) {
+          y = o.y + (rh + o.h) / 2 + 8;
+          y = Math.min(h - margenBot, y);
+        }
+      }
+      colocados.push({ x, y, w: rw, h: rh });
+      item.el.style.left = `${Math.round(x)}px`;
+      item.el.style.top = `${Math.round(y)}px`;
+    });
+  }
+  const camState = {
+    theta: 0.42,
+    phi: 1.24,
+    radio: 3.6,
+    target: new THREE.Vector3(0, 0.42, 0.06),
+  };
+  let animCam = null;
+  let animTapa = null;
+  let rafPendiente = false;
+
+  function actualizarCamara() {
+    const minY = 0.08;
+    camState.phi = Math.max(0.18, Math.min(1.62, camState.phi));
+    camState.radio = Math.max(1.25, Math.min(7.5, camState.radio));
+    const sinP = Math.sin(camState.phi);
+    const x = camState.target.x + camState.radio * sinP * Math.sin(camState.theta);
+    let y = camState.target.y + camState.radio * Math.cos(camState.phi);
+    const z = camState.target.z + camState.radio * sinP * Math.cos(camState.theta);
+    if (y < minY) {
+      y = minY;
+      camState.phi = Math.acos(Math.max(-1, Math.min(1, (y - camState.target.y) / camState.radio)));
+    }
+    camera.position.set(x, y, z);
+    camera.lookAt(camState.target);
+  }
+
+  function calcularRadioEncaje(theta, phi) {
+    const { ancho: A, profundidad: P, alto: H } = estado.receta.dimensiones;
+    const w = A / 1000 + 0.36, d = P / 1000 + 0.36, h = H / 1000 + (vista.mostrarCosas ? 0.52 : 0.14);
+    const aspect = Math.max(0.45, camera.aspect || 1);
+    const vFov = (camera.fov * Math.PI) / 180;
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+    const projW = Math.abs(w * Math.cos(theta)) + Math.abs(d * Math.sin(theta));
+    const projH = h * Math.sin(phi) + (Math.abs(d * Math.cos(theta)) + Math.abs(w * Math.sin(theta))) * Math.abs(Math.cos(phi));
+    const distH = (projW / 2) / Math.tan(hFov / 2);
+    const distV = (projH / 2) / Math.tan(vFov / 2);
+    return Math.max(distH, distV) * 1.24;
+  }
+
+  function encajarCamara(theta, phi, targetY, inmediato) {
+    const tY = targetY !== undefined ? targetY : (vista.mostrarCosas ? 0.50 : 0.38);
+    const dest = {
+      theta,
+      phi,
+      radio: calcularRadioEncaje(theta, phi),
+      targetY: tY,
+    };
+    if (inmediato || REDUCE_MOVIMIENTO) {
+      animCam = null;
+      camState.theta = dest.theta;
+      camState.phi = dest.phi;
+      camState.radio = dest.radio;
+      camState.target.set(0, dest.targetY, 0.04);
+      pedirCuadro();
+      return;
+    }
+    animCam = {
+      inicio: performance.now(),
+      duracion: 520,
+      de: { theta: camState.theta, phi: camState.phi, radio: camState.radio, targetY: camState.target.y },
+      a: dest,
+    };
+    pedirCuadro();
+  }
+
+  function seleccionarMesh(mesh) {
+    if (meshSeleccionado && materialSeleccionOrig) {
+      meshSeleccionado.material = materialSeleccionOrig;
+    }
+    meshSeleccionado = mesh;
+    materialSeleccionOrig = mesh.material;
+    mesh.material = materialNaranja;
+    vista.seleccion = mesh.userData.nombre;
+    elAyuda.textContent = describirPieza(vista.seleccion);
+  }
+
+  function renderizar(ahora) {
+    rafPendiente = false;
+    let seguir = false;
+
+    if (animTapa) {
+      const t = Math.min(1, (ahora - animTapa.inicio) / animTapa.duracion);
+      const ease = 1 - Math.pow(1 - t, 3);
+      vista.progresoTapa = animTapa.de + (animTapa.a - animTapa.de) * ease;
+      grupoTapa.position.y = vista.progresoTapa * 0.42;
+      if (t < 1) seguir = true;
+      else animTapa = null;
+    }
+
+    if (animCam) {
+      const t = Math.min(1, (ahora - animCam.inicio) / animCam.duracion);
+      const ease = 1 - Math.pow(1 - t, 3);
+      camState.theta = animCam.de.theta + (animCam.a.theta - animCam.de.theta) * ease;
+      camState.phi = animCam.de.phi + (animCam.a.phi - animCam.de.phi) * ease;
+      camState.radio = animCam.de.radio + (animCam.a.radio - animCam.de.radio) * ease;
+      camState.target.y = animCam.de.targetY + (animCam.a.targetY - animCam.de.targetY) * ease;
+      if (t < 1) seguir = true;
+      else animCam = null;
+    }
+
+    actualizarCamara();
+    renderer.render(scene, camera);
+    proyectarEtiquetas();
+
+    if (seguir) pedirCuadro();
+  }
+
+  function pedirCuadro() {
+    if (rafPendiente) return;
+    rafPendiente = true;
+    requestAnimationFrame(renderizar);
+  }
+  const punteros = new Map();
+  let inicioToque = null;
+  let distanciaPinch = null;
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+
+  function distanciaEntre(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  elLienzo.addEventListener("pointerdown", e => {
+    elLienzo.setPointerCapture(e.pointerId);
+    punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    animCam = null;
+    if (punteros.size === 1) {
+      inicioToque = { x: e.clientX, y: e.clientY, movido: false };
+      distanciaPinch = null;
+    } else if (punteros.size === 2) {
+      const vals = Array.from(punteros.values());
+      distanciaPinch = distanciaEntre(vals[0], vals[1]);
+      inicioToque = null;
+    }
+  });
+
+  elLienzo.addEventListener("pointermove", e => {
+    if (!punteros.has(e.pointerId)) return;
+    const prev = punteros.get(e.pointerId);
+    const curr = { x: e.clientX, y: e.clientY };
+    punteros.set(e.pointerId, curr);
+
+    if (punteros.size === 1) {
+      const dx = curr.x - prev.x;
+      const dy = curr.y - prev.y;
+      if (inicioToque && distanciaEntre(curr, inicioToque) > 6) inicioToque.movido = true;
+      camState.theta -= dx * 0.007;
+      camState.phi -= dy * 0.006;
+      pedirCuadro();
+    } else if (punteros.size === 2) {
+      const vals = Array.from(punteros.values());
+      const dist = distanciaEntre(vals[0], vals[1]);
+      if (distanciaPinch && dist > 0) {
+        camState.radio *= distanciaPinch / dist;
+        pedirCuadro();
+      }
+      distanciaPinch = dist;
+    }
+  });
+
+  function soltarPuntero(e) {
+    if (punteros.size === 1 && inicioToque && !inicioToque.movido) {
+      const rect = elLienzo.getBoundingClientRect();
+      ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(interactivos, false);
+      if (hits.length > 0) seleccionarMesh(hits[0].object);
+      else limpiarSeleccion();
+      pedirCuadro();
+    }
+    punteros.delete(e.pointerId);
+    if (punteros.size < 2) distanciaPinch = null;
+    if (punteros.size === 0) inicioToque = null;
+  }
+
+  elLienzo.addEventListener("pointerup", soltarPuntero);
+  elLienzo.addEventListener("pointercancel", soltarPuntero);
+
+  elLienzo.addEventListener("wheel", e => {
+    e.preventDefault();
+    animCam = null;
+    const factor = e.deltaY > 0 ? 1.09 : 0.91;
+    camState.radio *= factor;
+    pedirCuadro();
+  }, { passive: false });
+
+  let topeTocado = null;
+  function actualizarPanel(d) {
+    const dims = estado.receta.dimensiones;
+    const mapa = [
+      { clave: "ancho", pref: "ancho" },
+      { clave: "profundidad", pref: "fondo" },
+      { clave: "alto", pref: "alto" },
+    ];
+    mapa.forEach(({ clave, pref }) => {
+      const lim = MotorMetal.LIMITES[clave];
+      const val = dims[clave];
+      $(`val-${pref}`).textContent = `${Math.round(val / 10)} cm`;
+      $(`${pref}-menos`).disabled = val <= lim.min;
+      $(`${pref}-mas`).disabled = val >= lim.max;
+      const aviso = $(`tope-${pref}`);
+      if (val >= lim.max && topeTocado === clave) {
+        aviso.textContent = lim.tope;
+        aviso.hidden = false;
+      } else {
+        aviso.textContent = "";
+        aviso.hidden = true;
+      }
+    });
+
+    const kgTotal = d.kgMarco + d.kgTapa;
+    $("dato-peso").textContent = `Pesa unos ${kgTotal} kg vacío: se levanta entre dos personas, no se arrastra.`;
+    const libreAltoCm = Math.round(d.libre.alto / 10);
+    const libreAnchoCm = Math.round(d.libre.ancho / 10);
+    $("dato-libre").textContent = `Debajo te quedan ${libreAltoCm} cm de alto libres para las piernas y ${libreAnchoCm} cm de pata a pata.`;
+  }
+
+  function actualizarTodo(reencuadrar) {
+    ultimoDespiece = MotorMetal.despiece(estado.receta);
+    actualizarPanel(ultimoDespiece);
+    construirEscritorio(ultimoDespiece);
+    construirCosas();
+    construirMedidas();
+    guardarEstado();
+    if (reencuadrar) encajarCamara(camState.theta, camState.phi, camState.target.y, true);
+    else pedirCuadro();
+  }
+  function conectarMedida(clave, pref) {
+    const lim = MotorMetal.LIMITES[clave];
+    const paso = PASOS[clave];
+    $(`${pref}-menos`).addEventListener("click", () => {
+      topeTocado = null;
+      const nuevo = Math.max(lim.min, estado.receta.dimensiones[clave] - paso);
+      if (nuevo === estado.receta.dimensiones[clave]) return;
+      estado.receta.dimensiones[clave] = nuevo;
+      actualizarTodo(false);
+    });
+    $(`${pref}-mas`).addEventListener("click", () => {
+      topeTocado = clave;
+      const nuevo = Math.min(lim.max, estado.receta.dimensiones[clave] + paso);
+      if (nuevo === estado.receta.dimensiones[clave]) return;
+      estado.receta.dimensiones[clave] = nuevo;
+      actualizarTodo(false);
+    });
+  }
+
+  conectarMedida("ancho", "ancho");
+  conectarMedida("profundidad", "fondo");
+  conectarMedida("alto", "alto");
+
+  crearMuestras($("muestras-tapa"), "color-tapa", COLORES_TAPA, estado.receta.material.color, nombre => {
+    estado.receta.material.color = nombre;
+    actualizarTodo(false);
+  });
+  crearMuestras($("muestras-metal"), "color-metal", COLORES_METAL, estado.metal, nombre => {
+    estado.metal = nombre;
+    actualizarTodo(false);
+  });
+
+  $("btn-frente").addEventListener("click", () => encajarCamara(0, 1.32, vista.mostrarCosas ? 0.50 : 0.38, false));
+  $("btn-costado").addEventListener("click", () => encajarCamara(Math.PI / 2 - 0.14, 1.34, vista.mostrarCosas ? 0.48 : 0.38, false));
+  $("btn-debajo").addEventListener("click", () => encajarCamara(0.55, 1.62, 0.52, false));
+
+  $("btn-levantar").addEventListener("click", e => {
+    vista.tapaArriba = !vista.tapaArriba;
+    e.currentTarget.setAttribute("aria-pressed", String(vista.tapaArriba));
+    const destino = vista.tapaArriba ? 1 : 0;
+    if (REDUCE_MOVIMIENTO) {
+      animTapa = null;
+      vista.progresoTapa = destino;
+      grupoTapa.position.y = destino * 0.42;
+      pedirCuadro();
+      return;
+    }
+    animTapa = {
+      inicio: performance.now(),
+      duracion: 750,
+      de: vista.progresoTapa,
+      a: destino,
+    };
+    pedirCuadro();
+  });
+
+  $("btn-cosas").addEventListener("click", e => {
+    vista.mostrarCosas = !vista.mostrarCosas;
+    e.currentTarget.setAttribute("aria-pressed", String(vista.mostrarCosas));
+    grupoCosasTapa.visible = vista.mostrarCosas;
+    grupoCosasPiso.visible = vista.mostrarCosas;
+    pedirCuadro();
+  });
+
+  $("btn-medidas").addEventListener("click", e => {
+    vista.mostrarMedidas = !vista.mostrarMedidas;
+    e.currentTarget.setAttribute("aria-pressed", String(vista.mostrarMedidas));
+    grupoMedidas.visible = vista.mostrarMedidas;
+    elEtiquetas.style.display = vista.mostrarMedidas ? "block" : "none";
+    pedirCuadro();
+  });
+
+  $("btn-guardar").addEventListener("click", () => {
+    guardarEstado();
+    elEstadoGuardado.textContent = "Guardado. La lista de compras es la próxima parte que voy a hacer; todavía no está.";
+    elEstadoGuardado.hidden = false;
+  });
+
+  function ajustarTamano(reencuadrar) {
+    const w = elVisor.clientWidth || 1;
+    const h = elVisor.clientHeight || 1;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    if (reencuadrar) encajarCamara(camState.theta, camState.phi, 0.50, true);
+    else pedirCuadro();
+  }
+
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => ajustarTamano(false)).observe(elVisor);
+  }
+  window.addEventListener("resize", () => ajustarTamano(false));
+
+  actualizarTodo(false);
+  ajustarTamano(true);
+})();
+</script>
+</body>
+</html>
