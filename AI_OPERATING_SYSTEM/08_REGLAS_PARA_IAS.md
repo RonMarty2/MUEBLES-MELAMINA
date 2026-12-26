@@ -123,3 +123,9 @@ prompt):
 - Esquema que la IA debe cumplir: `04_ESQUEMA_RECETA_JSON.md`
 - Código que implementa este protocolo: `software/ia/cliente_ia.py`, `software/main.py`
 - Cuándo pagar una suscripción: `03_STACK_TECNOLOGICO.md` (política de compras)
+
+## Antes de decir que un mueble se puede comprar o soldar (26-12-2026, Ronald)
+
+Usa el agente `verificar-mueble` (`12.NUBES\_AGENTES_CENTRAL\skills\verificar-mueble\SKILL.md`). El estado está en
+`VERIFICACION.json`, en la raíz de este proyecto. Que las pruebas pasen dice que las piezas calzan, no que el mueble sirva.
+Después de cada cambio de diseño, los controles que toca ese cambio vuelven a `pendiente`.

@@ -27,27 +27,44 @@
   const seccion = (titulo, cuerpo) => `<section class="armado-seccion"><h3>${titulo}</h3>${cuerpo}</section>`;
   const lista = (etiqueta, items) => `<${etiqueta}>${items.map(i => `<li>${i}</li>`).join("")}</${etiqueta}>`;
 
-  function pasoHtml(p, i) {
+  function pasoHtml(p, i, con3d) {
     const agarra = (p.agarra || []).map(a =>
       (a.cantidad === undefined || a.cantidad === null ? "" : `<strong>${esc(String(a.cantidad).replace(".", ","))}</strong> × `) + esc(a.texto));
     // La lista ya numera: se quita el número si el texto lo trae
     const como = (p.como || []).map((t, n) => esc(String(t).replace(new RegExp(`^${n + 1}[.)]?\\s+`), "")));
     const mal = (p.mal || []).map(m =>
       `<strong>Si ${esc(String(m.si).replace(/^si\s+/i, "").replace(/\s*[:.]$/, ""))}:</strong> ${esc(m.haz)}`);
+    const cuidadoHtml = p.cuidado ? `<div class="armado-cuidado"><strong>Cuidado<span class="armado-antes">, antes de empezar</span></strong><p>${esc(String(p.cuidado).replace(/^cuidado:\s*/i, ""))}</p></div>` : "";
+    const dibujosHtml = `<div class="armado-dibujos">${figuras(p.dibujos)}</div>`;
+    const textosInner = `
+      ${agarra.length ? seccion("Qué agarras", lista("ul", agarra)) : ""}
+      ${p.donde ? seccion("Dónde va", `<p>${esc(p.donde)}</p>`) : ""}
+      ${!con3d ? cuidadoHtml : ""}
+      ${como.length ? seccion("Cómo se hace", lista("ol", como)) : ""}
+      ${p.queda ? seccion("Cómo debe quedar", `<p>${esc(p.queda)}</p>`) : ""}
+      ${mal.length ? seccion("Si quedó mal", lista("ul", mal)) : ""}
+      ${p.porque ? seccion("Por qué", `<p>${esc(p.porque)}</p>`) : ""}`;
+    if (con3d) {
+      return `<article class="paso-armado paso-con-3d" data-paso="${i}" data-id="${esc(p.id)}" hidden>
+  <h2 class="armado-titulo-paso" tabindex="-1"><span class="armado-casilla" aria-hidden="true"></span><span class="armado-num">${i + 1}. </span>${esc(p.titulo)}</h2>
+  ${p.ayuda ? '<p class="armado-ayuda">Para esto necesitas a otra persona</p>' : ""}
+  ${cuidadoHtml}
+  <div class="pasos3d-slot" data-paso3d="${esc(p.id)}"></div>
+  <details class="pasos3d-detalles">
+    <summary>Más detalle</summary>
+    <div class="armado-columnas">
+      ${dibujosHtml}
+      <div class="armado-textos">${textosInner}</div>
+    </div>
+  </details>
+</article>`;
+    }
     return `<article class="paso-armado" data-paso="${i}" data-id="${esc(p.id)}" hidden>
   <h2 class="armado-titulo-paso" tabindex="-1"><span class="armado-casilla" aria-hidden="true"></span><span class="armado-num">${i + 1}. </span>${esc(p.titulo)}</h2>
   ${p.ayuda ? '<p class="armado-ayuda">Para esto necesitas a otra persona</p>' : ""}
   <div class="armado-columnas">
-    <div class="armado-dibujos">${figuras(p.dibujos)}</div>
-    <div class="armado-textos">
-      ${agarra.length ? seccion("Qué agarras", lista("ul", agarra)) : ""}
-      ${p.donde ? seccion("Dónde va", `<p>${esc(p.donde)}</p>`) : ""}
-      ${p.cuidado ? `<div class="armado-cuidado"><strong>Cuidado, antes de empezar</strong><p>${esc(String(p.cuidado).replace(/^cuidado:\s*/i, ""))}</p></div>` : ""}
-      ${como.length ? seccion("Cómo se hace", lista("ol", como)) : ""}
-      ${p.queda ? seccion("Cómo debe quedar", `<p>${esc(p.queda)}</p>`) : ""}
-      ${mal.length ? seccion("Si quedó mal", lista("ul", mal)) : ""}
-      ${p.porque ? seccion("Por qué", `<p>${esc(p.porque)}</p>`) : ""}
-    </div>
+    ${dibujosHtml}
+    <div class="armado-textos">${textosInner}</div>
   </div>
 </article>`;
   }
@@ -57,8 +74,10 @@
     titulo.focus({ preventScroll: true });
   }
 
-  function montarPasos(contenedor, cual, pasos, irA) {
+  function montarPasos(contenedor, cual, pasos, irA, opts) {
+    const { receta, metal, d, taller3d, pasoInicial } = opts || {};
     const total = pasos.length;
+    const tiene3d = p => (cual === "armar" || cual === "preparar") && taller3d && typeof Pasos3D !== "undefined" && Pasos3D.tiene(p.id, d);
     contenedor.innerHTML = `<div class="armado-cuerpo">
   <header class="armado-cabeza">
     <h1 class="armado-titulo">${TITULO[cual]}</h1>
@@ -66,7 +85,7 @@
     <nav class="armado-saltos" aria-label="Ir a un paso">${pasos.map((p, i) =>
       `<button type="button" class="armado-salto" aria-label="${esc(`Paso ${i + 1}: ${p.titulo}`)}"></button>`).join("")}</nav>
   </header>
-  ${pasos.map(pasoHtml).join("")}
+  ${pasos.map((p, i) => pasoHtml(p, i, tiene3d(p))).join("")}
   <div class="armado-pie">
     <button type="button" class="btn-principal" data-accion="listo"></button>
     <button type="button" class="btn-secundario" data-accion="anterior">Paso anterior</button>
@@ -75,11 +94,18 @@
 </div>`;
     const articulos = [...contenedor.querySelectorAll(".paso-armado")];
     const saltos = [...contenedor.querySelectorAll(".armado-salto")];
+    const pie = contenedor.querySelector(".armado-pie");
     const listo = contenedor.querySelector('[data-accion="listo"]');
     const anterior = contenedor.querySelector('[data-accion="anterior"]');
     let actual = 0;
 
+    const completarPaso = () => {
+      marcar(pasos[actual].id, true);
+      if (actual === total - 1) irA(FINAL[cual].destino); else mostrar(actual + 1);
+    };
+
     const mostrar = i => {
+      if (typeof Pasos3D !== "undefined" && Pasos3D.destruir) Pasos3D.destruir();
       actual = i;
       const hechos = leer();
       articulos.forEach((a, j) => { a.hidden = j !== i; });
@@ -93,20 +119,57 @@
       contenedor.querySelector(".armado-cuenta").textContent = `Paso ${i + 1} de ${total}`;
       listo.textContent = i === total - 1 ? FINAL[cual].boton : "Listo, siguiente paso";
       anterior.hidden = i === 0;
+
+      const p = pasos[i];
+      let activo3d = false;
+      const cuerpo = contenedor.querySelector(".armado-cuerpo");
+      cuerpo.classList.toggle("con-visor", Boolean(tiene3d(p)));
+      if (tiene3d(p)) {
+        contenedor.querySelector(".armado-cuenta").textContent =
+          `Paso ${i + 1} de ${total} · ${p.titulo}${p.ayuda ? " · entre dos personas" : ""}`;
+        const fila = contenedor.querySelector(".armado-saltos");
+        fila.scrollLeft = saltos[i].offsetLeft - fila.offsetLeft - fila.clientWidth / 2;
+      }
+      if (tiene3d(p)) {
+        const slot = articulos[i].querySelector(".pasos3d-slot");
+        const det = articulos[i].querySelector(".pasos3d-detalles");
+        if (slot) {
+          activo3d = Pasos3D.montar(slot, {
+            id: p.id,
+            receta,
+            metal,
+            d,
+            taller3d,
+            alTerminar: completarPaso,
+            alAnterior: i > 0 ? () => mostrar(i - 1) : null,
+            alImprimir: () => window.print(),
+          });
+          if (!activo3d) {
+            cuerpo.classList.remove("con-visor");
+            contenedor.querySelector(".armado-cuenta").textContent = `Paso ${i + 1} de ${total}`;
+            if (det) det.open = true;
+          }
+        }
+      }
+      // En pasos con visor 3D no se repiten los botones de paso a la vista
+      listo.hidden = activo3d;
+      anterior.hidden = activo3d || i === 0;
+      pie.classList.toggle("solo-imprimir", activo3d);
       enfocar(contenedor, articulos[i].querySelector(".armado-titulo-paso"));
     };
 
     saltos.forEach((b, j) => b.addEventListener("click", () => mostrar(j)));
-    listo.addEventListener("click", () => {
-      marcar(pasos[actual].id, true);
-      if (actual === total - 1) irA(FINAL[cual].destino); else mostrar(actual + 1);
-    });
+    listo.addEventListener("click", completarPaso);
     anterior.addEventListener("click", () => mostrar(actual - 1));
     contenedor.querySelector('[data-accion="imprimir"]').addEventListener("click", () => window.print());
 
-    const hechos = leer();
-    const primero = pasos.findIndex(p => !hechos[p.id]);
-    mostrar(primero < 0 ? 0 : primero);
+    let inicial = -1;
+    if (pasoInicial) inicial = pasos.findIndex(p => p.id === pasoInicial);
+    if (inicial < 0) {
+      const hechos = leer();
+      inicial = pasos.findIndex(p => !hechos[p.id]);
+    }
+    mostrar(inicial < 0 ? 0 : inicial);
   }
 
   function montarTerminado(contenedor, t, irA) {
@@ -138,10 +201,10 @@
   }
 
   // El contenedor tiene que estar visible: si no, el foco no se mueve
-  Armado.montar = function (contenedor, { cual, receta, metal, d, irA, tonos }) {
+  Armado.montar = function (contenedor, { cual, receta, metal, d, irA, tonos, taller3d, pasoInicial }) {
     if (tonos) { contenedor.style.setProperty("--tono-tapa", tonos.tapa); contenedor.style.setProperty("--tono-metal", tonos.metal); }
     const datos = Armado.pasos(receta, metal, d);
     if (cual === "terminado") montarTerminado(contenedor, datos.terminado, irA);
-    else montarPasos(contenedor, cual, datos[cual], irA);
+    else montarPasos(contenedor, cual, datos[cual], irA, { receta, metal, d, taller3d, pasoInicial });
   };
 })();

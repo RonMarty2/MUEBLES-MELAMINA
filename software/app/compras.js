@@ -11,7 +11,7 @@ const Compras = (() => {
   const CLAVE_MARCAS = "mi_escritorio_compras";
   const ORDEN = ["maderera", "ferreteria", "soldador"];
   const PESTANA = { maderera: "Maderera", ferreteria: "Ferretería", soldador: "Soldador" };
-  const COLORES_CON_VETA = ["Roble", "Nogal"];   // los mismos que tienen veta en COLORES_TAPA de la guía
+  const COLORES_CON_VETA = ["Roble", "Nogal", "Roble oscuro"];   // los mismos que tienen veta en COLORES_TAPA de la guía
 
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const coma = x => String(x).replace(".", ",");

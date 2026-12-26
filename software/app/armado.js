@@ -557,10 +557,10 @@ const Armado = (() => {
     // P6
     preparar.push(paso({
       id: "tapones", titulo: "Tapa las puntas abiertas de los tubos",
-      agarra: [ag("Tapones de plástico", H["H-25"]), ag("Un trapo")],
+      agarra: [ag("Tapones de plástico", H["H-25"]), ag("Un trapo"), ag("Un martillo (si es de goma, mejor)")],
       donde: "4 en las dos puntas de las barras de arriba de adelante y de atrás del escritorio" +
         (L ? "; 2 en la punta de la parte corta (las barras largas, en el lado de las patas); 2 en los soportes de la repisa, en la punta que no toca la pata. En las otras 2 puntas de las barras largas, las que se pegan al escritorio, NO va tapón: ahí los tubos se tocan y estorbaría." : "."),
-      como: ["Apoya el tapón.", "Empújalo con la palma.", "Si cuesta, pon el trapo encima y golpéalo suave con la base de la palma."],
+      como: ["Apoya el tapón.", "Empújalo con la palma.", "Si cuesta, pon el trapo encima y dale golpes suaves con el martillo."],
       queda: "Tapón al ras, no se ve el hueco.",
       mal: [si("queda flojo", "un poco de cinta de papel alrededor de la parte que entra.")],
       piezas: nombres(q.tubos.filter(p => /^Larguero superior|^Brazo: (barra larga|soporte)/.test(p.nombre))),

@@ -10,3 +10,9 @@ __pycache__/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Fotos de otras personas (varias sin permiso comercial): solo uso propio, no se suben
+fotos_reales/*.jpg
+fotos_reales/FOTOS.json
+FOTOS_REALES.html
+proyectos/*/foto_*.jpg

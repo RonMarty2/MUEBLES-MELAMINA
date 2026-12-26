@@ -403,6 +403,23 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
   .btn-visor { flex: none; min-height: 40px; }
   .etiqueta-cable { font-size: 12px; padding: 1px 6px; }
 }
+.aviso-previa {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border: 1px solid #b4500c;
+  border-left-width: 5px;
+  border-radius: var(--radio);
+  background: #fff3e6;
+  color: #6b2d04;
+  font-size: 14px;
+  font-weight: 700;
+}
+.aviso-previa.de-pantalla { margin: 0; border-width: 0 0 2px; border-radius: 0; flex-shrink: 0; text-align: center; }
+.botones-extras { display: flex; flex-direction: column; gap: 6px; }
+.botones-extras .btn-visor { text-align: left; display: flex; justify-content: space-between; gap: 10px; }
+.botones-extras .btn-visor span:last-child { font-weight: 700; color: var(--verde); white-space: nowrap; }
+#muestras-tapa { flex-wrap: wrap; }
+#muestras-tapa .muestra { flex: 1 1 56px; }
 /* Pantalla «Qué comprar». Usa las variables de la guía (--tinta, --gris, --linea, --papel, --verde, --verde-claro, --rojo, --radio). */
 
 .pantalla-compras {
@@ -680,6 +697,7 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
 .armado-revision input { flex: none; width: 22px; height: 22px; margin: 0; }
 
 .armado-pie { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.armado-pie.solo-imprimir { margin-top: 10px; padding-top: 10px; border-top: 0; }
 .armado-pie .btn-principal { width: auto; min-height: 44px; min-width: 260px; }
 
 @media (min-width: 900px) {
@@ -768,6 +786,166 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
 /* En celular el menú va con letra apenas menor: las cinco partes a la vista */
 @media (max-width: 480px) { .camino { gap: 8px; justify-content: space-between; } .camino li { font-size: 13px; } }
 
+.pasos3d-wrap { margin: 12px 0 14px; }
+.pasos3d-frase {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tinta);
+}
+.pasos3d-marco {
+  position: relative;
+  width: 100%;
+  height: 58vh;
+  min-height: 200px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: #c3cec9;
+  touch-action: none;
+  user-select: none;
+}
+.pasos3d-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.pasos3d-canvas:active { cursor: grabbing; }
+.pasos3d-contador {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  border-radius: var(--radio);
+  background: rgba(28, 43, 45, 0.88);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 4;
+}
+.pasos3d-contador[hidden], .pasos3d-corte[hidden] { display: none; }
+.pasos3d-corte {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: min(260px, 60%);
+  padding: 6px 12px;
+  border-radius: var(--radio);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--tinta);
+  font-size: 15px;
+  line-height: 1.3;
+  pointer-events: none;
+  z-index: 4;
+}
+.pasos3d-etiquetas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+.pasos3d-etiquetas svg { position: absolute; left: 0; top: 0; }
+.pasos3d-etiquetas line { stroke: #1c2b2d; stroke-width: 1.3; }
+.pasos3d-etiquetas line.halo { stroke: rgba(255, 255, 255, 0.85); stroke-width: 3.5; }
+.pasos3d-etiquetas circle { fill: #1c2b2d; stroke: #fff; stroke-width: 1.5; }
+.pasos3d-etiqueta {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid #1c2b2d;
+  color: #1c2b2d;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+.pasos3d-minimap-borde {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  z-index: 2;
+}
+.pasos3d-minimap-borde[hidden] { display: none; }
+.pasos3d-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.pasos3d-controles button { min-height: 44px; padding: 8px 16px; font-size: 16px; }
+.pasos3d-controles .btn-principal { width: auto; min-width: 150px; margin-left: auto; }
+.pasos3d-cuenta { font-size: 16px; color: var(--gris); font-weight: 700; padding: 0 6px; }
+.pasos3d-controles .pasos3d-ver {
+  background: var(--verde-claro);
+  border: 2px solid var(--verde);
+  border-radius: var(--radio);
+  color: var(--tinta);
+  font-weight: 700;
+  cursor: pointer;
+}
+.pasos3d-detalles {
+  margin-top: 16px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 8px 12px;
+  background: #fff;
+}
+.pasos3d-detalles > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+  color: var(--verde);
+}
+.pasos3d-detalles[open] > summary { margin-bottom: 10px; border-bottom: 1px solid var(--linea); }
+.pasos3d-wrap .armado-cuidado { margin-top: 10px; }
+.pasos3d-pie-imprimir { margin-top: 12px; }
+.pasos3d-pie-imprimir button { min-height: 44px; }
+
+@media (max-width: 600px) {
+  .pasos3d-frase { font-size: 21px; }
+  .pasos3d-marco { height: 50vh; }
+  .pasos3d-controles { gap: 8px; }
+  .pasos3d-controles .btn-principal { margin-left: 0; flex: 1 1 100%; }
+  .pasos3d-controles .btn-secundario, .pasos3d-controles .pasos3d-ver { flex: 1 1 auto; }
+  .pasos3d-etiqueta { padding: 2px 5px; }
+}
+
+/* Pasos con visor: cabecera en una línea para que la frase, el visor y los botones entren sin desplazar */
+@media screen {
+  .armado-cuerpo.con-visor { padding-top: 8px; }
+  .con-visor .armado-titulo, .con-visor .armado-ayuda { display: none; }
+  .con-visor .armado-titulo-paso { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+  .con-visor .armado-cuenta { margin: 0 0 6px; font-weight: 700; color: var(--tinta); line-height: 1.3; }
+  .con-visor .armado-saltos { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; gap: 4px; }
+  .con-visor .armado-salto { flex: none; min-width: 44px; min-height: 44px; }
+  .con-visor .armado-cuidado { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 0; padding: 3px 10px; font-size: 15px; line-height: 1.3; }
+  .con-visor .armado-cuidado strong { flex: none; font-size: 15px; }
+  .con-visor .armado-cuidado p { margin: 0; }
+  .con-visor .pasos3d-wrap { margin: 6px 0 14px; }
+  .con-visor .pasos3d-frase { margin-bottom: 6px; }
+  .con-visor .pasos3d-controles { margin-top: 8px; }
+}
+@media screen and (max-width: 600px) {
+  .con-visor .armado-cuenta { font-size: 14px; }
+  .con-visor .armado-antes { display: none; }
+  .con-visor .pasos3d-frase { font-size: 19px; }
+  .con-visor .pasos3d-controles { gap: 6px; }
+  .con-visor .pasos3d-controles button { padding: 8px 10px; }
+  .con-visor .pasos3d-controles .btn-principal { flex: 1 1 auto; margin-left: auto; min-width: 0; }
+}
+
+@media print {
+  .pasos3d-wrap, .pasos3d-controles, .pasos3d-pie-imprimir { display: none !important; }
+  .pasos3d-detalles { border: 0 !important; padding: 0 !important; background: transparent !important; }
+  .pasos3d-detalles > summary { display: none !important; }
+  .pasos3d-detalles:not([open]) > :not(summary) { display: block !important; }
+  .pasos3d-detalles::details-content { content-visibility: visible !important; display: block !important; }
+}
+
 </style>
 </head>
 <body>
@@ -781,6 +959,7 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
       <li><button type="button" class="paso" id="paso-terminado">Terminado</button></li>
     </ol>
   </nav>
+  <p class="aviso-previa de-pantalla" id="aviso-previa-pantalla" hidden></p>
   <div id="pantalla-compras" class="pantalla-compras" hidden></div>
   <div id="pantalla-armado" class="pantalla-armado" hidden></div>
 
@@ -807,6 +986,19 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
     <aside class="panel" aria-label="Opciones de tu escritorio">
       <div class="panel-cuerpo">
         <h1>Así va a quedar tu escritorio</h1>
+        <p class="aviso-previa" id="aviso-previa-panel" hidden></p>
+        <section class="seccion" aria-label="Estilo y extras">
+          <fieldset class="muestras-grupo">
+            <legend class="seccion-titulo">Estilo</legend>
+            <div class="muestras">
+              <label class="muestra"><input type="radio" name="estilo" value="sencillo"><span>Sencillo</span></label>
+              <label class="muestra"><input type="radio" name="estilo" value="x"><span>Con X y malla</span></label>
+            </div>
+          </fieldset>
+          <h2 class="seccion-titulo">Extras</h2>
+          <div class="botones-extras" id="botones-extras"></div>
+          <p class="aviso-tope" id="aviso-huecos" hidden></p>
+        </section>
         <p class="intro">Las patas y el marco son de acero soldado: por eso no baila. La tapa, que es la tabla de arriba, va atornillada y se saca para mudarlo.</p>
 
         <section class="seccion" aria-label="Forma">
@@ -1156,6 +1348,217 @@ const MotorMetal = (() => {
 })();
 if (typeof module !== "undefined") module.exports = MotorMetal;
 
+/* Vista previa del estilo «con X y malla» y de los extras. Solo para dibujar: no toca motor_metal.js ni «d»,
+   y las compras y los pasos siguen siendo del estilo sencillo.
+   EstiloX.piezas(receta, d, extras) es pura. extras = {estiloX, estante, elevador, led, repisaPared}.
+   Cada pieza: {nombre, material, pos, dim} en mm (x izquierda→derecha, y silla→pared, z piso→arriba),
+   o {nombre, material, puntos:[a,b], grosor} para las diagonales.
+   nuevo: true = la dibuja el dibujante aparte. cosa: true = objeto apoyado, no es parte del mueble. */
+const EstiloX = (() => {
+  "use strict";
+  const CPU = { ancho: 285, fondo: 440, alto: 399 };
+  const VUELO = 20, TUBO = 40, ANCHA = 80, FINA = 20, ALTO_PIE = 20;
+  const ESTANTE = { ancho: 340, fondo: 500, z: 140, espesor: 18 };
+  const ELEVADOR = { alto: 120, fondo: 250, largoMax: 1500, espesor: 18 };
+  const REPISA = { largo: 1200, fondo: 200, sobreLaTapa: 720 };
+
+  // Los mismos números que usa la guía para acomodar los tres monitores (en mm).
+  function monitores(receta) {
+    const A = receta.dimensiones.ancho, b = receta.brazo;
+    const s = b ? (b.lado === "izq" ? -1 : 1) : 0;
+    const ang = 24 * Math.PI / 180;
+    const dx = 307 + 15 + 270 * Math.cos(ang);
+    const lado = Math.min(dx, Math.max(320, A / 2 - 250));
+    const xc = A / 2 + (b ? -s * Math.min(b.fondo / 2, Math.max(0, A / 2 - (lado + 247) - 20)) : 0);
+    return { xc, separacion: lado * (A < 1900 ? 0.92 : 1), ang };
+  }
+
+  function piezas(receta, d, extras) {
+    const ex = extras || {};
+    const { ancho: A, profundidad: P, alto: H } = receta.dimensiones;
+    const zMarco = H - d.espesorTapa, zSup = zMarco - TUBO;
+    const brazo = receta.brazo || null;
+    const ladoLibre = brazo && brazo.lado === "izq" ? "der" : "izq";
+    let lista = d.piezas.map(p => ({ ...p, pos: [...p.pos], dim: [...p.dim] }));
+
+    const nueva = (nombre, material, pos, dim, mas) => {
+      const p = { nombre, material, pos, dim, nuevo: true, ...mas };
+      lista.push(p);
+      return p;
+    };
+    // Se piensa del lado izquierdo y, si toca a la derecha, se pone en espejo.
+    const enLado = lado => (nombre, material, pos, dim, mas) =>
+      nueva(nombre, material, [lado === "der" ? A - pos[0] - dim[0] : pos[0], pos[1], pos[2]], dim, mas);
+    const quitar = re => { lista = lista.filter(p => !re.test(p.nombre)); };
+
+    if (ex.estiloX) {
+      // 1. Costados a la vista: marco cerrado de tubo 80×40 con la cara ancha hacia afuera, y una X fina.
+      for (const lado of brazo ? [ladoLibre] : ["izq", "der"]) {
+        quitar(new RegExp(`^(Pata (delantera|trasera)|Travesaño (superior|inferior)) \\(${lado}\\)$`));
+        lista.filter(p => /^Larguero superior/.test(p.nombre)).forEach(p => {
+          if (lado === "izq") p.pos[0] += TUBO;
+          p.dim[0] -= TUBO;
+          p.largo -= TUBO;
+        });
+        const n = enLado(lado), m = { marco: `costado-${lado}` };
+        const yAdel = VUELO, yAtras = P - VUELO - ANCHA, entre = P - 2 * VUELO - 2 * ANCHA;
+        n("Costado: pata de adelante", "metal", [VUELO, yAdel, ALTO_PIE], [TUBO, ANCHA, zMarco - ALTO_PIE], m);
+        n("Costado: pata de atrás", "metal", [VUELO, yAtras, ALTO_PIE], [TUBO, ANCHA, zMarco - ALTO_PIE], m);
+        n("Costado: barra de arriba", "metal", [VUELO, yAdel + ANCHA, zMarco - ANCHA], [TUBO, entre, ANCHA], m);
+        n("Costado: barra de abajo", "metal", [VUELO, yAdel + ANCHA, ALTO_PIE], [TUBO, entre, ANCHA], m);
+        n("Pata regulable (costado, adelante)", "goma", [VUELO + 4, yAdel + 24, 0], [32, 32, ALTO_PIE], m);
+        n("Pata regulable (costado, atrás)", "goma", [VUELO + 4, yAtras + 24, 0], [32, 32, ALTO_PIE], m);
+        const x = lado === "der" ? A - VUELO - FINA / 2 : VUELO + FINA / 2;
+        const y0 = yAdel + ANCHA, y1 = yAtras, z0 = ALTO_PIE + ANCHA, z1 = zMarco - ANCHA;
+        for (const [a, b] of [[z0, z1], [z1, z0]]) {
+          lista.push({ nombre: "Costado: X", material: "metal", puntos: [[x, y0, a], [x, y1, b]], grosor: FINA, nuevo: true, ...m });
+        }
+      }
+
+      // 2. Punta de la parte corta: el mismo marco, con la X por fuera de la repisa.
+      if (brazo) {
+        const patas = lista.filter(p => /^Brazo: pata/.test(p.nombre));
+        const xa = Math.min(...patas.map(p => p.pos[0])), xb = Math.max(...patas.map(p => p.pos[0] + p.dim[0]));
+        const yF = patas[0].pos[1], dentro = xb - xa - 2 * ANCHA, m = { marco: "punta" };
+        quitar(/^Brazo: (pata|travesaño de la punta)/);
+        lista.forEach(p => {
+          if (/^Brazo: barra larga/.test(p.nombre)) { p.pos[1] += TUBO; p.dim[1] -= TUBO; p.largo -= TUBO; }
+          if (p.nombre === "Brazo: barra baja de la punta") {
+            p.pos[0] = xa + ANCHA; p.pos[1] = yF + FINA; p.dim[0] = dentro; p.largo = dentro;
+          }
+        });
+        nueva("Punta: pata (izquierda)", "metal", [xa, yF, ALTO_PIE], [ANCHA, TUBO, zMarco - ALTO_PIE], m);
+        nueva("Punta: pata (derecha)", "metal", [xb - ANCHA, yF, ALTO_PIE], [ANCHA, TUBO, zMarco - ALTO_PIE], m);
+        nueva("Punta: barra de arriba", "metal", [xa + ANCHA, yF, zMarco - ANCHA], [dentro, TUBO, ANCHA], m);
+        nueva("Punta: barra de abajo", "metal", [xa + ANCHA, yF, ALTO_PIE], [dentro, TUBO, ANCHA], m);
+        nueva("Pata regulable (punta, izquierda)", "goma", [xa + 24, yF + 4, 0], [32, 32, ALTO_PIE], m);
+        nueva("Pata regulable (punta, derecha)", "goma", [xb - ANCHA + 24, yF + 4, 0], [32, 32, ALTO_PIE], m);
+        const y = yF + FINA / 2, z0 = ALTO_PIE + ANCHA, z1 = zMarco - ANCHA;
+        for (const [a, b] of [[z0, z1], [z1, z0]]) {
+          lista.push({ nombre: "Punta: X", material: "metal", puntos: [[xa + ANCHA, y, a], [xb - ANCHA, y, b]], grosor: FINA, nuevo: true, ...m });
+        }
+      }
+
+      // 3. Malla atrás, en tres partes: entre la barra baja y la bandeja.
+      const larguero = lista.find(p => p.nombre === "Larguero inferior trasero");
+      const x0 = VUELO + TUBO, x1 = A - VUELO - TUBO, y = P - VUELO - TUBO;
+      const z0 = larguero.pos[2] + larguero.dim[2], z1 = zSup - 84;
+      const paso = (x1 - x0 - FINA) / 3;
+      nueva("Malla: marco (abajo)", "metal", [x0, y, z0], [x1 - x0, FINA, FINA]);
+      nueva("Malla: marco (arriba)", "metal", [x0, y, z1 - FINA], [x1 - x0, FINA, FINA]);
+      for (let i = 0; i < 4; i++) {
+        nueva("Malla: marco (parante)", "metal", [x0 + paso * i, y, z0 + FINA], [FINA, FINA, z1 - z0 - 2 * FINA]);
+      }
+      for (let i = 0; i < 3; i++) {
+        nueva(`Malla de rombos (parte ${i + 1} de 3)`, "malla",
+              [x0 + paso * i + FINA, y + 9, z0 + FINA], [paso - FINA, 2, z1 - z0 - 2 * FINA]);
+      }
+    }
+
+    // 4. CPU: en el piso, o en su estante.
+    let cpu;
+    if (ex.estante) {
+      const n = enLado(ladoLibre);
+      const x0 = VUELO + TUBO, x1 = x0 + ESTANTE.ancho;
+      const bandejaEncima = Boolean(d.bandeja) && d.bandeja.pos[0] < x1;
+      const yFin = P - (bandejaEncima ? 220 : 160);
+      const yIni = Math.max(VUELO, yFin - ESTANTE.fondo);
+      const yDel = Math.max(yIni, VUELO + ANCHA), yTras = P - VUELO - TUBO;
+      const z = ESTANTE.z - TUBO;
+      // Con la X, la barra de adelante se apoya encima de la barra de abajo del costado; si no, va soldada a su lado.
+      const xDel = ex.estiloX ? VUELO + FINA : x0;
+      n("Soporte del estante: barra de adelante", "metal", [xDel, yDel, z], [x1 - xDel, TUBO, TUBO]);
+      n("Soporte del estante: barra de atrás", "metal", [x0, yTras, z], [x1 - x0, TUBO, TUBO]);
+      for (const x of [x0, x1 - TUBO]) {
+        n("Soporte del estante: barra larga", "metal", [x, yDel + TUBO, z], [TUBO, yTras - yDel - TUBO, TUBO]);
+      }
+      n("Soporte del estante: parante de atrás", "metal", [x1 - TUBO, yTras, ESTANTE.z], [TUBO, TUBO, 250 - ESTANTE.z]);
+      n("Estante de la CPU", "melamina", [x0, yIni, ESTANTE.z], [ESTANTE.ancho, yFin - yIni, ESTANTE.espesor]);
+      cpu = enLado(ladoLibre)("CPU", "cpu", [x0 + 32, yFin - 10 - CPU.fondo, ESTANTE.z + ESTANTE.espesor],
+                              [CPU.ancho, CPU.fondo, CPU.alto], { cosa: true });
+    } else {
+      const xc = brazo ? (ladoLibre === "izq" ? 235 : A - 235) : Math.max(A / 2 + 180, A - 235);
+      const yc = Math.min(P - 320, P / 2 + 40);
+      cpu = nueva("CPU", "cpu", [xc - CPU.ancho / 2, yc - CPU.fondo / 2, 0], [CPU.ancho, CPU.fondo, CPU.alto], { cosa: true });
+    }
+
+    const mon = monitores(receta);
+    const entre = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    // 5. Elevador de monitores, delante de los agujeros de los cables.
+    if (ex.elevador) {
+      const largo = Math.min(ELEVADOR.largoMax, A - 100);
+      const x0 = entre(mon.xc - largo / 2, 50, A - 50 - largo), y0 = P - 150 - ELEVADOR.fondo;
+      const zTabla = H + ELEVADOR.alto - ELEVADOR.espesor;
+      nueva("Elevador de monitores", "melamina", [x0, y0, zTabla], [largo, ELEVADOR.fondo, ELEVADOR.espesor]);
+      for (let i = 0; i < 4; i++) {
+        nueva("Elevador: apoyo", "melamina", [x0 + (largo - ELEVADOR.espesor) * i / 3, y0, H],
+              [ELEVADOR.espesor, ELEVADOR.fondo, ELEVADOR.alto - ELEVADOR.espesor]);
+      }
+      const yc = y0 + ELEVADOR.fondo / 2, z = H + ELEVADOR.alto;
+      [[0, 209, 165, 0], [-1, 235, 226, mon.ang], [1, 235, 226, -mon.ang]].forEach(([k, w, f, giro]) => {
+        nueva("Monitor (base)", "monitor", [mon.xc + k * mon.separacion - w / 2, yc - f / 2, z], [w, f, 12], { cosa: true, giro });
+      });
+    }
+
+    // 6. Luz LED: en el borde de atrás del elevador o, sin elevador, en el de la tapa.
+    if (ex.led) {
+      const e = lista.find(p => p.nombre === "Elevador de monitores");
+      if (e) nueva("Luz LED", "luz", [e.pos[0] + 20, e.pos[1] + e.dim[1], e.pos[2] + 4], [e.dim[0] - 40, 8, 10]);
+      else nueva("Luz LED", "luz", [100, P, H - 14], [A - 200, 8, 10]);
+    }
+
+    // 7. Repisa de pared (la pared está 15 mm detrás de la tapa).
+    if (ex.repisaPared) {
+      const largo = Math.min(REPISA.largo, A - 200), x0 = entre(mon.xc - largo / 2, 40, A - 40 - largo);
+      const yPared = P + 15, z = H + REPISA.sobreLaTapa;
+      nueva("Repisa de pared", "melamina", [x0, yPared - REPISA.fondo, z], [largo, REPISA.fondo, 18]);
+      for (const x of [x0 + 100, x0 + largo / 2 - 15, x0 + largo - 130]) {
+        nueva("Repisa de pared: escuadra", "escuadra", [x, yPared - 4, z - 150], [30, 4, 150]);
+        nueva("Repisa de pared: escuadra", "escuadra", [x, yPared - 160, z - 4], [30, 156, 4]);
+      }
+      for (const x of [x0 + 70, x0 + largo - 160]) {
+        nueva("Planta", "planta", [x, yPared - 150, z + 18], [90, 90, 90], { cosa: true });
+      }
+    }
+
+    // NAS sobre la repisa de la parte corta (para comprobar que nada se le meta).
+    const rep = lista.find(p => p.nombre === "Brazo: repisa");
+    if (rep) {
+      nueva("NAS", "nas", [rep.pos[0] + rep.dim[0] / 2 - 115, rep.pos[1] + rep.dim[1] / 2 - 85, rep.pos[2] + rep.dim[2]],
+            [230, 170, 170], { cosa: true });
+    }
+    return lista;
+  }
+
+  // Lugar libre para las rodillas frente al teclado: ancho entre lo que estorba y alto hasta lo primero de arriba.
+  function rodillas(receta, lista) {
+    const x = monitores(receta).xc - 60;
+    let izq = 0, der = receta.dimensiones.ancho;
+    const bajas = lista.filter(p => p.pos && !p.cosa || p.nombre === "CPU")
+      .filter(p => p.pos[2] < 600 && p.pos[1] < Math.min(450, receta.dimensiones.profundidad - 100) &&
+        p.pos[1] + p.dim[1] > -300 && !/[Tt]apa|Bandeja/.test(p.nombre));
+    bajas.forEach(p => {
+      if (p.pos[0] + p.dim[0] / 2 < x) izq = Math.max(izq, p.pos[0] + p.dim[0]);
+      else der = Math.min(der, p.pos[0]);
+    });
+    const encima = lista.filter(p => p.pos && !p.cosa && p.pos[0] < der && p.pos[0] + p.dim[0] > izq &&
+      p.pos[1] < 450 && p.pos[1] + p.dim[1] > 0);
+    return { ancho: der - izq, alto: Math.min(...encima.map(p => p.pos[2])), desde: izq, hasta: der };
+  }
+
+  // Aire libre encima de la CPU.
+  function aireSobreCPU(lista) {
+    const c = lista.find(p => p.nombre === "CPU"), tope = c.pos[2] + c.dim[2];
+    const cruza = (p, i) => p.pos[i] < c.pos[i] + c.dim[i] && p.pos[i] + p.dim[i] > c.pos[i];
+    return Math.min(...lista.filter(p => p.pos && p !== c && p.pos[2] + p.dim[2] > tope && cruza(p, 0) && cruza(p, 1))
+      .map(p => p.pos[2] - tope));
+  }
+
+  return { piezas, monitores, rodillas, aireSobreCPU, CPU };
+})();
+if (typeof module !== "undefined") module.exports = EstiloX;
+
 </script>
 <script>
 /* Pantalla «Qué comprar»: tres hojas para llevar a la maderera, la ferretería y el soldador.
@@ -1171,7 +1574,7 @@ const Compras = (() => {
   const CLAVE_MARCAS = "mi_escritorio_compras";
   const ORDEN = ["maderera", "ferreteria", "soldador"];
   const PESTANA = { maderera: "Maderera", ferreteria: "Ferretería", soldador: "Soldador" };
-  const COLORES_CON_VETA = ["Roble", "Nogal"];   // los mismos que tienen veta en COLORES_TAPA de la guía
+  const COLORES_CON_VETA = ["Roble", "Nogal", "Roble oscuro"];   // los mismos que tienen veta en COLORES_TAPA de la guía
 
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const coma = x => String(x).replace(".", ",");
@@ -2417,10 +2820,10 @@ const Armado = (() => {
     // P6
     preparar.push(paso({
       id: "tapones", titulo: "Tapa las puntas abiertas de los tubos",
-      agarra: [ag("Tapones de plástico", H["H-25"]), ag("Un trapo")],
+      agarra: [ag("Tapones de plástico", H["H-25"]), ag("Un trapo"), ag("Un martillo (si es de goma, mejor)")],
       donde: "4 en las dos puntas de las barras de arriba de adelante y de atrás del escritorio" +
         (L ? "; 2 en la punta de la parte corta (las barras largas, en el lado de las patas); 2 en los soportes de la repisa, en la punta que no toca la pata. En las otras 2 puntas de las barras largas, las que se pegan al escritorio, NO va tapón: ahí los tubos se tocan y estorbaría." : "."),
-      como: ["Apoya el tapón.", "Empújalo con la palma.", "Si cuesta, pon el trapo encima y golpéalo suave con la base de la palma."],
+      como: ["Apoya el tapón.", "Empújalo con la palma.", "Si cuesta, pon el trapo encima y dale golpes suaves con el martillo."],
       queda: "Tapón al ras, no se ve el hueco.",
       mal: [si("queda flojo", "un poco de cinta de papel alrededor de la parte que entra.")],
       piezas: nombres(q.tubos.filter(p => /^Larguero superior|^Brazo: (barra larga|soporte)/.test(p.nombre))),
@@ -2710,6 +3113,2290 @@ const Armado = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Armado;
 
+const Pasos3D = (() => {
+  "use strict";
+
+  // Medidas reales en mm
+  const MEDIDAS = {
+    tubo: 40,
+    paredTubo: 2,          // R-32
+    agujeroOreja: 7,       // R-34
+    orejaEsp: 3,
+    pernoDia: 8,
+    pernoLargo: 100,
+    pernoCabezaAF: 13,
+    pernoCabezaAlt: 5.3,
+    arandelaM8Ext: 24,
+    arandelaM8Int: 8.4,
+    arandelaM8Esp: 2,
+    tuercaM8AF: 13,
+    tuercaM8Alt: 6.5,
+    tornilloDia: 6,
+    tornilloLargo: 16,
+    tornilloCabezaDia: 10,
+    tornilloCabezaAlt: 6,
+    tornilloAllenAF: 5,
+    arandelaM6Ext: 18,
+    arandelaM6Int: 6.4,
+    arandelaM6Esp: 1.5,
+    latonDia: 10,
+    latonLargo: 13,
+    corrimientoTapa: 30,
+    vueloTapa: 20,
+    acercamientoBrazo: 450,
+    bajadaTapa: 400,
+  };
+
+  const ease = t => {
+    const x = Math.max(0, Math.min(1, t));
+    return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp01 = t => Math.max(0, Math.min(1, t));
+
+  /* ---------- Cuentas PURAS (también las usa tests/test_pasos3d.js) ---------- */
+
+  // Las plaquitas no se llaman «Brazo: …»: las de la parte corta son las que están del lado de adelante del escritorio.
+  function esDeParteCorta(p) {
+    return p.nombre.startsWith("Brazo:") || (p.nombre.startsWith("Oreja") && p.pos[1] < -20.5);
+  }
+
+  // Arco antihorario alrededor de +Z (regla de la mano derecha).
+  function puntosFlecha(radio) {
+    const ini = Math.PI * 0.15, fin = Math.PI * 1.45;
+    return Array.from({ length: 25 }, (_, i) => {
+      const a = lerp(ini, fin, i / 24);
+      return [Math.cos(a) * radio, Math.sin(a) * radio, 0];
+    });
+  }
+
+  /* Apretar rosca derecha = girar «a la derecha» mirando la cabeza: el vector de giro apunta
+     hacia donde avanza la pieza. Ejes 3D: el tornillo sube (+Y); la tuerca va hacia el tubo (+Z). */
+  const GIRO = {
+    tornillo: { avance: [0, 1, 0], flechaRotX: -Math.PI / 2, signo: 1 },   // rotation.y
+    tuerca: { avance: [0, 0, 1], flechaRotX: 0, signo: -1 },               // rotation.y = PI, rotation.z
+  };
+
+  const cajaDeEtiqueta = (texto, x, y) => {
+    const hw = Math.round(texto.length * 4.3 + 11), hh = 14;
+    return { x0: x - hw, x1: x + hw, y0: y - hh, y1: y + hh };
+  };
+  const puntoEnCaja = (c, x, y) => [Math.max(c.x0, Math.min(c.x1, x)), Math.max(c.y0, Math.min(c.y1, y))];
+  const cajasChocan = (a, b, m) => a.x0 < b.x1 + m && b.x0 < a.x1 + m && a.y0 < b.y1 + m && b.y0 < a.y1 + m;
+  function segmentosSeCruzan(a, b, c, d) {
+    const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+  }
+  function segmentoCortaCaja(a, b, c) {
+    const e = [[c.x0, c.y0], [c.x1, c.y0], [c.x1, c.y1], [c.x0, c.y1]];
+    return e.some((p, i) => segmentosSeCruzan(a, b, p, e[(i + 1) % 4]));
+  }
+
+  /* Coloca etiquetas apartadas de la pieza, con una línea hasta ella.
+     items: [{texto, ax, ay, antes?:{x,y}}]; zonas: círculos {x,y,r} que no se tapan;
+     bloques: rectángulos ocupados. Devuelve [{texto, caja, ancla, desde}]. */
+  function colocarEtiquetas(items, w, h, zonas, bloques) {
+    const anclas = items.map(it => [Math.max(3, Math.min(w - 3, it.ax)), Math.max(3, Math.min(h - 3, it.ay))]);
+    const intentar = (orden, factor, apartado) => {
+      const puestas = [];
+      for (const i of orden) {
+        const it = items[i], a = anclas[i];
+        const medida = cajaDeEtiqueta(it.texto, 0, 0), hw = medida.x1, hh = medida.y1;
+        const libre = (x, y) => {
+          const c = { x0: x - hw, x1: x + hw, y0: y - hh, y1: y + hh };
+          if (c.x0 < 4 || c.x1 > w - 4 || c.y0 < 4 || c.y1 > h - 4) return null;
+          if ((bloques || []).some(b => cajasChocan(c, b, 4))) return null;
+          if (puestas.some(o => cajasChocan(c, o.caja, 6))) return null;
+          if ((zonas || []).some(z => {
+            const q = puntoEnCaja(c, z.x, z.y);
+            return Math.hypot(q[0] - z.x, q[1] - z.y) < z.r * factor;
+          })) return null;
+          if (anclas.some(p => p[0] > c.x0 - 6 && p[0] < c.x1 + 6 && p[1] > c.y0 - 6 && p[1] < c.y1 + 6)) return null;
+          const desde = puntoEnCaja(c, a[0], a[1]);
+          if (puestas.some(o => segmentosSeCruzan(desde, a, o.desde, o.ancla) ||
+              segmentoCortaCaja(desde, a, o.caja) || segmentoCortaCaja(o.desde, o.ancla, c))) return null;
+          return { i, texto: it.texto, caja: c, desde, ancla: a };
+        };
+        const costo = (r, x, y) => {
+          const largo = Math.hypot(r.desde[0] - a[0], r.desde[1] - a[1]);
+          return largo + (largo < apartado ? (apartado - largo) * 8 : 0) +
+            (it.antes ? Math.hypot(x - it.antes.x, y - it.antes.y) * 0.6 : 0);
+        };
+        let mejor = null, val = Infinity;
+        for (let y = hh + 5; y <= h - hh - 4; y += 11) {
+          for (let x = hw + 5; x <= w - hw - 4; x += 13) {
+            const r = libre(x, y);
+            if (!r) continue;
+            const v = costo(r, x, y);
+            if (v < val) { val = v; mejor = r; }
+          }
+        }
+        if (it.antes) {
+          const r = libre(it.antes.x, it.antes.y);
+          if (r && costo(r, it.antes.x, it.antes.y) <= val + 45) mejor = r;
+        }
+        if (!mejor) return null;
+        puestas.push(mejor);
+      }
+      return puestas.sort((p, q) => p.i - q.i);
+    };
+    const n = items.length;
+    const base = items.map((_, i) => i);
+    const ordenes = [base, base.slice().reverse()];
+    for (let k = 1; k < n; k++) ordenes.push(base.slice(k).concat(base.slice(0, k)));
+    for (const [factor, apartado] of [[1, 45], [1, 16], [0.7, 16], [0.45, 8]]) {
+      for (const orden of ordenes) {
+        const r = intentar(orden, factor, apartado);
+        if (r) return r;
+      }
+    }
+    return [];
+  }
+
+  /* ---------- «Preparar»: marco soldado y tapones (cuentas PURAS) ---------- */
+
+  const AIRE_MARCOS = 300;   // mm entre los dos marcos sueltos (igual que en armado.js)
+  const esTuboDe = p => p.material.startsWith("Tubo");
+  const ejeLargo = p => p.dim.indexOf(Math.max(...p.dim));
+  const finDe = (p, k) => p.pos[k] + p.dim[k];
+
+  // Tramo común de dos piezas en el eje k (negativo o cero = no se cruzan)
+  const comun = (a, b, k) => Math.min(finDe(a, k), finDe(b, k)) - Math.max(a.pos[k], b.pos[k]);
+
+  // ¿Se apoya una cara de s contra una de b? Devuelve {eje, sentido (de b hacia s), plano, lo, hi}
+  function contacto(s, b) {
+    for (let k = 0; k < 3; k++) {
+      const sentido = Math.abs(s.pos[k] - finDe(b, k)) < 0.5 ? 1 : Math.abs(finDe(s, k) - b.pos[k]) < 0.5 ? -1 : 0;
+      if (!sentido) continue;
+      const [i, j] = [0, 1, 2].filter(n => n !== k);
+      if (comun(s, b, i) < 1 || comun(s, b, j) < 1) continue;
+      const lo = [0, 0, 0], hi = [0, 0, 0];
+      [i, j].forEach(n => { lo[n] = Math.max(s.pos[n], b.pos[n]); hi[n] = Math.min(finDe(s, n), finDe(b, n)); });
+      const plano = sentido > 0 ? s.pos[k] : finDe(s, k);
+      lo[k] = hi[k] = plano;
+      return { eje: k, sentido, plano, lo, hi };
+    }
+    return null;
+  }
+
+  const eje3 = (k, v) => { const r = [0, 0, 0]; r[k] = v; return r; };
+
+  /* Una línea de soldadura por cada borde de la cara que se toca.
+     tipo «rincon»: queda una esquina; «ras»: las dos caras quedan parejas;
+     «plano»: parejas, pero ahí se apoya algo (tapa, tapón u otro marco) y el cordón se lija.
+     u y v: hacia dónde se abre el cordón desde la línea (ejes de los datos). */
+  function lineasDeSoldadura(s, b, c, planos) {
+    const lineas = [];
+    const [i, j] = [0, 1, 2].filter(n => n !== c.eje);
+    [[i, j], [j, i]].forEach(([n, m]) => {
+      [-1, 1].forEach(dir => {
+        const borde = dir > 0 ? c.hi[n] : c.lo[n];
+        const sigueB = dir > 0 ? finDe(b, n) > borde + 0.5 : b.pos[n] < borde - 0.5;
+        const sigueS = dir > 0 ? finDe(s, n) > borde + 0.5 : s.pos[n] < borde - 0.5;
+        const p0 = c.lo.slice(), p1 = c.lo.slice();
+        p0[n] = p1[n] = borde;
+        p1[m] = c.hi[m];
+        let tipo = "rincon", u = eje3(n, dir), v = eje3(c.eje, c.sentido);
+        if (!sigueB && !sigueS) {
+          tipo = planos.some(q => q.eje === n && q.dir === dir && Math.abs(q.en - borde) < 0.5) ? "plano" : "ras";
+          u = eje3(c.eje, 1);
+          v = eje3(n, dir);
+        } else if (sigueS && !sigueB) {
+          v = eje3(c.eje, -c.sentido);
+        }
+        lineas.push({ tipo, p0, p1, u, v });
+      });
+    });
+    return lineas;
+  }
+
+  function guionPreparar(d, receta) {
+    const tubos = d.piezas.filter(esTuboDe);
+    const plaquitas = d.piezas.filter(p => p.nombre.startsWith("Oreja"));
+    const corta = p => esDeParteCorta(p);
+    const zMarco = receta.dimensiones.alto - d.espesorTapa;
+    const larguero = tubos.find(p => p.nombre === "Larguero superior delantero");
+    // Puntas que quedan abiertas: ningún tubo las tapa. La de abajo de las patas lleva su base soldada.
+    const puntas = [];
+    tubos.forEach(p => {
+      const k = ejeLargo(p);
+      [-1, 1].forEach(dir => {
+        if (k === 2 && dir < 0) return;
+        const plano = dir > 0 ? finDe(p, k) : p.pos[k];
+        const [i, j] = [0, 1, 2].filter(n => n !== k);
+        const tapada = tubos.some(o => o !== p && Math.abs((dir > 0 ? o.pos[k] : finDe(o, k)) - plano) < 0.5 &&
+          comun(p, o, i) > 1 && comun(p, o, j) > 1);
+        if (tapada) return;
+        const pos = [0, 1, 2].map(n => p.pos[n] + p.dim[n] / 2);
+        pos[k] = plano;
+        puntas.push({ tubo: p.nombre, eje: k, dir, pos });
+      });
+    });
+
+    // Caras donde se apoya algo: arriba la tapa, el tapón en la punta abierta y, en la parte corta, la barra de adelante
+    const planosDe = (p, otro) => {
+      const q = [{ eje: 2, dir: 1, en: zMarco }];
+      puntas.filter(u => u.tubo === p.nombre || (otro && u.tubo === otro.nombre))
+        .forEach(u => q.push({ eje: u.eje, dir: u.dir, en: u.pos[u.eje] }));
+      if (corta(p)) q.push({ eje: 1, dir: 1, en: larguero.pos[1] });
+      return q;
+    };
+
+    // Uniones entre tubos: solo dentro de cada marco (entre los dos van pernos)
+    const uniones = [];
+    for (let x = 0; x < tubos.length; x++) {
+      for (let y = x + 1; y < tubos.length; y++) {
+        const a = tubos[x], b = tubos[y];
+        if (corta(a) !== corta(b)) continue;
+        let c = contacto(a, b);
+        if (!c) continue;
+        // s = el que llega de punta (su largo cruza la cara que se toca)
+        const aLlega = ejeLargo(a) === c.eje;
+        const s = aLlega ? a : b, base = aLlega ? b : a;
+        if (!aLlega) c = contacto(s, base);
+        uniones.push({ punta: s.nombre, base: base.nombre, corta: corta(a), contacto: c,
+          lineas: lineasDeSoldadura(s, base, c, planosDe(a, b)) });
+      }
+    }
+
+    // Cada plaquita contra su tubo: cordón por abajo y, arriba, plano (ahí apoya la tapa)
+    const soldPlaquitas = plaquitas.map(o => {
+      for (const t of tubos) {
+        if (corta(t) !== corta(o)) continue;
+        const c = contacto(o, t);
+        if (!c || c.eje === 2) continue;
+        const m = c.eje === 0 ? 1 : 0;
+        const abajo0 = c.lo.slice(), abajo1 = c.lo.slice(), arriba0 = c.lo.slice(), arriba1 = c.lo.slice();
+        abajo1[m] = arriba1[m] = c.hi[m];
+        arriba0[2] = arriba1[2] = c.hi[2];
+        return { punta: o.nombre, base: t.nombre, corta: corta(o), contacto: c, lineas: [
+          { tipo: "rincon", p0: abajo0, p1: abajo1, u: [0, 0, -1], v: eje3(c.eje, c.sentido) },
+          { tipo: "plano", p0: arriba0, p1: arriba1, u: eje3(c.eje, 1), v: [0, 0, 1] },
+        ] };
+      }
+      return null;
+    }).filter(Boolean);
+
+    // Orden de armado: los dos costados, las barras largas, las del medio; después la parte corta
+    const nombresDe = l => l.map(p => p.nombre);
+    const principales = tubos.filter(p => !corta(p));
+    const costados = [];
+    ["izq", "der"].forEach(l => ["Pata delantera", "Pata trasera", "Travesaño inferior"].forEach(n => costados.push(`${n} (${l})`)));
+    const largas = nombresDe(principales.filter(p => p.nombre.startsWith("Larguero")));
+    const medio = nombresDe(principales.filter(p => /^Travesaño (superior|intermedio)/.test(p.nombre)));
+    const parte = tubos.filter(corta);
+    const grado = p => [/: pata/, /barra baja|soporte/, /frente/, /barra larga/, /travesaño/].findIndex(r => r.test(p.nombre));
+    const cortas = nombresDe(parte.slice().sort((a, b) => grado(a) - grado(b)));
+    const orden = { costados, largas: largas.concat(medio), cortas };
+    const plaq = { principal: nombresDe(plaquitas.filter(p => !corta(p))), corta: nombresDe(plaquitas.filter(corta)) };
+
+    const pantalla = (id, frase, duracion, primerPlano, etiquetas) =>
+      ({ id, frase, duracion, primerPlano, vueltas: 0, etiquetas: etiquetas || [] });
+    const nPlaq = plaq.principal.length;
+    const marco = {
+      paso: "marco", zMarco, uniones, soldPlaquitas, orden, plaquitas: plaq,
+      pantallas: [
+        pantalla("sueltos", "Así llegan los tubos: cortados, todavía sueltos.", 4.5, false),
+        pantalla("costados", "Una forma de hacerlo: primero se arma cada costado.", Math.max(6, costados.length * 1.3), false),
+        pantalla("largas", "Después, las barras largas unen los dos costados.", Math.max(6, orden.largas.length * 1.2), false),
+        pantalla("soldar", "Dos tubos se tocan y el soldador derrite metal justo en la línea.", 9, true, ["pata", "barra", "cordón", "aquí derrite"]),
+        pantalla("union", "Así se ve la unión: un cordón de metal alrededor, sin huecos.", 4, true, ["cordón", "tubo"]),
+        pantalla("plaquitas", "Luego se sueldan las plaquitas, donde se atornilla la tapa.", nPlaq * 0.9 + 4, true, ["plaquita", "tubo", "cordón"]),
+      ].concat(cortas.length ? [pantalla("corta", "Con la parte corta se hace lo mismo, aparte.", (cortas.length + plaq.corta.length) * 0.6 + 2, false)] : [])
+        .concat([pantalla("listo", "Así queda el marco: revisa que no se vea ningún hueco en las uniones.", 12, false, ["cordón"])]),
+    };
+
+    // La punta de los primeros planos: la barra de adelante, del lado libre
+    const libre = d.brazo && d.brazo.lado === "izq" ? 1 : -1;
+    const foco = puntas.findIndex(q => q.tubo === "Larguero superior delantero" && q.dir === libre);
+    const tapones = {
+      paso: "tapones", puntas, foco: Math.max(0, foco),
+      pantallas: [
+        pantalla("abierta", "Un tubo cortado queda abierto en la punta.", 4, true, ["punta abierta", "tubo"]),
+        pantalla("tapon", "El tapón es una tapita de plástico, del tamaño del hueco.", 5, true, ["tapón", "hueco del tubo"]),
+        pantalla("golpes", "Mételo con la mano y termina con golpes suaves de martillo.", 8, true, ["tapón", "martillo", "tubo"]),
+        pantalla("ras", "Así queda: a ras, sin borde que raspe.", 9, true, ["tapón", "tubo"]),
+      ],
+    };
+    return { marco, tapones };
+  }
+
+  // Función PURA: sin DOM ni THREE. Sirve en Node (tests/test_pasos3d.js) y en el navegador.
+  function guion(d, receta) {
+    const res = { unir: null, tapa: null, marco: null, tapones: null };
+    if (!d || !receta || !receta.dimensiones) return res;
+    Object.assign(res, guionPreparar(d, receta));
+
+    const espTapa = d.espesorTapa || (receta.tapa && receta.tapa.tipo === "doble_18" ? 36 : 18);
+    const H = receta.dimensiones.alto;
+    const zMarco = H - espTapa;
+
+    // --- Paso UNIR (solo si hay parte corta) ---
+    if (d.brazo && Array.isArray(d.uniones) && d.uniones.length > 0) {
+      const travUnion = d.piezas.find(p => p.nombre === "Brazo: travesaño de unión");
+      const largDel = d.piezas.find(p => p.nombre === "Larguero superior delantero");
+      const yBrazoExt = travUnion ? travUnion.pos[1] : -MEDIDAS.tubo + 20;
+      const yContacto = largDel ? largDel.pos[1] : 20;
+      const yEscritorioInt = largDel ? largDel.pos[1] + largDel.dim[1] : yContacto + MEDIDAS.tubo;
+
+      const uniones = d.uniones.map((u, idx) => {
+        const a1Ini = yBrazoExt - MEDIDAS.arandelaM8Esp;
+        const a1Fin = yBrazoExt;
+        const pIni = a1Ini;
+        const pFin = pIni + MEDIDAS.pernoLargo;
+        const cabIni = pIni - MEDIDAS.pernoCabezaAlt;
+        const cabFin = pIni;
+        const a2Ini = yEscritorioInt;
+        const a2Fin = yEscritorioInt + MEDIDAS.arandelaM8Esp;
+        const tIni = a2Fin;
+        const tFin = tIni + MEDIDAS.tuercaM8Alt;
+        return {
+          indice: idx,
+          x: u.x,
+          z: u.z,
+          yBrazoExt,
+          yContacto,
+          yEscritorioInt,
+          perno: {
+            yInicio: pIni,
+            yFin: pFin,
+            largo: MEDIDAS.pernoLargo,
+            diametro: MEDIDAS.pernoDia,
+            cabezaYInicio: cabIni,
+            cabezaYFin: cabFin,
+            cabezaAF: MEDIDAS.pernoCabezaAF,
+          },
+          arandela1: {
+            yInicio: a1Ini,
+            yFin: a1Fin,
+            espesor: MEDIDAS.arandelaM8Esp,
+            diametro: MEDIDAS.arandelaM8Ext,
+          },
+          arandela2: {
+            yInicio: a2Ini,
+            yFin: a2Fin,
+            espesor: MEDIDAS.arandelaM8Esp,
+            diametro: MEDIDAS.arandelaM8Ext,
+          },
+          tuerca: {
+            yInicio: tIni,
+            yFin: tFin,
+            alto: MEDIDAS.tuercaM8Alt,
+            af: MEDIDAS.tuercaM8AF,
+          },
+          sobresale: Math.round((pFin - tFin) * 100) / 100,
+        };
+      });
+
+      res.unir = {
+        paso: "unir",
+        lado: d.brazo.lado,
+        uniones,
+        pantallas: [
+          {
+            id: "acercar",
+            frase: "Entre dos, acerquen la parte corta hasta que los tubos se toquen.",
+            duracion: 5.5,
+            primerPlano: false,
+            vueltas: 0,
+            etiquetas: [],
+          },
+          {
+            id: "perno",
+            frase: "Pon una arandela en el perno y mételo por los dos agujeros.",
+            duracion: 6.0,
+            primerPlano: true,
+            vueltas: 0,
+            etiquetas: ["perno", "arandela", "tubo de la parte corta", "tubo del escritorio"],
+          },
+          {
+            id: "tuerca-poner",
+            frase: "Del otro lado, pon la otra arandela y la tuerca.",
+            duracion: 5.0,
+            primerPlano: true,
+            vueltas: 0,
+            etiquetas: ["perno", "arandela", "tuerca", "tubo del escritorio"],
+          },
+          {
+            id: "tuerca-girar",
+            frase: "Gira la tuerca con los dedos, hasta que toque. Todavía sin llave.",
+            duracion: 6.5,
+            primerPlano: true,
+            vueltas: 5,
+            etiquetas: ["tuerca", "arandela", "perno", "tubo del escritorio"],
+          },
+          {
+            id: "segundo-perno",
+            frase: "Haz lo mismo con el otro perno.",
+            duracion: 7.0,
+            primerPlano: true,
+            vueltas: 0,
+            etiquetas: ["perno", "arandela", "tuerca"],
+          },
+          {
+            id: "listo",
+            frase: "Así queda: los dos tubos pegados, sin hueco.",
+            duracion: 6.0,
+            primerPlano: false,
+            vueltas: 0,
+            etiquetas: [],
+          },
+        ],
+      };
+    }
+
+    // --- Paso TAPA ---
+    const baseTapa = receta.tapa && receta.tapa.tipo === "doble_18" ? "Tapa capa inferior (oculta)" : "Tapa";
+    const perfsPlaquitas = (d.perforaciones || []).filter(p => p.pieza === baseTapa && p.diametro === 8);
+    const plaquitas = perfsPlaquitas.map((p, idx) => {
+      const zPlaqTop = zMarco;
+      const zPlaqBot = zMarco - MEDIDAS.orejaEsp;
+      const zArandelaTop = zPlaqBot;
+      const zArandelaBot = zArandelaTop - MEDIDAS.arandelaM6Esp;
+      const zCabTop = zArandelaBot;
+      const zCabBot = zCabTop - MEDIDAS.tornilloCabezaAlt;
+      const zPunta = zCabTop + MEDIDAS.tornilloLargo;
+      const tuboIzq = d.piezas.some(t => t.nombre.startsWith("Travesaño") &&
+        Math.abs(t.pos[0] + t.dim[0] - (p.x - 20)) < 0.6 && t.pos[2] + t.dim[2] > zMarco - 1);
+      return {
+        indice: idx,
+        lejos: tuboIzq ? 1 : -1,
+        x: p.x,
+        y: p.y,
+        zMarco,
+        plaquita: { zInicio: zPlaqBot, zFin: zPlaqTop, espesor: MEDIDAS.orejaEsp },
+        tuercaLaton: {
+          zInicio: zMarco,
+          zFin: zMarco + MEDIDAS.latonLargo,
+          diametro: MEDIDAS.latonDia,
+          largo: MEDIDAS.latonLargo,
+        },
+        arandela: {
+          zInicio: zArandelaBot,
+          zFin: zArandelaTop,
+          espesor: MEDIDAS.arandelaM6Esp,
+          diametro: MEDIDAS.arandelaM6Ext,
+        },
+        tornillo: {
+          cabezaZInicio: zCabBot,
+          cabezaZFin: zCabTop,
+          cabezaDia: MEDIDAS.tornilloCabezaDia,
+          cabezaAlt: MEDIDAS.tornilloCabezaAlt,
+          vastagoZInicio: zCabTop,
+          vastagoZFin: zPunta,
+          largo: MEDIDAS.tornilloLargo,
+          diametro: MEDIDAS.tornilloDia,
+          allenAF: MEDIDAS.tornilloAllenAF,
+        },
+      };
+    });
+    const nOtros = Math.max(0, plaquitas.length - 1);
+
+    res.tapa = {
+      paso: "tapa",
+      zMarco,
+      espesorTapa: espTapa,
+      vueloTapa: MEDIDAS.vueloTapa,
+      nOtros,
+      plaquitas,
+      pantallas: [
+        {
+          id: "apoyar",
+          frase: "Entre dos, levanten la tapa y apóyenla sobre el marco.",
+          duracion: 5.0,
+          primerPlano: false,
+          vueltas: 0,
+          etiquetas: [],
+        },
+        {
+          id: "alinear",
+          frase: "Mírala desde abajo y muévela hasta ver la tuerca dorada en el agujero.",
+          duracion: 5.5,
+          primerPlano: true,
+          vueltas: 0,
+          etiquetas: ["tuerca", "plaquita", "tapa"],
+        },
+        {
+          id: "primer-tornillo",
+          frase: "Desde abajo, mete un tornillo con su arandela y gíralo con los dedos.",
+          duracion: 6.0,
+          primerPlano: true,
+          vueltas: 3,
+          etiquetas: ["tornillo", "arandela", "plaquita"],
+        },
+        {
+          id: "otros-tornillos",
+          frase: `Haz lo mismo con los otros ${nOtros}, sin apretar ninguno todavía.`,
+          duracion: Math.max(5.5, nOtros * 1.6),
+          primerPlano: false,
+          vueltas: 0,
+          etiquetas: [],
+        },
+        {
+          id: "apretar",
+          frase: "Cuando ya entraron todos, aprieta cada uno con la llave.",
+          duracion: 6.5,
+          primerPlano: true,
+          vueltas: 4,
+          etiquetas: ["llave", "tornillo", "arandela", "plaquita"],
+        },
+        {
+          id: "listo",
+          frase: "Así queda: la tapa firme, con 2 cm de borde alrededor.",
+          duracion: 5.5,
+          primerPlano: false,
+          vueltas: 0,
+          etiquetas: [],
+        },
+      ],
+    };
+    return res;
+  }
+
+  function tiene(id, d) {
+    if (id === "tapa" || id === "marco" || id === "tapones") return true;
+    if (id === "unir") return d === undefined ? true : Boolean(d && d.brazo && d.uniones && d.uniones.length);
+    return false;
+  }
+
+  let activo = null;
+
+  function destruir() {
+    if (!activo) return;
+    const s = activo;
+    activo = null;
+    if (s.rafId !== null) cancelAnimationFrame(s.rafId);
+    s.limpiarEventos.forEach(fn => fn());
+    if (s.ro) s.ro.disconnect();
+    s.recursos.forEach(r => {
+      if (r && typeof r.dispose === "function") r.dispose();
+    });
+    if (s.scene) {
+      s.scene.traverse(obj => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+      });
+    }
+    if (s.renderer) {
+      s.renderer.dispose();
+      if (typeof s.renderer.forceContextLoss === "function") {
+        try { s.renderer.forceContextLoss(); } catch (_) {}
+      }
+    }
+    if (typeof window !== "undefined" && window.__pasos3d) {
+      delete window.__pasos3d;
+    }
+  }
+
+  function crearTexturaRosca(vueltas, recursos) {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    const n = Math.max(8, vueltas);
+    const paso = c.height / n;
+    for (let i = 0; i < n; i++) {
+      const y = i * paso;
+      const grad = ctx.createLinearGradient(0, y, 0, y + paso);
+      grad.addColorStop(0.0, "#dce3e7");
+      grad.addColorStop(0.25, "#9aa5ac");
+      grad.addColorStop(0.52, "#394248");
+      grad.addColorStop(0.75, "#8f9ba2");
+      grad.addColorStop(1.0, "#dce3e7");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, y, c.width, paso + 0.5);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 1);
+    recursos.push(tex);
+    return tex;
+  }
+
+  function crearHexShape(afM, agujeroRadioM) {
+    const r = (afM / 2) / Math.cos(Math.PI / 6);
+    const shape = new THREE.Shape();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 + Math.PI / 6;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) shape.moveTo(px, py);
+      else shape.lineTo(px, py);
+    }
+    shape.closePath();
+    if (agujeroRadioM > 0) {
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, agujeroRadioM, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+    }
+    return shape;
+  }
+
+  function crearArandelaGeom(rExt, rInt, esp) {
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, rExt, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, rInt, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+    const g = new THREE.ExtrudeGeometry(shape, { depth: esp, bevelEnabled: false, curveSegments: 24 });
+    g.computeVertexNormals();
+    return g;
+  }
+
+  function crearPernoM8(matCabeza, matRosca) {
+    const grupo = new THREE.Group();
+    const af = MEDIDAS.pernoCabezaAF / 1000;
+    const hCab = MEDIDAS.pernoCabezaAlt / 1000;
+    const rVast = MEDIDAS.pernoDia / 2000;
+    const largo = MEDIDAS.pernoLargo / 1000;
+
+    const gCab = new THREE.ExtrudeGeometry(crearHexShape(af, 0), { depth: hCab, bevelEnabled: true, bevelThickness: 0.0005, bevelSize: 0.0005, bevelSegments: 1 });
+    gCab.translate(0, 0, -hCab);
+    gCab.computeVertexNormals();
+    const mCab = new THREE.Mesh(gCab, matCabeza);
+    mCab.castShadow = true;
+    mCab.receiveShadow = true;
+    grupo.add(mCab);
+
+    const gVast = new THREE.CylinderGeometry(rVast, rVast, largo, 20);
+    gVast.rotateX(Math.PI / 2);
+    gVast.translate(0, 0, largo / 2);
+    const mVast = new THREE.Mesh(gVast, matRosca);
+    mVast.castShadow = true;
+    mVast.receiveShadow = true;
+    grupo.add(mVast);
+
+    const gPunta = new THREE.CylinderGeometry(rVast * 0.72, rVast, 0.0016, 20);
+    gPunta.rotateX(Math.PI / 2);
+    gPunta.translate(0, 0, largo + 0.0008);
+    grupo.add(new THREE.Mesh(gPunta, matCabeza));
+    return grupo;
+  }
+
+  function crearTuercaM8(mat) {
+    const af = MEDIDAS.tuercaM8AF / 1000;
+    const h = MEDIDAS.tuercaM8Alt / 1000;
+    const rInt = MEDIDAS.pernoDia / 2000;
+    const g = new THREE.ExtrudeGeometry(crearHexShape(af, rInt), { depth: h, bevelEnabled: true, bevelThickness: 0.0004, bevelSize: 0.0004, bevelSegments: 1 });
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  }
+
+  function crearTornilloM6(matCabeza, matRosca, matHueco) {
+    const grupo = new THREE.Group();
+    const rCab = MEDIDAS.tornilloCabezaDia / 2000;
+    const hCab = MEDIDAS.tornilloCabezaAlt / 1000;
+    const rVast = MEDIDAS.tornilloDia / 2000;
+    const largo = MEDIDAS.tornilloLargo / 1000;
+    const afAllen = MEDIDAS.tornilloAllenAF / 1000;
+
+    const gCab = new THREE.CylinderGeometry(rCab, rCab, hCab, 24);
+    gCab.translate(0, -hCab / 2, 0);
+    const mCab = new THREE.Mesh(gCab, matCabeza);
+    mCab.castShadow = true;
+    mCab.receiveShadow = true;
+    grupo.add(mCab);
+
+    const gHueco = new THREE.ExtrudeGeometry(crearHexShape(afAllen, 0), { depth: 0.001, bevelEnabled: false });
+    gHueco.rotateX(Math.PI / 2);
+    gHueco.translate(0, -hCab + 0.0002, 0);
+    grupo.add(new THREE.Mesh(gHueco, matHueco));
+
+    const gVast = new THREE.CylinderGeometry(rVast, rVast, largo, 18);
+    gVast.translate(0, largo / 2, 0);
+    const mVast = new THREE.Mesh(gVast, matRosca);
+    mVast.castShadow = true;
+    mVast.receiveShadow = true;
+    grupo.add(mVast);
+    return grupo;
+  }
+
+  function crearLlaveHex(afM, largoLargoM, largoCortoM, mat) {
+    const grupo = new THREE.Group();
+    const r = (afM / 2) / Math.cos(Math.PI / 6);
+    const gCorto = new THREE.CylinderGeometry(r, r, largoCortoM, 6);
+    gCorto.translate(0, largoCortoM / 2, 0);
+    const mCorto = new THREE.Mesh(gCorto, mat);
+    mCorto.castShadow = true;
+    grupo.add(mCorto);
+
+    const gLargo = new THREE.CylinderGeometry(r, r, largoLargoM, 6);
+    gLargo.rotateZ(Math.PI / 2);
+    gLargo.translate(largoLargoM / 2, -r * 0.6, 0);
+    const mLargo = new THREE.Mesh(gLargo, mat);
+    mLargo.castShadow = true;
+    grupo.add(mLargo);
+
+    const gCodo = new THREE.SphereGeometry(r * 1.05, 8, 8);
+    gCodo.translate(0, -r * 0.6, 0);
+    grupo.add(new THREE.Mesh(gCodo, mat));
+    return grupo;
+  }
+
+  function crearFlechaCurva(radioM, mat) {
+    const grupo = new THREE.Group();
+    const puntos = puntosFlecha(radioM).map(p => new THREE.Vector3(p[0], p[1], p[2]));
+    const curva = new THREE.CatmullRomCurve3(puntos);
+    grupo.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 24, 0.0014, 8, false), mat));
+
+    const pFin = puntos[puntos.length - 1];
+    const pPrev = puntos[puntos.length - 2];
+    const dir = new THREE.Vector3().subVectors(pFin, pPrev).normalize();
+    const mCono = new THREE.Mesh(new THREE.ConeGeometry(0.004, 0.009, 10), mat);
+    mCono.position.copy(pFin);
+    mCono.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    grupo.add(mCono);
+    return grupo;
+  }
+
+  // Tubo abierto a media altura: queda la mitad de abajo, con las dos paredes mordidas por el agujero.
+  // El canto del corte se pinta claro, como metal recién cortado.
+  function crearTuboCortado(largoX, espesorZ, altoY, pared, radioAgujero, xAgujero, matExt, matInt, matCorte) {
+    const grupo = new THREE.Group();
+    const halfX = largoX / 2, halfY = altoY / 2, halfZ = espesorZ / 2, t = pared, r = radioAgujero, bx = xAgujero;
+    const poner = (geom, mat, x, y, z) => {
+      const m = new THREE.Mesh(geom, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      grupo.add(m);
+      return m;
+    };
+    poner(new THREE.BoxGeometry(largoX, t, espesorZ), matExt, 0, -halfY + t / 2, 0);
+    poner(new THREE.BoxGeometry(largoX, 0.0004, espesorZ - t * 2), matInt, 0, -halfY + t + 0.0003, 0);
+    const s = new THREE.Shape();
+    s.moveTo(-halfX, -halfY + t);
+    s.lineTo(halfX, -halfY + t);
+    s.lineTo(halfX, 0);
+    s.lineTo(bx + r, 0);
+    s.absarc(bx, 0, r, 0, Math.PI, true);
+    s.lineTo(-halfX, 0);
+    s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 20 });
+    g.translate(0, 0, -t / 2);
+    g.computeVertexNormals();
+    [halfZ - t / 2, -halfZ + t / 2].forEach(z => {
+      poner(g, matExt, 0, 0, z);
+      [[-halfX, bx - r], [bx + r, halfX]].forEach(([a, c]) => {
+        if (c - a > 0.0005) poner(new THREE.BoxGeometry(c - a, 0.0003, t), matCorte, (a + c) / 2, 0.00015, z);
+      });
+      poner(new THREE.TorusGeometry(r, 0.0004, 6, 20, Math.PI), matCorte, bx, 0, z).rotation.z = Math.PI;
+    });
+    return grupo;
+  }
+
+  /* ---------- «Preparar»: dibujo 3D del marco soldado y de los tapones ---------- */
+
+  const RADIO_CORDON = 0.0045;
+
+  // Rectángulo de puntas redondas; con hueco = tubo de verdad
+  function formaTubo(lado, radio, hueco, radioHueco) {
+    const trazar = (camino, l, r) => {
+      const h = l / 2;
+      camino.moveTo(-h + r, -h);
+      camino.lineTo(h - r, -h);
+      camino.quadraticCurveTo(h, -h, h, -h + r);
+      camino.lineTo(h, h - r);
+      camino.quadraticCurveTo(h, h, h - r, h);
+      camino.lineTo(-h + r, h);
+      camino.quadraticCurveTo(-h, h, -h, h - r);
+      camino.lineTo(-h, -h + r);
+      camino.quadraticCurveTo(-h, -h, -h + r, -h);
+      return camino;
+    };
+    const s = trazar(new THREE.Shape(), lado, radio);
+    if (hueco) s.holes.push(trazar(new THREE.Path(), hueco, radioHueco));
+    return s;
+  }
+
+  function extruirCentrado(forma, largo) {
+    const g = new THREE.ExtrudeGeometry(forma, { depth: largo, bevelEnabled: false, curveSegments: 4 });
+    g.translate(0, 0, -largo / 2);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  /* Cordón de soldadura: a lo largo de p0→p1, se abre entre las direcciones u y v.
+     Las «escamas» son ondas suaves en el grosor. */
+  function crearCordon(p0, p1, u, v, anchoU, altoV, barrido, mat) {
+    const dir = new THREE.Vector3().subVectors(p1, p0);
+    const largo = dir.length();
+    dir.normalize();
+    const nL = Math.max(8, Math.round(largo / 0.0006)), nA = 10;
+    const pos = [], idx = [];
+    for (let i = 0; i <= nL; i++) {
+      const s = largo * i / nL;
+      const punta = Math.min(1, 0.45 + Math.min(s, largo - s) / 0.004);
+      const onda = 1 + 0.2 * Math.pow(Math.abs(Math.sin(Math.PI * s / 0.0034)), 0.6) - 0.1;
+      for (let k = 0; k <= nA; k++) {
+        const a = barrido * k / nA;
+        const r = punta * (k === 0 || k === nA ? 1 : onda);
+        const q = p0.clone().addScaledVector(dir, s)
+          .addScaledVector(u, Math.cos(a) * anchoU * r)
+          .addScaledVector(v, Math.sin(a) * altoV * r);
+        pos.push(q.x, q.y, q.z);
+      }
+    }
+    for (let i = 0; i < nL; i++) {
+      for (let k = 0; k < nA; k++) {
+        const a = i * (nA + 1) + k, b = a + nA + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat);
+    m.receiveShadow = true;
+    m.userData.indices = idx.length;
+    m.userData.porTramo = nA * 6;
+    m.userData.tramos = nL;
+    return m;
+  }
+  const crecerCordon = (m, f) => m.geometry.setDrawRange(0, Math.round(m.userData.tramos * clamp01(f)) * m.userData.porTramo);
+
+  // Tapón: tapita de 40×40 y la parte que entra, con aletas. Eje +Z = hacia afuera; z=0 es la punta del tubo.
+  function crearTapon(mat) {
+    const g = new THREE.Group();
+    const poner = (geom, x, y, z) => {
+      const m = new THREE.Mesh(geom, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      g.add(m);
+    };
+    poner(extruirCentrado(formaTubo(0.04, 0.005), 0.004), 0, 0, 0.002);
+    poner(extruirCentrado(formaTubo(0.0345, 0.003, 0.03, 0.002), 0.016), 0, 0, -0.008);
+    [-0.004, -0.0085, -0.013].forEach(z => {
+      [-1, 1].forEach(s => {
+        poner(new THREE.BoxGeometry(0.027, 0.0022, 0.0012), 0, s * 0.0179, z);
+        poner(new THREE.BoxGeometry(0.0022, 0.027, 0.0012), s * 0.0179, 0, z);
+      });
+    });
+    return g;
+  }
+
+  // Martillo: la cabeza golpea hacia -Z; el mango sale hacia +Y
+  function crearMartillo(matCabeza, matMango) {
+    const g = new THREE.Group();
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.026, 0.07), matCabeza);
+    cab.position.z = 0.035;
+    const mango = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.0095, 0.19, 14), matMango);
+    mango.position.set(0, 0.105, 0.035);
+    cab.castShadow = mango.castShadow = true;
+    g.add(cab, mango);
+    g.scale.setScalar(0.8);
+    return g;
+  }
+
+  /* ctx: lo que presta montar() (escena, cámaras, materiales, contador, contorno) */
+  function crearPreparar(ctx) {
+    const { id, d, A, P, info, scene, matMetal, colorLineal, recursos, V, encuadrar, camPosBase, camLookBase,
+      puntoAccion, contar, marcarPiezas, camera } = ctx;
+    const BAJA = 15;   // las patas apoyan en el piso (la pata regulable se pone después)
+    const L = Boolean(d.brazo);
+    const aire = L ? AIRE_MARCOS : 0;
+    const a3 = (x, y, z, esCorta) => V((x - A / 2) / 1000, (z - BAJA) / 1000, (P / 2 - y + (esCorta ? aire : 0)) / 1000);
+    const dir3 = u => V(u[0], u[2], -u[1]);
+    const grupo = new THREE.Group();
+    scene.add(grupo);
+
+    const pintado = id === "tapones";
+    const material = o => { const m = new THREE.MeshStandardMaterial(o); recursos.push(m); return m; };
+    const matTubo = pintado ? matMetal : material({ color: colorLineal("#6a737a"), roughness: 0.5, metalness: 0.55 });
+    const matCordon = pintado ? matMetal : material({ color: colorLineal("#c2c6c8"), roughness: 0.36, metalness: 0.65, side: THREE.DoubleSide });
+    const matCordonPintado = pintado ? material({ color: matMetal.color.clone(), roughness: matMetal.roughness, metalness: matMetal.metalness, side: THREE.DoubleSide }) : matCordon;
+    const matDentro = material({ color: colorLineal("#23282c"), roughness: 0.85, metalness: 0.2, side: THREE.DoubleSide });
+
+    const piezas = {};
+    d.piezas.filter(p => esTuboDe(p) || p.nombre.startsWith("Oreja")).forEach(p => {
+      const esCorta = esDeParteCorta(p);
+      const centro = a3(p.pos[0] + p.dim[0] / 2, p.pos[1] + p.dim[1] / 2, p.pos[2] + p.dim[2] / 2, esCorta);
+      const obj = new THREE.Group();
+      let mesh;
+      if (esTuboDe(p)) {
+        const k = ejeLargo(p), largo = p.dim[k] / 1000;
+        mesh = new THREE.Mesh(extruirCentrado(formaTubo(0.04, 0.005, 0.036, 0.003), largo), matTubo);
+        const dentro = new THREE.Mesh(extruirCentrado(formaTubo(0.0359, 0.003, 0.035, 0.0028), largo - 0.004), matDentro);
+        obj.add(dentro);
+        [-1, 1].forEach(s => {
+          const fondo = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.035), matDentro);
+          fondo.position.z = s * (largo / 2 - 0.05);
+          obj.add(fondo);
+        });
+        if (k === 0) obj.rotation.y = Math.PI / 2;
+        if (k === 2) obj.rotation.x = Math.PI / 2;
+      } else {
+        const s = formaTubo(0.04, 0.003);
+        const agujero = new THREE.Path();
+        agujero.absarc(0, 0, MEDIDAS.agujeroOreja / 2000, 0, Math.PI * 2, true);
+        s.holes.push(agujero);
+        mesh = new THREE.Mesh(extruirCentrado(s, MEDIDAS.orejaEsp / 1000), matTubo);
+        obj.rotation.x = -Math.PI / 2;
+      }
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      obj.add(mesh);
+      obj.position.copy(centro);
+      grupo.add(obj);
+      piezas[p.nombre] = { p, obj, centro, corta: esCorta };
+    });
+
+    const marco = info.marco;
+    const soldaduras = marco.uniones.concat(marco.soldPlaquitas).map(u => {
+      const mallas = u.lineas.map(l => {
+        const p0 = a3(l.p0[0], l.p0[1], l.p0[2], u.corta), p1 = a3(l.p1[0], l.p1[1], l.p1[2], u.corta);
+        const rincon = l.tipo === "rincon";
+        const medio = RADIO_CORDON * 0.6;
+        const m = crearCordon(p0, p1, dir3(l.u), dir3(l.v),
+          rincon ? RADIO_CORDON : medio, rincon ? RADIO_CORDON : l.tipo === "plano" ? 0.0006 : 0.0016,
+          rincon ? Math.PI / 2 : Math.PI, matCordonPintado);
+        m.userData.p0 = p0;
+        m.userData.p1 = p1;
+        m.userData.afuera = dir3(l.u).add(dir3(l.v)).normalize();
+        grupo.add(m);
+        return m;
+      });
+      return { u, mallas };
+    });
+
+    const verSoldaduras = filtro => soldaduras.forEach(s => {
+      const si = filtro ? filtro(s.u) : piezas[s.u.punta].obj.visible && piezas[s.u.base].obj.visible &&
+        piezas[s.u.punta].listo && piezas[s.u.base].listo;
+      s.mallas.forEach(m => { m.visible = si; crecerCordon(m, 1); });
+    });
+
+    /* Cuánto se aparta cada tubo antes de armarse (unos 25 cm) */
+    const apartado = o => {
+      const n = o.p.nombre, c = o.centro;
+      if (o.p.nombre.startsWith("Oreja")) return V(0, 0.16, 0);
+      if (o.corta) {
+        if (/pata|barra larga|soporte/.test(n)) return V(Math.sign((o.p.pos[0] + o.p.dim[0] / 2) - (d.brazo.x + d.brazo.ancho / 2)) * 0.22, /barra larga/.test(n) ? 0.25 : 0, 0);
+        return V(0, 0.25, 0.08);
+      }
+      if (/^Pata/.test(n)) return V(Math.sign(c.x) * 0.25, 0, Math.sign(c.z) * 0.12);
+      if (/inferior \(/.test(n)) return V(Math.sign(c.x) * 0.25, 0, 0);
+      if (/^Larguero superior/.test(n)) return V(0, 0.25, Math.sign(c.z) * 0.2);
+      if (/^Larguero inferior/.test(n)) return V(0, 0, -0.28);
+      return V(Math.sign(Math.round(c.x * 10)) * 0.06, 0.3, 0);
+    };
+    Object.values(piezas).forEach(o => { o.aparte = apartado(o); });
+
+    // falta: 1 = apartado, 0 = en su lugar
+    const situar = (nombre, falta, visible) => {
+      const o = piezas[nombre];
+      o.obj.visible = visible !== false;
+      o.obj.position.copy(o.centro).addScaledVector(o.aparte, falta);
+      o.listo = falta === 0 && o.obj.visible;
+    };
+    // Las piezas de la lista entran una por una; devuelve cuál va en este instante
+    const entran = (lista, t, primera, total, oculto) => {
+      const slot = t * lista.length, k = Math.min(lista.length - 1, Math.floor(slot));
+      lista.forEach((n, i) => {
+        const f = ease(clamp01((slot - i) / 0.8));
+        situar(n, 1 - f, !(oculto && slot < i));
+      });
+      if (t < 1) {
+        contar(`${primera + k + 1} de ${total}`);
+        marcarPiezas(piezas[lista[k]].obj);
+      } else contar(`${primera + lista.length} de ${total}`);
+      puntoAccion.copy(piezas[lista[k]].obj.position);
+      return k;
+    };
+
+    const caja = (incluirCorta, aparta) => {
+      const min = [1e9, 0, 1e9], max = [-1e9, 0, -1e9];
+      Object.values(piezas).forEach(o => {
+        if (o.corta && !incluirCorta) return;
+        const c = o.centro.clone().addScaledVector(o.aparte, aparta || 0);
+        const half = [o.p.dim[0] / 2000, o.p.dim[2] / 2000, o.p.dim[1] / 2000];
+        [c.x, c.y, c.z].forEach((v, i) => { min[i] = Math.min(min[i], v - half[i]); max[i] = Math.max(max[i], v + half[i]); });
+      });
+      return { min, max };
+    };
+    const general = (cajaX, ang, alto, margen) => {
+      // En pantalla angosta no se acerca de más: se cortarían las puntas
+      const g = encuadrar(cajaX, [Math.sin(ang), alto, Math.cos(ang)], camera.aspect < 1 ? Math.min(margen, 0.94) : margen);
+      camPosBase.copy(g.pos);
+      camLookBase.copy(g.mira);
+    };
+    const lado = L && d.brazo.lado === "izq" ? -1 : 1;
+
+    /* ----- pieza y unión de los primeros planos del soldador ----- */
+    const barraFoco = `Travesaño inferior (${lado > 0 ? "izq" : "der"})`;
+    const pataFoco = `Pata delantera (${lado > 0 ? "izq" : "der"})`;
+    const unionFoco = soldaduras.find(s => s.u.punta === barraFoco && s.u.base === pataFoco);
+    const yFoco = unionFoco.u.contacto.plano, cFoco = unionFoco.u.contacto;
+    const esquina = a3((cFoco.lo[0] + cFoco.hi[0]) / 2, yFoco, (cFoco.lo[2] + cFoco.hi[2]) / 2);
+    // Recorrido del soldador: arriba, costado de adentro, abajo, costado de afuera
+    const orientada = (n, signo) => unionFoco.mallas.find(m => m.userData.afuera.getComponent(n) * signo > 0.5);
+    const recorrido = [orientada(1, 1), orientada(0, lado), orientada(1, -1), orientada(0, -lado)];
+
+    const brillo = document.createElement("canvas");
+    brillo.width = brillo.height = 64;
+    const b2d = brillo.getContext("2d");
+    const gr = b2d.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(255,255,255,1)");
+    gr.addColorStop(0.25, "rgba(255,221,140,0.95)");
+    gr.addColorStop(1, "rgba(255,150,40,0)");
+    b2d.fillStyle = gr;
+    b2d.fillRect(0, 0, 64, 64);
+    const texBrillo = new THREE.CanvasTexture(brillo);
+    const matBrillo = new THREE.SpriteMaterial({ map: texBrillo, depthWrite: false, depthTest: false, transparent: true, toneMapped: false });
+    recursos.push(texBrillo, matBrillo);
+    const punto = new THREE.Sprite(matBrillo);
+    punto.scale.set(0.022, 0.022, 1);
+    const luz = new THREE.PointLight(0xffb45a, 0, 0.16, 2);
+    grupo.add(punto, luz);
+
+    /* ----- tapones ----- */
+    const puntas = info.tapones.puntas;
+    const matTapon = material({ color: colorLineal("#3d4449"), roughness: 0.6, metalness: 0.05 });
+    const tapones = id === "tapones" ? puntas.map(q => {
+      const t = crearTapon(matTapon);
+      const esCorta = esDeParteCorta(piezas[q.tubo].p);
+      const cara = a3(q.pos[0], q.pos[1], q.pos[2], esCorta);
+      const n = V(0, 0, 0);
+      const u = [0, 0, 0];
+      u[q.eje] = q.dir;
+      n.copy(dir3(u));
+      t.quaternion.setFromUnitVectors(V(0, 0, 1), n);
+      grupo.add(t);
+      return { t, cara, n };
+    }) : [];
+    let martillo = null;
+    if (id === "tapones") {
+      martillo = crearMartillo(material({ color: colorLineal("#4f585f"), roughness: 0.35, metalness: 0.8 }),
+        material({ color: colorLineal("#a8743f"), roughness: 0.6, metalness: 0 }));
+      grupo.add(martillo);
+    }
+
+    function marcoEn(pIdx, t) {
+      const scr = info.marco.pantallas[pIdx];
+      const o = marco.orden, todos = o.costados.concat(o.largas, o.cortas, marco.plaquitas.principal, marco.plaquitas.corta);
+      const poner = (lista, falta, visible) => lista.forEach(n => situar(n, falta, visible));
+      poner(todos, 0, false);
+      punto.visible = false;
+      luz.intensity = 0;
+      const etiquetas = [], zonas = [];
+      const principal = o.costados.concat(o.largas);
+      const nPrin = principal.length;
+      if (scr.id === "sueltos") {
+        poner(principal, 1);
+        verSoldaduras(() => false);
+        general(caja(false, 1), -lado * lerp(0.62, 0.42, ease(t)), 0.75, 1.1);
+        puntoAccion.set(0, 0.4, 0);
+      } else if (scr.id === "costados") {
+        poner(o.largas, 1);
+        entran(o.costados, t, 0, nPrin);
+        verSoldaduras(() => false);
+        general(caja(false, 1), -lado * 0.62, 0.65, 1.16);
+      } else if (scr.id === "largas") {
+        poner(o.costados, 0);
+        entran(o.largas, t, o.costados.length, nPrin);
+        verSoldaduras(() => false);
+        general(caja(false, 0.8), -lado * 0.55, 0.7, 1.14);
+      } else if (scr.id === "soldar" || scr.id === "union") {
+        poner(principal, 0);
+        const soldando = scr.id === "soldar";
+        const avance = soldando ? clamp01((t - 0.12) / 0.8) * recorrido.length : recorrido.length;
+        verSoldaduras(u => u === unionFoco.u && avance > 0);
+        recorrido.forEach((m, i) => { m.visible = avance > i; crecerCordon(m, avance - i); });
+        const k = Math.min(recorrido.length - 1, Math.floor(avance));
+        const m = recorrido[k];
+        const cabeza = m.userData.p0.clone().lerp(m.userData.p1, clamp01(avance - k)).addScaledVector(m.userData.afuera, 0.004);
+        if (soldando && avance < recorrido.length) {
+          punto.visible = true;
+          punto.position.copy(cabeza);
+          luz.position.copy(cabeza).addScaledVector(m.userData.afuera, 0.012);
+          luz.intensity = 0.9;
+        }
+        puntoAccion.copy(esquina);
+        camLookBase.copy(esquina);
+        if (soldando) camPosBase.set(esquina.x + 0.14 * lado, esquina.y + 0.11, esquina.z - 0.115);
+        else camPosBase.set(esquina.x + 0.12 * lado, esquina.y + 0.075, esquina.z - 0.09);
+        const sobre = V(esquina.x + 0.004 * lado, esquina.y + 0.022, esquina.z);
+        if (soldando) {
+          etiquetas.push({ texto: "pata", pos: V(esquina.x + 0.012 * lado, esquina.y + 0.05, esquina.z + 0.02) },
+            { texto: "barra", pos: V(esquina.x + 0.012 * lado, esquina.y - 0.012, esquina.z - 0.055) });
+          if (avance > 0.6) etiquetas.push({ texto: "cordón", pos: V(esquina.x + 0.022 * lado, esquina.y + 0.021, esquina.z - 0.001) });
+          if (punto.visible) etiquetas.push({ texto: "aquí derrite", pos: cabeza });
+          if (punto.visible) zonas.push({ pos: cabeza, r: 0.012 });
+        } else {
+          etiquetas.push({ texto: "cordón", pos: V(esquina.x + 0.021 * lado, esquina.y + 0.021, esquina.z - 0.002) },
+            { texto: "tubo", pos: V(esquina.x + 0.02 * lado, esquina.y + 0.052, esquina.z + 0.02) },
+            { texto: "tubo", pos: V(esquina.x + 0.02 * lado, esquina.y - 0.01, esquina.z - 0.05) });
+        }
+        zonas.push({ pos: sobre, r: 0.018 }, { pos: esquina, r: 0.02 });
+      } else if (scr.id === "plaquitas") {
+        poner(principal, 0);
+        const lista = marco.plaquitas.principal;
+        const tEntra = clamp01(t / 0.66);
+        entran(lista, tEntra, 0, lista.length, true);
+        verSoldaduras();
+        const foco = piezas[lista[0]];
+        const f = ease(clamp01((t - 0.68) / 0.18));
+        const g = encuadrar(caja(false), [-lado * 0.3, 1.25, 0.85]);
+        const signo = Math.sign(foco.centro.x - piezas[marco.soldPlaquitas.find(s => s.punta === lista[0]).base].centro.x);
+        const mira = foco.centro.clone();
+        const cerca = V(mira.x + 0.085 * signo, mira.y + 0.085, mira.z + 0.09);
+        camPosBase.lerpVectors(g.pos, cerca, f);
+        camLookBase.lerpVectors(g.mira, mira, f);
+        if (t > 0.68) {
+          elContadorOculto();
+          marcarPiezas(t < 0.93 ? foco.obj : null);
+          puntoAccion.copy(mira);
+        }
+        if (f >= 1) {
+          etiquetas.push({ texto: "plaquita", pos: V(mira.x + 0.01 * signo, mira.y + 0.0015, mira.z + 0.008) },
+            { texto: "tubo", pos: V(mira.x - 0.04 * signo, mira.y + 0.002, mira.z + 0.035) },
+            { texto: "cordón", pos: V(mira.x - 0.02 * signo, mira.y - 0.003, mira.z + 0.014) },
+            { texto: "al ras, arriba", pos: V(mira.x - 0.02 * signo, mira.y + 0.002, mira.z - 0.014) });
+          zonas.push({ pos: mira, r: 0.016 });
+        }
+      } else if (scr.id === "corta") {
+        poner(principal.concat(marco.plaquitas.principal), 0);
+        const lista = o.cortas.concat(marco.plaquitas.corta);
+        entran(lista, clamp01(t / 0.9), 0, lista.length, false);
+        marco.plaquitas.corta.forEach(n => {
+          if (clamp01(t / 0.9) * lista.length < lista.indexOf(n)) piezas[n].obj.visible = false;
+        });
+        verSoldaduras();
+        general(caja(true, 0.6), lado * 1.05, 0.9, 0.96);
+      } else {
+        poner(todos, 0);
+        verSoldaduras();
+        const ang = lerp(-1.1, 1.1, ease(t)) * lado;
+        general(caja(true), ang, 0.85, 0.9);
+        const visibles = [unionFoco.u.punta];
+        const c = piezas[visibles[0]].centro;
+        etiquetas.push({ texto: "cordón", pos: V(c.x, c.y + 0.022, esquina.z) });
+        const arriba = marco.uniones.find(u => u.punta === "Travesaño intermedio 1") || marco.uniones.find(u => u.punta.startsWith("Travesaño superior"));
+        const q = arriba.contacto;
+        etiquetas.push({ texto: "arriba: lijado plano", pos: a3((q.lo[0] + q.hi[0]) / 2, q.plano, q.hi[2], false) });
+        puntoAccion.set(0, 0.4, 0);
+      }
+      return { etiquetas, zonas };
+    }
+
+    function taponesEn(pIdx, t) {
+      const scr = info.tapones.pantallas[pIdx];
+      const o = marco.orden;
+      o.costados.concat(o.largas, o.cortas, marco.plaquitas.principal, marco.plaquitas.corta).forEach(n => situar(n, 0));
+      verSoldaduras();
+      punto.visible = false;
+      martillo.visible = false;
+      tapones[info.tapones.foco].t.quaternion.setFromUnitVectors(V(0, 0, 1), tapones[info.tapones.foco].n);
+      const etiquetas = [], zonas = [];
+      const i0 = info.tapones.foco, f = tapones[i0];
+      const cara = f.cara, n = f.n;
+      const frente = V(0, 0, 1);
+      const en = (a, arriba, delante) => cara.clone().addScaledVector(n, a).addScaledVector(V(0, 1, 0), arriba).addScaledVector(frente, delante);
+      tapones.forEach((x, i) => {
+        x.t.visible = i !== i0 && scr.id === "ras";
+        x.t.position.copy(x.cara);
+      });
+      puntoAccion.copy(cara);
+      camLookBase.copy(cara);
+      if (scr.id === "abierta") {
+        camPosBase.copy(en(0.13, 0.075, lerp(0.11, 0.08, ease(t))));
+        etiquetas.push({ texto: "punta abierta", pos: en(0, 0.012, 0.004) }, { texto: "tubo", pos: en(-0.055, 0.02, 0.012) });
+        zonas.push({ pos: cara, r: 0.022 });
+      } else if (scr.id === "tapon") {
+        const sale = camera.aspect < 1 ? lerp(0.055, 0.045, ease(t)) : lerp(0.085, 0.055, ease(t));
+        f.t.visible = true;
+        f.t.position.copy(en(sale, 0, 0));
+        // Suelto, se gira para que se vean las aletas; termina casi derecho
+        const giro = V(0, 1, 0);
+        f.t.quaternion.setFromUnitVectors(V(0, 0, 1), n).premultiply(new THREE.Quaternion().setFromAxisAngle(giro, n.x * lerp(1.15, 0.5, ease(t))));
+        camLookBase.copy(en(0.028, 0, 0));
+        camPosBase.copy(en(0.07, 0.07, 0.17));
+        marcarPiezas(f.t);
+        etiquetas.push({ texto: "tapón", pos: en(sale + 0.004, 0.018, 0.004) }, { texto: "hueco del tubo", pos: en(0, 0.006, 0.01) });
+        zonas.push({ pos: en(sale - 0.006, 0, 0), r: 0.02 }, { pos: cara, r: 0.018 });
+      } else if (scr.id === "golpes") {
+        // Con la mano entra hasta quedar a 9 mm; cada golpe lo mete 3 mm
+        const mano = ease(clamp01(t / 0.25));
+        const alza = camera.aspect < 1 ? 0.028 : 0.055;   // cuánto retrocede el martillo
+        let sale = lerp(alza === 0.055 ? 0.055 : 0.035, 0.009, mano), golpe = 0, retiro = alza;
+        if (t > 0.3) {
+          const slot = clamp01((t - 0.3) / 0.66) * 3, k = Math.min(2, Math.floor(slot)), g = t >= 0.96 ? 1 : slot - k;
+          const baja = g < 0.55 ? Math.pow(g / 0.55, 2) : 1;
+          retiro = g < 0.55 ? alza * (1 - baja) : alza * ease(clamp01((g - 0.6) / 0.4));
+          const entra = ease(clamp01((g - 0.55) / 0.08));
+          sale = 0.009 - 0.003 * (k + entra);
+          golpe = k + 1;
+          contar(`Golpe ${golpe}`);
+          martillo.visible = true;
+          martillo.quaternion.setFromUnitVectors(V(0, 0, 1), n);
+          martillo.position.copy(en(sale + 0.004 + retiro, 0, 0));
+        }
+        f.t.visible = true;
+        f.t.position.copy(en(sale, 0, 0));
+        camLookBase.copy(en(0.012, 0.035, 0));
+        camPosBase.copy(en(0.05, 0.1, 0.34));
+        marcarPiezas(f.t);
+        etiquetas.push({ texto: "tapón", pos: en(sale + 0.002, -0.018, 0.012) }, { texto: "tubo", pos: en(-0.055, -0.012, 0.02) });
+        if (martillo.visible) etiquetas.push({ texto: "martillo", pos: en(sale + retiro + 0.03, 0.065, 0) });
+        zonas.push({ pos: en(0, 0, 0.02), r: 0.022 });
+        if (martillo.visible) zonas.push({ pos: en(sale + retiro + 0.03, 0, 0), r: 0.035 });
+      } else {
+        f.t.visible = true;
+        const lejos = ease(clamp01((t - 0.45) / 0.3));
+        const g = encuadrar(caja(true), [-lado * 0.55, 0.9, 0.8]);
+        camPosBase.lerpVectors(en(0.07, 0.055, 0.14), g.pos, lejos);
+        camLookBase.lerpVectors(cara, g.mira, lejos);
+        if (lejos >= 1) {
+          contar(`${tapones.length} tapones`);
+          marcarPiezas(...tapones.map(x => x.t));
+        } else if (lejos === 0) {
+          etiquetas.push({ texto: "tapón", pos: en(0.003, 0.018, 0.014) }, { texto: "tubo", pos: en(-0.045, 0.012, 0.02) });
+          zonas.push({ pos: cara, r: 0.022 });
+        }
+      }
+      return { etiquetas, zonas };
+    }
+
+    const elContadorOculto = () => ctx.ocultarContador();
+    camera.updateMatrixWorld();
+    return { estado: id === "marco" ? marcoEn : taponesEn, miniCaja: caja(true) };
+  }
+
+  function montar(contenedor, opts) {
+    destruir();
+    if (!opts || !opts.taller3d || !opts.d || !opts.receta) return false;
+    const { id, receta, metal, d, taller3d, alTerminar, alAnterior } = opts;
+    const datosGuion = guion(d, receta);
+    const infoPaso = datosGuion[id];
+    if (!infoPaso) return false;
+
+    const {
+      geometriaTubo,
+      geometriaOreja,
+      geometriaTapa,
+      normalizarUVsTapa,
+      normalizarUVsBrazo,
+      crearTexturaTapa,
+      crearTexturaPiso,
+      colorLineal,
+      crearEntorno,
+      COLORES_TAPA,
+      COLORES_METAL,
+    } = taller3d;
+
+    const reduceMotion = typeof window !== "undefined" && window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const A = receta.dimensiones.ancho;
+    const P = receta.dimensiones.profundidad;
+    const H = receta.dimensiones.alto;
+    const espM = d.espesorTapa / 1000;
+    const anchoM = A / 1000;
+    const fondoM = P / 1000;
+    const altoM = H / 1000;
+    const a3D = (x, y, z) => new THREE.Vector3((x - A / 2) / 1000, z / 1000, (P / 2 - y) / 1000);
+
+    const wrap = document.createElement("div");
+    wrap.className = "pasos3d-wrap";
+    wrap.innerHTML = `<p class="pasos3d-frase" aria-live="polite"></p>
+<div class="pasos3d-marco">
+  <canvas class="pasos3d-canvas" aria-label="Vista 3D interactiva del paso"></canvas>
+  <div class="pasos3d-contador" hidden></div>
+  <div class="pasos3d-corte" hidden>Abierto solo para que veas adentro. Tus tubos quedan enteros.</div>
+  <div class="pasos3d-etiquetas"></div>
+  <div class="pasos3d-minimap-borde" hidden></div>
+</div>
+<div class="pasos3d-controles">
+  <button type="button" class="btn-secundario" data-p3d="otra-vez">Otra vez</button>
+  ${reduceMotion ? '<button type="button" class="pasos3d-ver" data-p3d="ver">Ver el movimiento</button>' : ""}
+  <button type="button" class="btn-secundario" data-p3d="atras">Atrás</button>
+  <span class="pasos3d-cuenta"></span>
+  <button type="button" class="btn-principal" data-p3d="siguiente">Siguiente</button>
+</div>`;
+    contenedor.innerHTML = "";
+    contenedor.appendChild(wrap);
+
+    const elFrase = wrap.querySelector(".pasos3d-frase");
+    const elMarco = wrap.querySelector(".pasos3d-marco");
+    const elCanvas = wrap.querySelector(".pasos3d-canvas");
+    const elContador = wrap.querySelector(".pasos3d-contador");
+    const elCorte = wrap.querySelector(".pasos3d-corte");
+    const elEtiquetas = wrap.querySelector(".pasos3d-etiquetas");
+    const elMiniBorde = wrap.querySelector(".pasos3d-minimap-borde");
+    const elCuenta = wrap.querySelector(".pasos3d-cuenta");
+    const btnOtraVez = wrap.querySelector('[data-p3d="otra-vez"]');
+    const btnAtras = wrap.querySelector('[data-p3d="atras"]');
+    const btnSig = wrap.querySelector('[data-p3d="siguiente"]');
+    const btnVer = wrap.querySelector('[data-p3d="ver"]');
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: elCanvas, antialias: true });
+    } catch (_) {
+      wrap.remove();
+      return false;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.85;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.autoClear = false;
+
+    const scene = new THREE.Scene();
+    scene.background = colorLineal("#c3cec9");
+    crearEntorno(renderer, scene);
+
+    const sol = new THREE.DirectionalLight(0xfff1dc, 1.35);
+    sol.position.set(-2.6, 3.8, 2.8);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(1024, 1024);
+    sol.shadow.camera.near = 0.3;
+    sol.shadow.camera.far = 12;
+    sol.shadow.camera.left = -2.4;
+    sol.shadow.camera.right = 2.4;
+    sol.shadow.camera.top = 2.4;
+    sol.shadow.camera.bottom = -1.6;
+    sol.shadow.bias = -0.0005;
+    sol.shadow.normalBias = 0.015;
+    scene.add(sol);
+    scene.add(new THREE.HemisphereLight(0xeaf2f0, 0x9b8265, 0.16));
+    const relleno = new THREE.DirectionalLight(0xd9e8ee, 0.28);
+    relleno.position.set(3.2, 2.2, 1.6);
+    scene.add(relleno);
+    const luzAbajo = new THREE.DirectionalLight(0xf6f3ee, 0.38);
+    luzAbajo.position.set(0.5, -1.5, 2.2);
+    scene.add(luzAbajo);
+
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 40);
+    const luzCamara = new THREE.PointLight(0xffffff, 0.5, 1.4, 1);
+    luzCamara.position.set(0.05, 0.07, 0.01);
+    camera.add(luzCamara);
+    scene.add(camera);
+    const miniCam = new THREE.PerspectiveCamera(38, 1.3, 0.1, 30);
+    miniCam.position.set(1.6, 1.35, 2.2);
+    miniCam.lookAt(0, 0.45, 0);
+
+    const recursos = [];
+    const texPiso = crearTexturaPiso();
+    recursos.push(texPiso);
+    const piso = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, 16),
+      new THREE.MeshStandardMaterial({ map: texPiso, roughness: 0.72, metalness: 0.04 })
+    );
+    piso.rotation.x = -Math.PI / 2;
+    piso.receiveShadow = true;
+    scene.add(piso);
+
+    const pared = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, 4.2),
+      new THREE.MeshStandardMaterial({ color: colorLineal("#c3cec9"), roughness: 0.92, metalness: 0 })
+    );
+    pared.position.set(0, 2.1, -fondoM / 2 - 0.015);
+    pared.receiveShadow = true;
+    scene.add(pared);
+
+    const infoMetal = COLORES_METAL.find(c => c.nombre === metal) || COLORES_METAL[0];
+    const infoTapa = COLORES_TAPA.find(c => c.nombre === receta.material.color) || COLORES_TAPA[1];
+    const texTapa = crearTexturaTapa(infoTapa);
+    recursos.push(texTapa);
+
+    const matMetal = new THREE.MeshStandardMaterial({ color: colorLineal(infoMetal.hex), roughness: 0.48, metalness: 0.35 });
+    const matInteriorTubo = new THREE.MeshStandardMaterial({ color: colorLineal("#5d676d"), roughness: 0.62, metalness: 0.55 });
+    const matGoma = new THREE.MeshStandardMaterial({ color: colorLineal("#222528"), roughness: 0.88, metalness: 0.05 });
+    const matTapa = new THREE.MeshStandardMaterial({ map: texTapa, roughness: infoTapa.veta ? 0.58 : 0.45, metalness: 0.02 });
+    const matGalv = new THREE.MeshStandardMaterial({ color: colorLineal("#bcc6cc"), roughness: 0.26, metalness: 0.86 });
+    const texRoscaM8 = crearTexturaRosca(48, recursos);
+    const texRoscaM6 = crearTexturaRosca(18, recursos);
+    const matRoscaM8 = new THREE.MeshStandardMaterial({ map: texRoscaM8, bumpMap: texRoscaM8, bumpScale: 0.0018, roughness: 0.30, metalness: 0.84 });
+    const matRoscaM6 = new THREE.MeshStandardMaterial({ map: texRoscaM6, bumpMap: texRoscaM6, bumpScale: 0.0014, roughness: 0.30, metalness: 0.84 });
+    const matLaton = new THREE.MeshStandardMaterial({ color: colorLineal("#e0b23f"), roughness: 0.34, metalness: 0.7, emissive: colorLineal("#8a6414"), emissiveIntensity: 0.55, side: THREE.DoubleSide });
+    const matLatonDentro = new THREE.MeshStandardMaterial({ color: colorLineal("#8c6a1c"), roughness: 0.5, metalness: 0.6, emissive: colorLineal("#4a3608"), emissiveIntensity: 0.5, side: THREE.DoubleSide });
+    const matCorte = new THREE.MeshStandardMaterial({ color: colorLineal("#c9d2d8"), roughness: 0.4, metalness: 0.5, emissive: colorLineal("#596066"), emissiveIntensity: 0.4 });
+    const matHueco = new THREE.MeshStandardMaterial({ color: colorLineal("#181c1f"), roughness: 0.9, metalness: 0.2 });
+    const matLlave = new THREE.MeshStandardMaterial({ color: colorLineal("#4a545b"), roughness: 0.28, metalness: 0.9 });
+    const matFlecha = new THREE.MeshStandardMaterial({ color: colorLineal("#e06d1b"), emissive: colorLineal("#9d450c"), emissiveIntensity: 0.5, roughness: 0.4 });
+    const matMarcaMini = new THREE.MeshBasicMaterial({ color: colorLineal("#e06d1b"), depthTest: false, transparent: true });
+
+    const grupoEscritorio = new THREE.Group();
+    const grupoBrazo = new THREE.Group();
+    const grupoTapa = new THREE.Group();
+    const grupoCorte = new THREE.Group();
+    const grupoHerrajes = new THREE.Group();
+    const grupoMiniMarca = new THREE.Group();
+    scene.add(grupoEscritorio, grupoBrazo, grupoTapa, grupoCorte, grupoHerrajes, grupoMiniMarca);
+
+    const esferaMini = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), matMarcaMini);
+    esferaMini.renderOrder = 999;
+    grupoMiniMarca.add(esferaMini);
+    grupoMiniMarca.visible = false;
+
+    const orejas = [];
+    const tubosUnion = [];
+
+    const malla = (geom, mat, destino) => {
+      const m = new THREE.Mesh(geom, mat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      destino.add(m);
+      return m;
+    };
+
+    const deMarco = id === "marco" || id === "tapones";
+    d.piezas.forEach(p => {
+      if (deMarco) return;
+      if (p.nombre.startsWith("Tapa") || p.nombre.startsWith("Brazo: tapa") || p.nombre === "Brazo: repisa") return;
+      const destino = esDeParteCorta(p) ? grupoBrazo : grupoEscritorio;
+      const [px, py, pz] = p.pos;
+      const [dx, dy, dz] = p.dim;
+      const sx = dx / 1000, sy = dz / 1000, sz = dy / 1000;
+      const cx = (px + dx / 2 - A / 2) / 1000;
+      const cy = (pz + dz / 2) / 1000;
+      const cz = (P / 2 - (py + dy / 2)) / 1000;
+      if (p.nombre === "Bandeja de cables") {
+        const b = d.bandeja;
+        if (!b) return;
+        const [bx, by, bz] = b.pos, [bdx] = b.dim;
+        const addB = (x0, x1, y0, y1, z0, z1) => {
+          const m = malla(new THREE.BoxGeometry((x1 - x0) / 1000, (z1 - z0) / 1000, (y1 - y0) / 1000), matMetal, destino);
+          m.position.set(((x0 + x1) / 2 - A / 2) / 1000, (z0 + z1) / 2000, (P / 2 - (y0 + y1) / 2) / 1000);
+        };
+        addB(bx, bx + bdx, by, by + 150, bz, bz + 2);
+        addB(bx, bx + bdx, by + 148, by + 150, bz, bz + 80);
+        addB(bx, bx + bdx, by, by + 2, bz, bz + 40);
+        addB(bx, bx + bdx, by + 150, by + 190, bz + 78, bz + 80);
+        return;
+      }
+      const esOreja = p.nombre.startsWith("Oreja");
+      const geom = esOreja ? geometriaOreja(sx, sy, sz, MEDIDAS.agujeroOreja / 2000) : geometriaTubo(sx, sy, sz);
+      const mesh = malla(geom, matMetal, destino);
+      mesh.position.set(cx, cy, cz);
+      if (esOreja) orejas.push({ mesh, p });
+      if (p.nombre === "Brazo: travesaño de unión" || p.nombre === "Larguero superior delantero") tubosUnion.push({ mesh, p });
+      if (p.nombre.startsWith("Pata") || p.nombre.startsWith("Brazo: pata")) {
+        const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.015, 16), matGoma);
+        pie.position.set(cx, 0.0075, cz);
+        destino.add(pie);
+      }
+    });
+
+    // Tapa principal (solo se ve en paso "tapa")
+    const agujerosPrin = d.perforaciones.filter(p => p.pieza === "Tapa").map(p => ({
+      x: (p.x - A / 2) / 1000,
+      y: (p.y - P / 2) / 1000,
+      r: p.diametro / 2000,
+    }));
+    const geomTapaPrin = geometriaTapa(anchoM, fondoM, espM, agujerosPrin);
+    normalizarUVsTapa(geomTapaPrin, anchoM, fondoM);
+    const meshTapaPrin = malla(geomTapaPrin, matTapa, grupoTapa);
+    meshTapaPrin.position.set(0, altoM - espM, 0);
+
+    // Perno M8 con sus dos arandelas y su tuerca. En 3D el eje Y de los datos va hacia -Z: se gira PI.
+    const gArM8 = crearArandelaGeom(MEDIDAS.arandelaM8Ext / 2000, MEDIDAS.arandelaM8Int / 2000, MEDIDAS.arandelaM8Esp / 1000);
+    const crearConjuntoPerno = u => {
+      const perno = crearPernoM8(matGalv, matRoscaM8);
+      const ar1 = new THREE.Mesh(gArM8, matGalv);
+      const ar2 = new THREE.Mesh(gArM8, matGalv);
+      const tuerca = crearTuercaM8(matGalv);
+      ar1.castShadow = true; ar2.castShadow = true;
+      [perno, ar1, ar2, tuerca].forEach(o => { o.rotation.y = Math.PI; });
+      grupoHerrajes.add(perno, ar1, ar2, tuerca);
+      const x = (u.x - A / 2) / 1000, y = u.z / 1000;
+      const zz = v => (P / 2 - v) / 1000;
+      const c = {
+        perno, ar1, ar2, tuerca,
+        fin: { perno: zz(u.perno.yInicio), ar1: zz(u.arandela1.yInicio), ar2: zz(u.arandela2.yInicio), tuerca: zz(u.tuerca.yInicio) },
+      };
+      c.ponerFinal = () => {
+        [["perno", perno], ["ar1", ar1], ["ar2", ar2], ["tuerca", tuerca]].forEach(([k, o]) => o.position.set(x, y, c.fin[k]));
+        tuerca.rotation.z = 0;
+      };
+      c.ponerFinal();
+      return c;
+    };
+
+    const gArM6 = crearArandelaGeom(MEDIDAS.arandelaM6Ext / 2000, MEDIDAS.arandelaM6Int / 2000, MEDIDAS.arandelaM6Esp / 1000);
+    gArM6.rotateX(-Math.PI / 2);
+    const crearConjuntoTornillo = () => {
+      const tornillo = crearTornilloM6(matGalv, matRoscaM6, matHueco);
+      const arandela = new THREE.Mesh(gArM6, matGalv);
+      arandela.castShadow = true;
+      grupoHerrajes.add(tornillo, arandela);
+      return { tornillo, arandela };
+    };
+
+    // Objetos específicos del paso
+    let objetosUnir = null;
+    let objetosTapa = null;
+    const uniones = (datosGuion.unir && datosGuion.unir.uniones) || [];
+    const lado = d.brazo && d.brazo.lado === "izq" ? -1 : 1;
+
+    // Caja que encierra todo el mueble (para los planos generales)
+    const cajaMueble = (extraZ, altoMax) => ({
+      min: [-anchoM / 2, 0, -fondoM / 2],
+      max: [anchoM / 2, altoMax, fondoM / 2 + (d.brazo ? d.brazo.largo / 1000 : 0) + extraZ],
+    });
+
+    if (id === "unir") {
+      grupoTapa.visible = false;
+      const u0 = infoPaso.uniones[0];
+      const u1 = infoPaso.uniones[1] || infoPaso.uniones[0];
+      const posU0 = a3D(u0.x, u0.yContacto, u0.z);
+      const posU1 = a3D(u1.x, u1.yContacto, u1.z);
+
+      // Los dos tubos de la primera unión, abiertos como con un cuchillo en un tramo de 9 cm
+      const tramos = tubosUnion.map(({ mesh, p }) => {
+        const ini = p.pos[0], fin = p.pos[0] + p.dim[0];
+        const x0 = Math.max(ini, u0.x - 45), x1 = Math.min(fin, u0.x + 45);
+        const yc = (P / 2 - (p.pos[1] + p.dim[1] / 2)) / 1000, zc = (p.pos[2] + p.dim[2] / 2) / 1000;
+        const corte = crearTuboCortado((x1 - x0) / 1000, 0.04, 0.04, MEDIDAS.paredTubo / 1000, 0.0046,
+          (u0.x - (x0 + x1) / 2) / 1000, matMetal, matInteriorTubo, matCorte);
+        corte.position.set(((x0 + x1) / 2 - A / 2) / 1000, zc, yc);
+        grupoCorte.add(corte);
+        [[ini, x0, 1], [x1, fin, -1]].forEach(([a, b, hacia]) => {
+          const l = (b - a) / 1000;
+          if (l <= 0.0005) return;
+          const g = l > 0.041 ? geometriaTubo(l, 0.04, 0.04) : new THREE.BoxGeometry(l, 0.04, 0.04);
+          malla(g, matMetal, grupoCorte).position.set(((a + b) / 2 - A / 2) / 1000, zc, yc);
+          const hueco = (40 - 2 * MEDIDAS.paredTubo) / 1000;
+          const boca = new THREE.Mesh(new THREE.PlaneGeometry(hueco, hueco), matInteriorTubo);
+          boca.rotation.y = hacia * Math.PI / 2;
+          boca.position.set(((hacia > 0 ? b : a) - A / 2) / 1000 + hacia * 0.00015, zc, yc);
+          grupoCorte.add(boca);
+        });
+        return { mesh, p, x0, x1 };
+      });
+      // Una plaquita pegada a un tramo abierto se esconde junto con él
+      const orejasEnCorte = orejas.filter(({ p }) => tramos.some(t =>
+        p.pos[0] < t.x1 && p.pos[0] + p.dim[0] > t.x0 &&
+        p.pos[1] <= t.p.pos[1] + t.p.dim[1] + 0.5 && p.pos[1] + p.dim[1] >= t.p.pos[1] - 0.5 &&
+        p.pos[2] + p.dim[2] > t.p.pos[2]));
+
+      const c0 = crearConjuntoPerno(u0);
+      const c1 = crearConjuntoPerno(u1);
+      const flecha = crearFlechaCurva(0.019, matFlecha);
+      flecha.rotation.x = GIRO.tuerca.flechaRotX;
+      grupoHerrajes.add(flecha);
+
+      objetosUnir = { u0, u1, posU0, posU1, c0, c1, flecha, tramos, orejasEnCorte };
+    } else if (id === "tapa") {
+      // Paso TAPA: ya se unió la parte corta, así que está el marco en L completo, con repisa y pernos
+      grupoCorte.visible = false;
+      uniones.forEach(crearConjuntoPerno);
+      if (d.brazo && d.brazo.repisa) {
+        const [rx, ry, rz] = d.brazo.repisa.pos, [rdx, rdy, rdz] = d.brazo.repisa.dim;
+        const rep = malla(new THREE.BoxGeometry(rdx / 1000, rdz / 1000, rdy / 1000), matTapa, grupoBrazo);
+        rep.position.set((rx + rdx / 2 - A / 2) / 1000, (rz + rdz / 2) / 1000, (P / 2 - (ry + rdy / 2)) / 1000);
+        d.perforaciones.filter(p => p.pieza === "Brazo: repisa").forEach(p => {
+          const c = crearConjuntoTornillo();
+          const y = (rz - MEDIDAS.orejaEsp - MEDIDAS.arandelaM6Esp) / 1000;
+          [c.tornillo, c.arandela].forEach(o => o.position.set((p.x - A / 2) / 1000, y, (P / 2 - p.y) / 1000));
+        });
+      }
+
+      // Tuerca de latón: asoma apenas bajo la tapa; se ve el aro y la pared de adentro, dorados
+      const rL = MEDIDAS.latonDia / 2000, rI = MEDIDAS.tornilloDia / 2000, hL = MEDIDAS.latonLargo / 1000;
+      const aro = new THREE.RingGeometry(rI, rL, 28);
+      aro.rotateX(Math.PI / 2);
+      aro.translate(0, -0.0004, 0);
+      const fondoL = new THREE.CircleGeometry(rI, 24);
+      fondoL.rotateX(Math.PI / 2);
+      fondoL.translate(0, -0.00025, 0);
+      const hiloL = new THREE.TorusGeometry(rI * 0.68, 0.00028, 6, 24);
+      hiloL.rotateX(Math.PI / 2);
+      hiloL.translate(0, -0.0004, 0);
+      const bordeL = new THREE.CylinderGeometry(rL, rL, 0.0006, 28, 1, true);
+      bordeL.translate(0, -0.0001, 0);
+
+      const tornillos = infoPaso.plaquitas.map(pl => {
+        const p3 = a3D(pl.x, pl.y, pl.zMarco);
+        const laton = new THREE.Group();
+        laton.add(new THREE.Mesh(aro, matLaton), new THREE.Mesh(bordeL, matLaton),
+          new THREE.Mesh(fondoL, matLatonDentro), new THREE.Mesh(hiloL, matLaton));
+        // La tapa no tiene el hueco calado: la tuerca se dibuja apenas por debajo de su cara
+        laton.position.set(p3.x, p3.y - 0.0001, p3.z);
+        grupoTapa.add(laton);
+        return Object.assign({ pl, p3, laton }, crearConjuntoTornillo());
+      });
+
+      const llave = crearLlaveHex(MEDIDAS.tornilloAllenAF / 1000, 0.075, 0.038, matLlave);
+      grupoHerrajes.add(llave);
+      const flecha = crearFlechaCurva(0.018, matFlecha);
+      flecha.rotation.x = GIRO.tornillo.flechaRotX;
+      grupoHerrajes.add(flecha);
+
+      // Plaquita destacada para el primer plano (primera delantera)
+      const focoIdx = Math.max(0, infoPaso.plaquitas.findIndex(pl => pl.y < P / 2));
+      // Las demás, en recorrido: la fila de adelante de ida y la de atrás de vuelta
+      const resto = infoPaso.plaquitas.map((_, i) => i).filter(i => i !== focoIdx);
+      const xDe = i => infoPaso.plaquitas[i].x, atras = i => infoPaso.plaquitas[i].y > P / 2;
+      resto.sort((a, b) => atras(a) - atras(b) || (atras(a) ? xDe(b) - xDe(a) : xDe(a) - xDe(b)));
+      objetosTapa = { tornillos, llave, flecha, focoIdx, resto, posFoco: tornillos[focoIdx].p3.clone() };
+    }
+
+    let prep = null;
+    if (deMarco) { grupoTapa.visible = false; grupoCorte.visible = false; pared.visible = false; }
+
+    // Cámara y órbita del usuario
+    let pantallaIdx = 0;
+    let tNorm = reduceMotion ? 1 : 0;
+    let reproduciendo = !reduceMotion;
+    let rafId = null;
+    let ultimoMs = 0;
+    let esperaFin = 0;
+    let offsetYaw = 0;
+    let offsetPitch = 0;
+    let arrastrando = false;
+    let ptrX = 0, ptrY = 0;
+    const puntoAccion = new THREE.Vector3();
+    const camPosBase = new THREE.Vector3();
+    const camLookBase = new THREE.Vector3();
+    let etiquetasActuales = [];
+    let zonasActuales = [];     // lo que ninguna etiqueta puede tapar: {pos, r (metros)}
+    let resaltados = [];        // piezas con contorno naranja
+    let memoriaEtiquetas = {};
+    let usarMinimap = false;
+    const limpiarEventos = [];
+
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+    // Aleja la cámara en la dirección `dir` lo justo para que entre toda la caja
+    function encuadrar(caja, dir, margen) {
+      const centro = V((caja.min[0] + caja.max[0]) / 2, (caja.min[1] + caja.max[1]) / 2, (caja.min[2] + caja.max[2]) / 2);
+      const atras = V(dir[0], dir[1], dir[2]).normalize();
+      const derecha = V(0, 1, 0).cross(atras).normalize();
+      const arriba = atras.clone().cross(derecha);
+      const tv = Math.tan(camera.fov * Math.PI / 360) * (margen || 1.02), th = tv * camera.aspect;
+      let dist = 0.3;
+      for (let i = 0; i < 8; i++) {
+        const q = V(i & 1 ? caja.max[0] : caja.min[0], i & 2 ? caja.max[1] : caja.min[1], i & 4 ? caja.max[2] : caja.min[2]).sub(centro);
+        const fondoQ = q.dot(atras);
+        dist = Math.max(dist, fondoQ + Math.abs(q.dot(derecha)) / th, fondoQ + Math.abs(q.dot(arriba)) / tv);
+      }
+      return { pos: centro.clone().addScaledVector(atras, dist), mira: centro };
+    }
+
+    const marcarPiezas = (...objs) => { resaltados = objs.filter(Boolean); };
+
+    // Etiquetas apartadas, con línea fina hasta la pieza
+    function actualizarEtiquetas(lista, w, h, bloques) {
+      if (!lista.length) { elEtiquetas.innerHTML = ""; return; }
+      const pantalla = v => {
+        const p = v.clone().project(camera);
+        return [(p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h];
+      };
+      const pxPorMetro = v => h / 2 / Math.tan(camera.fov * Math.PI / 360) / Math.max(0.02, camera.position.distanceTo(v));
+      const zonas = zonasActuales.map(z => {
+        const [x, y] = pantalla(z.pos);
+        return { x, y, r: Math.min(h * 0.22, w * 0.18, z.r * pxPorMetro(z.pos)) };
+      });
+      const items = lista.slice(0, 4).map(it => {
+        const [ax, ay] = pantalla(it.pos);
+        return { texto: it.texto, ax, ay, antes: memoriaEtiquetas[pantallaIdx + it.texto] };
+      });
+      const puestas = colocarEtiquetas(items, w, h, zonas, bloques);
+      const lineas = puestas.map(p => {
+        const pts = `x1="${p.desde[0].toFixed(1)}" y1="${p.desde[1].toFixed(1)}" x2="${p.ancla[0].toFixed(1)}" y2="${p.ancla[1].toFixed(1)}"`;
+        return `<line class="halo" ${pts}/><line ${pts}/><circle cx="${p.ancla[0].toFixed(1)}" cy="${p.ancla[1].toFixed(1)}" r="3.5"/>`;
+      }).join("");
+      elEtiquetas.innerHTML = `<svg width="${w}" height="${h}" aria-hidden="true">${lineas}</svg>` + puestas.map(p => {
+        const x = (p.caja.x0 + p.caja.x1) / 2, y = (p.caja.y0 + p.caja.y1) / 2;
+        memoriaEtiquetas[pantallaIdx + p.texto] = { x, y };
+        return `<span class="pasos3d-etiqueta" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${p.texto}</span>`;
+      }).join("");
+    }
+
+    const contar = texto => { elContador.hidden = false; elContador.textContent = texto; };
+    if (deMarco) {
+      prep = crearPreparar({ id, d, A, P, info: datosGuion, scene, matMetal, colorLineal, recursos, V, encuadrar, camPosBase,
+        camLookBase, puntoAccion, contar, marcarPiezas, camera, ocultarContador: () => { elContador.hidden = true; } });
+    }
+
+    function aplicarEstado(pIdx, t) {
+      const scr = infoPaso.pantallas[pIdx];
+      elFrase.textContent = scr.frase;
+      elCuenta.textContent = `${pIdx + 1} de ${infoPaso.pantallas.length}`;
+      btnAtras.disabled = pIdx === 0 && !alAnterior;
+      btnSig.textContent = pIdx === infoPaso.pantallas.length - 1 ? "Listo, siguiente paso" : "Siguiente";
+      elContador.hidden = true;
+      usarMinimap = Boolean(scr.primerPlano) || scr.id === "otros-tornillos";
+      etiquetasActuales = [];
+      zonasActuales = [];
+      resaltados = [];
+      luzCamara.intensity = usarMinimap ? 0.5 : 0.08;
+      renderer.toneMappingExposure = usarMinimap ? 1.0 : 0.85;
+
+      const eT = ease(t);
+      grupoMiniMarca.visible = false;
+
+      if (id === "unir") {
+        const { u0, u1, posU0, posU1, c0, c1, flecha, tramos, orejasEnCorte } = objetosUnir;
+        const zBrazoExt = (P / 2 - u0.yBrazoExt) / 1000;
+        const zEscInt = (P / 2 - u0.yEscritorioInt) / 1000;
+        const zc = posU0.z;
+        const mostrarCorte = pIdx >= 1 && pIdx <= 3;
+        const s = lado;
+
+        grupoBrazo.position.set(0, 0, 0);
+        grupoCorte.visible = mostrarCorte;
+        tramos.forEach(tr => { tr.mesh.visible = !mostrarCorte; });
+        orejas.forEach(o => { o.mesh.visible = true; });
+        if (mostrarCorte) orejasEnCorte.forEach(o => { o.mesh.visible = false; });
+
+        c0.ponerFinal();
+        c1.ponerFinal();
+        c0.perno.visible = c0.ar1.visible = pIdx >= 1;
+        c0.ar2.visible = c0.tuerca.visible = pIdx >= 2;
+        c1.perno.visible = c1.ar1.visible = c1.ar2.visible = c1.tuerca.visible = pIdx >= 4;
+        flecha.visible = pIdx === 3;
+        puntoAccion.copy(posU0);
+
+        if (pIdx === 0) {
+          grupoBrazo.position.z = lerp(MEDIDAS.acercamientoBrazo / 1000, 0, ease(clamp01(t / 0.72)));
+          const zoomT = ease(clamp01((t - 0.72) / 0.28));
+          const lejos = encuadrar(cajaMueble(MEDIDAS.acercamientoBrazo / 1000, H / 1000), [-s * 0.45, 0.5, 0.75]);
+          camPosBase.lerpVectors(lejos.pos, V(posU0.x + 0.3 * s, posU0.y + 0.3, posU0.z + 0.35), zoomT);
+          camLookBase.lerpVectors(lejos.mira, posU0, zoomT);
+          marcarPiezas(t < 0.9 ? grupoBrazo : null);
+        } else if (pIdx === 1) {
+          // La arandela entra por la punta hasta la cabeza (0..0.3); después el conjunto atraviesa los dos tubos
+          const tAr = ease(clamp01(t / 0.3));
+          const tIn = ease(clamp01((t - 0.32) / 0.6));
+          const zStart = zBrazoExt + 0.14;
+          const zActual = lerp(zStart, c0.fin.perno, tIn);
+          c0.perno.position.z = zActual;
+          c0.ar1.position.z = lerp(zStart - 0.118, zActual, tAr);
+          marcarPiezas(c0.perno, c0.ar1);
+          camLookBase.set(posU0.x, posU0.y, lerp(zc + 0.075, zc, tIn));
+          const lej = V(0.11 * s, 0.22, 0.12), cer = V(0.065 * s, 0.135, 0.075);
+          camPosBase.copy(camLookBase).add(lej.lerp(cer, tIn));
+          etiquetasActuales = [
+            { texto: "perno", pos: V(posU0.x, posU0.y + 0.004, zActual - 0.07) },
+            { texto: "arandela", pos: V(posU0.x, posU0.y + 0.012, c0.ar1.position.z - 0.001) },
+            { texto: "tubo de la parte corta", pos: V(posU0.x + 0.034 * s, posU0.y, zBrazoExt - 0.001) },
+            { texto: "tubo del escritorio", pos: V(posU0.x + 0.034 * s, posU0.y, zEscInt + 0.001) },
+          ];
+          zonasActuales = [{ pos: V(posU0.x, posU0.y, zc), r: 0.035 }, { pos: V(posU0.x, posU0.y, zActual - 0.04), r: 0.028 }, { pos: V(posU0.x, posU0.y, zActual), r: 0.016 }];
+        } else if (pIdx === 2) {
+          const tAr2 = ease(clamp01(t / 0.45));
+          const tTu = ease(clamp01((t - 0.45) / 0.55));
+          c0.ar2.position.z = lerp(zEscInt - 0.055, c0.fin.ar2, tAr2);
+          c0.tuerca.position.z = lerp(zEscInt - 0.07, zEscInt - 0.016, tTu);
+          marcarPiezas(c0.ar2, c0.tuerca);
+          camPosBase.set(posU0.x + 0.12 * s, posU0.y + 0.095, zEscInt - 0.13);
+          camLookBase.set(posU0.x, posU0.y, zEscInt - 0.018);
+          etiquetasActuales = [
+            { texto: "tuerca", pos: V(posU0.x, posU0.y + 0.0075, c0.tuerca.position.z - 0.003) },
+            { texto: "arandela", pos: V(posU0.x, posU0.y - 0.011, c0.ar2.position.z - 0.001) },
+            { texto: "perno", pos: V(posU0.x, posU0.y + 0.004, c0.fin.perno - 0.098) },
+            { texto: "tubo del escritorio", pos: V(posU0.x + 0.036 * s, posU0.y - 0.012, zEscInt) },
+          ];
+          zonasActuales = [{ pos: V(posU0.x, posU0.y, zEscInt - 0.012), r: 0.022 }, { pos: V(posU0.x, posU0.y, c0.tuerca.position.z), r: 0.015 }];
+        } else if (pIdx === 3) {
+          // 5 vueltas, una por una, con pausa entre vueltas
+          const nVueltas = 5;
+          const slot = t * nVueltas;
+          const idxV = Math.min(nVueltas - 1, Math.floor(slot));
+          const frac = clamp01((slot - idxV) / 0.72);
+          const vueltas = idxV + ease(frac);
+          c0.tuerca.position.z = lerp(zEscInt - 0.016, c0.fin.tuerca, vueltas / nVueltas);
+          c0.tuerca.rotation.z = GIRO.tuerca.signo * vueltas * Math.PI * 2;
+          marcarPiezas(c0.tuerca);
+          flecha.position.set(posU0.x, posU0.y, zEscInt - 0.02);
+          contar(`Vuelta ${idxV + 1}`);
+          camPosBase.set(posU0.x + 0.075 * s, posU0.y + 0.065, zEscInt - 0.125);
+          camLookBase.set(posU0.x, posU0.y, zEscInt - 0.01);
+          etiquetasActuales = [
+            { texto: "tuerca", pos: V(posU0.x, posU0.y + 0.0075, c0.tuerca.position.z - 0.003) },
+            { texto: "arandela", pos: V(posU0.x, posU0.y - 0.011, c0.ar2.position.z - 0.001) },
+            { texto: "perno", pos: V(posU0.x, posU0.y + 0.002, c0.fin.perno - 0.099) },
+            { texto: "tubo del escritorio", pos: V(posU0.x + 0.04 * s, posU0.y - 0.014, zEscInt) },
+          ];
+          zonasActuales = [{ pos: V(posU0.x, posU0.y, zEscInt - 0.012), r: 0.027 }];
+        } else if (pIdx === 4) {
+          // Primero se ve el lado del perno; a mitad de la escena la cámara pasa por arriba al lado de la tuerca
+          const tIn = ease(clamp01(t / 0.38));
+          const tCam = ease(clamp01((t - 0.4) / 0.18));
+          const tTu = ease(clamp01((t - 0.6) / 0.4));
+          c1.perno.position.z = c1.ar1.position.z = lerp(zBrazoExt + 0.11, c1.fin.perno, tIn);
+          c1.ar2.visible = c1.tuerca.visible = t >= 0.56;
+          c1.ar2.position.z = lerp(zEscInt - 0.05, c1.fin.ar2, ease(clamp01(tTu * 2)));
+          c1.tuerca.position.z = lerp(zEscInt - 0.065, c1.fin.tuerca, tTu);
+          c1.tuerca.rotation.z = GIRO.tuerca.signo * tTu * Math.PI * 6;
+          puntoAccion.copy(posU1);
+          if (tTu > 0) puntoAccion.z = zEscInt;
+          if (tTu === 0) marcarPiezas(c1.perno, c1.ar1);
+          else marcarPiezas(c1.ar2, c1.tuerca);
+          const off = V(-0.1 * s, 0.15, 0.2).lerp(V(-0.095 * s, 0.075, -0.095), tCam);
+          off.y += Math.sin(Math.PI * tCam) * 0.14;
+          camLookBase.set(posU1.x, posU1.y, lerp(zBrazoExt + 0.02, zEscInt - 0.02, tCam));
+          camPosBase.copy(camLookBase).add(off);
+          etiquetasActuales = tCam < 0.5 ? [
+            { texto: "perno", pos: V(posU1.x, posU1.y + 0.004, c1.perno.position.z - 0.05 * (1 - tIn) + 0.003 * tIn) },
+            { texto: "arandela", pos: V(posU1.x, posU1.y - 0.011, c1.ar1.position.z - 0.001) },
+          ] : [
+            { texto: "perno", pos: V(posU1.x, posU1.y + 0.002, c1.fin.perno - 0.099) },
+            { texto: "arandela", pos: V(posU1.x, posU1.y - 0.011, c1.ar2.position.z - 0.001) },
+            { texto: "tuerca", pos: V(posU1.x, posU1.y + 0.0075, c1.tuerca.position.z - 0.003) },
+          ];
+          if (tCam >= 0.5 && !c1.tuerca.visible) etiquetasActuales.length = 1;
+          zonasActuales = [{ pos: V(posU1.x, posU1.y, tCam < 0.5 ? zBrazoExt : zEscInt - 0.01), r: 0.022 }];
+        } else {
+          const mid = posU0.clone().lerp(posU1, 0.5);
+          const ang = lerp(-0.6, 0.9, ease(clamp01(t / 0.65))) * s;
+          const aleja = ease(clamp01((t - 0.65) / 0.35));
+          const pCerca = V(mid.x + Math.sin(ang) * 0.42, mid.y + 0.24, mid.z + Math.cos(ang) * 0.42);
+          const lejos = encuadrar(cajaMueble(0, H / 1000), [-s * 0.45, 0.5, 0.75]);
+          camPosBase.lerpVectors(pCerca, lejos.pos, aleja);
+          camLookBase.lerpVectors(mid, lejos.mira, aleja);
+        }
+      } else if (deMarco) {
+        const r = prep.estado(pIdx, t);
+        etiquetasActuales = r.etiquetas;
+        zonasActuales = r.zonas;
+      } else {
+        // Paso TAPA
+        const { tornillos, llave, flecha, focoIdx, resto, posFoco } = objetosTapa;
+        const foco = tornillos[focoIdx];
+        const yPlaqBot = foco.p3.y - MEDIDAS.orejaEsp / 1000;
+        const yTorFin = yPlaqBot - MEDIDAS.arandelaM6Esp / 1000;
+        const lejos = foco.pl.lejos;   // hacia el lado donde la plaquita no tiene tubo
+        const poner = (tr, y) => {
+          tr.tornillo.position.set(tr.p3.x, y, tr.p3.z);
+          tr.arandela.position.set(tr.p3.x, y, tr.p3.z);
+        };
+
+        grupoTapa.position.set(0, 0, 0);
+        llave.visible = pIdx === 4;
+        flecha.visible = pIdx === 2 || pIdx === 4;
+        puntoAccion.copy(posFoco);
+
+        tornillos.forEach((tr, idx) => {
+          poner(tr, pIdx >= 5 ? yTorFin : yTorFin - 0.0025);
+          tr.tornillo.rotation.y = 0;
+          const visible = (pIdx === 2 && idx === focoIdx) || pIdx >= 3;
+          tr.tornillo.visible = tr.arandela.visible = visible;
+        });
+
+        if (pIdx === 0) {
+          grupoTapa.position.y = lerp(MEDIDAS.bajadaTapa / 1000, 0, eT);
+          const g = encuadrar(cajaMueble(0, altoM + MEDIDAS.bajadaTapa / 1000), [-0.45 * lado, 0.5, 0.75]);
+          camPosBase.copy(g.pos);
+          camLookBase.copy(g.mira);
+          marcarPiezas(t < 0.97 ? meshTapaPrin : null);
+        } else if (pIdx === 1) {
+          grupoTapa.position.x = lerp(MEDIDAS.corrimientoTapa / 1000, 0, eT);
+          camPosBase.set(posFoco.x + 0.024 * lejos, yPlaqBot - 0.07, posFoco.z + 0.036);
+          camLookBase.set(posFoco.x, yPlaqBot, posFoco.z);
+          marcarPiezas(t < 0.97 ? foco.laton : null);
+          etiquetasActuales = [
+            { texto: "tuerca", pos: V(posFoco.x + grupoTapa.position.x + 0.0028, posFoco.y - 0.0006, posFoco.z) },
+            { texto: "plaquita", pos: V(posFoco.x - 0.004 * lejos, yPlaqBot, posFoco.z - 0.016) },
+            { texto: "tapa", pos: V(posFoco.x + 0.032 * lejos, posFoco.y, posFoco.z - 0.012) },
+          ];
+          const corrida = Math.abs(grupoTapa.position.x);
+          if (corrida > 0.002 && corrida < 0.024) etiquetasActuales.shift();
+          zonasActuales = [{ pos: V(posFoco.x, yPlaqBot, posFoco.z), r: 0.012 }, { pos: V(posFoco.x + grupoTapa.position.x, posFoco.y, posFoco.z), r: 0.008 }];
+        } else if (pIdx === 2) {
+          const nVueltas = 3;
+          const tEntra = ease(clamp01(t / 0.28));
+          const tGira = clamp01((t - 0.28) / 0.72);
+          const slot = tGira * nVueltas;
+          const idxV = Math.min(nVueltas - 1, Math.floor(slot));
+          const vueltas = idxV + ease(clamp01((slot - idxV) / 0.75));
+          const y = lerp(yPlaqBot - 0.04, yTorFin - 0.008, tEntra) + (vueltas / nVueltas) * 0.0055;
+          poner(foco, y);
+          foco.tornillo.rotation.y = GIRO.tornillo.signo * vueltas * Math.PI * 2;
+          marcarPiezas(foco.tornillo, foco.arandela);
+          flecha.position.set(posFoco.x, y - 0.011, posFoco.z);
+          flecha.visible = t >= 0.28;
+          if (t >= 0.28) contar(`Vuelta ${idxV + 1}`);
+          camPosBase.set(posFoco.x + 0.065 * lejos, yPlaqBot - 0.08, posFoco.z + 0.08);
+          camLookBase.set(posFoco.x, yPlaqBot - 0.012, posFoco.z);
+          etiquetasActuales = [
+            { texto: "tornillo", pos: V(posFoco.x + 0.005 * lejos, y - 0.004, posFoco.z) },
+            { texto: "arandela", pos: V(posFoco.x - 0.0085 * lejos, y + 0.0007, posFoco.z) },
+            { texto: "plaquita", pos: V(posFoco.x + 0.004 * lejos, yPlaqBot, posFoco.z - 0.016) },
+          ];
+          zonasActuales = [{ pos: V(posFoco.x, y - 0.006, posFoco.z), r: 0.022 }, { pos: V(posFoco.x, yPlaqBot, posFoco.z), r: 0.014 }];
+        } else if (pIdx === 3) {
+          // Uno por uno: la cámara va a cada plaquita que falta, entra el tornillo y se cuenta
+          const n = resto.length;
+          const slot = t * n;
+          const k = Math.max(0, Math.min(n - 1, Math.floor(slot)));
+          const f = clamp01(slot - k);
+          const vista = i => {
+            const tr = tornillos[i];
+            const mira = V(tr.p3.x, yPlaqBot - 0.012, tr.p3.z);
+            return { mira, pos: V(mira.x + 0.07 * tr.pl.lejos, mira.y - 0.062, mira.z + 0.085) };
+          };
+          const antes = vista(k === 0 ? focoIdx : resto[k - 1]), ahora = vista(resto[k]);
+          const tCam = ease(clamp01(f / 0.35));
+          camPosBase.lerpVectors(antes.pos, ahora.pos, tCam);
+          camLookBase.lerpVectors(antes.mira, ahora.mira, tCam);
+          resto.forEach((i, j) => {
+            if (j > k) tornillos[i].tornillo.visible = tornillos[i].arandela.visible = false;
+          });
+          const tr = tornillos[resto[k]];
+          const tIn = ease(clamp01((f - 0.3) / 0.6));
+          poner(tr, lerp(yPlaqBot - 0.04, yTorFin - 0.0025, tIn));
+          tr.tornillo.rotation.y = GIRO.tornillo.signo * tIn * Math.PI * 4;
+          marcarPiezas(tr.tornillo, tr.arandela);
+          puntoAccion.copy(tCam < 0.5 ? (k === 0 ? posFoco : tornillos[resto[k - 1]].p3) : tr.p3);
+          contar(`${k + 2} de ${n + 1}`);
+        } else if (pIdx === 4) {
+          // Apriete con llave hexagonal en L: cuarto de vuelta a cuarto de vuelta
+          const nGolpes = 4;
+          const slot = t * nGolpes;
+          const idxG = Math.min(nGolpes - 1, Math.floor(slot));
+          const fG = t >= 1 ? 0.72 : slot - idxG;
+          let bajaLlave = 0;
+          let giroLlave = 0;
+          if (fG < 0.2) {
+            bajaLlave = lerp(0.014, 0, ease(fG / 0.2));
+          } else if (fG < 0.72) {
+            giroLlave = lerp(0, Math.PI / 2, ease((fG - 0.2) / 0.52));
+          } else {
+            bajaLlave = lerp(0, 0.014, ease((fG - 0.72) / 0.28));
+            giroLlave = Math.PI / 2;
+          }
+          const avance = (idxG + clamp01((fG - 0.2) / 0.52)) / nGolpes;
+          const y = lerp(yTorFin - 0.0025, yTorFin, avance);
+          poner(foco, y);
+          foco.tornillo.rotation.y = GIRO.tornillo.signo * (idxG * Math.PI / 2 + giroLlave);
+          const yCodo = y - MEDIDAS.tornilloCabezaAlt / 1000 + 0.003 - 0.038 - bajaLlave;
+          llave.position.set(posFoco.x, yCodo, posFoco.z);
+          // El brazo largo barre del lado libre, por debajo del tubo
+          const inicio = lejos > 0 ? -Math.PI / 4 : Math.PI * 3 / 4;
+          llave.rotation.y = inicio + GIRO.tornillo.signo * giroLlave;
+          marcarPiezas(llave);
+          flecha.position.set(posFoco.x, y - 0.012, posFoco.z);
+          contar(`Apriete ${idxG + 1}`);
+          camPosBase.set(posFoco.x + 0.09 * lejos, yPlaqBot - 0.125, posFoco.z + 0.135);
+          camLookBase.set(posFoco.x + 0.012 * lejos, yPlaqBot - 0.022, posFoco.z);
+          const brazo = V(0.055, 0, 0).applyAxisAngle(V(0, 1, 0), llave.rotation.y);
+          etiquetasActuales = [
+            { texto: "llave", pos: V(posFoco.x + brazo.x, yCodo - 0.002, posFoco.z + brazo.z) },
+            { texto: "tornillo", pos: V(posFoco.x - 0.005 * lejos, y - 0.004, posFoco.z) },
+            { texto: "arandela", pos: V(posFoco.x + 0.0088 * lejos, y + 0.0007, posFoco.z) },
+            { texto: "plaquita", pos: V(posFoco.x + 0.004 * lejos, yPlaqBot, posFoco.z - 0.016) },
+          ];
+          zonasActuales = [{ pos: V(posFoco.x, y - 0.006, posFoco.z), r: 0.023 }];
+          [0.15, 0.55].forEach(k => zonasActuales.push({ pos: V(posFoco.x, lerp(yCodo, y, k), posFoco.z), r: 0.006 }));
+          [0.15, 0.4, 0.65, 0.9].forEach(k => zonasActuales.push(
+            { pos: V(posFoco.x + brazo.x * k / 0.73, yCodo, posFoco.z + brazo.z * k / 0.73), r: 0.006 }));
+        } else {
+          const ang = lerp(-0.75, -0.2, eT) * lado;
+          const g = encuadrar(cajaMueble(0, altoM), [Math.sin(ang), 0.5, Math.cos(ang)]);
+          camPosBase.copy(g.pos);
+          camLookBase.copy(g.mira);
+        }
+      }
+
+      // Aplicar offset de órbita del usuario
+      const vec = camPosBase.clone().sub(camLookBase);
+      // En pantalla angosta los primeros planos se alejan un poco para que no se corte la pieza
+      const radio = vec.length() * (usarMinimap ? Math.max(1, Math.min(1.35, 1.1 / camera.aspect)) : 1);
+      let yaw = Math.atan2(vec.x, vec.z) + offsetYaw;
+      let pitch = Math.asin(Math.max(-0.98, Math.min(0.98, vec.y / Math.max(0.001, radio)))) + offsetPitch;
+      pitch = Math.max(-1.2, Math.min(1.25, pitch));
+      camera.position.set(
+        camLookBase.x + Math.sin(yaw) * Math.cos(pitch) * radio,
+        camLookBase.y + Math.sin(pitch) * radio,
+        camLookBase.z + Math.cos(yaw) * Math.cos(pitch) * radio
+      );
+      camera.lookAt(camLookBase);
+      camera.updateMatrixWorld();
+      esferaMini.position.copy(puntoAccion);
+    }
+
+    // Contorno naranja: se dibuja aparte qué se ve de la pieza marcada y se pinta solo su borde
+    const rtMascara = new THREE.WebGLRenderTarget(4, 4);
+    const matSi = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, toneMapped: false });
+    const matNo = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide, toneMapped: false });
+    const matContorno = new THREE.ShaderMaterial({
+      uniforms: { mascara: { value: rtMascara.texture }, paso: { value: new THREE.Vector2() } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: `uniform sampler2D mascara; uniform vec2 paso; varying vec2 vUv;
+void main() {
+  if (texture2D(mascara, vUv).r > 0.5) discard;
+  float a = 0.0;
+  for (int i = 0; i < 16; i++) {
+    float g = float(i) * 0.3926991;
+    vec2 d = vec2(cos(g), sin(g)) * paso;
+    a += step(0.5, texture2D(mascara, vUv + d).r) + step(0.5, texture2D(mascara, vUv + d * 0.5).r);
+  }
+  if (a < 0.5) discard;
+  gl_FragColor = vec4(0.878, 0.427, 0.106, 1.0);
+}`,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const escenaContorno = new THREE.Scene();
+    escenaContorno.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), matContorno));
+    const camContorno = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    recursos.push(rtMascara, matSi, matNo, matContorno, escenaContorno.children[0].geometry);
+
+    function dibujarContorno(w, h) {
+      if (!resaltados.length) return;
+      const pr = renderer.getPixelRatio();
+      const W = Math.round(w * pr), H2 = Math.round(h * pr);
+      if (rtMascara.width !== W || rtMascara.height !== H2) rtMascara.setSize(W, H2);
+      const marcadas = new Set();
+      resaltados.forEach(o => o.traverse(m => { if (m.isMesh) marcadas.add(m); }));
+      const originales = [];
+      scene.traverse(m => {
+        if (!m.isMesh) return;
+        originales.push([m, m.material]);
+        m.material = marcadas.has(m) ? matSi : matNo;
+      });
+      const fondoEscena = scene.background;
+      scene.background = null;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.setRenderTarget(rtMascara);
+      renderer.setClearColor(0x000000, 1);
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.shadowMap.autoUpdate = true;
+      scene.background = fondoEscena;
+      originales.forEach(([m, mat]) => { m.material = mat; });
+      matContorno.uniforms.paso.value.set(3.2 / w, 3.2 / h);
+      renderer.setViewport(0, 0, w, h);
+      renderer.render(escenaContorno, camContorno);
+    }
+
+    function dibujar() {
+      const w = elMarco.clientWidth || 1;
+      const h = elMarco.clientHeight || 1;
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, w, h);
+      renderer.clear();
+      grupoMiniMarca.visible = false;
+      renderer.render(scene, camera);
+      dibujarContorno(w, h);
+
+      const bloques = [];
+      // Aviso: el tubo abierto es un truco del dibujo, no hay que cortar nada
+      elCorte.hidden = !grupoCorte.visible;
+      elCorte.style.top = elContador.hidden ? "12px" : `${elContador.offsetHeight + 20}px`;
+      if (!elCorte.hidden) bloques.push({ x0: 0, y0: 0, x1: elCorte.offsetLeft + elCorte.offsetWidth + 6, y1: elCorte.offsetTop + elCorte.offsetHeight + 6 });
+      if (!elContador.hidden) bloques.push({ x0: 0, y0: 0, x1: elContador.offsetWidth + 18, y1: elContador.offsetHeight + 18 });
+      if (usarMinimap && w >= 260 && h >= 200) {
+        const mw = Math.round(Math.min(170, w * 0.24));
+        const mh = Math.round(mw * 0.68);
+        const mx = w - mw - 12;
+        const my = 12;
+        bloques.push({ x0: mx - 4, y0: h - my - mh - 4, x1: w, y1: h });
+        elMiniBorde.hidden = false;
+        elMiniBorde.style.width = `${mw}px`;
+        elMiniBorde.style.height = `${mh}px`;
+        miniCam.aspect = mw / mh;
+        miniCam.updateProjectionMatrix();
+        const g = encuadrar(prep ? prep.miniCaja : cajaMueble(0, altoM), [-0.45 * lado, 0.75, 0.65]);
+        miniCam.position.copy(g.mira).addScaledVector(g.pos.clone().sub(g.mira), Math.max(1, camera.aspect / miniCam.aspect) * 0.95);
+        miniCam.lookAt(g.mira);
+        esferaMini.scale.setScalar(miniCam.position.distanceTo(esferaMini.position) * 0.4);   // siempre del mismo tamaño en el recuadro
+        grupoMiniMarca.visible = true;
+        renderer.setScissorTest(true);
+        renderer.setScissor(mx, my, mw, mh);
+        renderer.setViewport(mx, my, mw, mh);
+        renderer.clearDepth();
+        renderer.render(scene, miniCam);
+        renderer.setScissorTest(false);
+        grupoMiniMarca.visible = false;
+      } else {
+        elMiniBorde.hidden = true;
+      }
+      actualizarEtiquetas(etiquetasActuales, w, h, bloques);
+    }
+
+    // El visor toma lo que sobra: la frase, el visor y los botones entran sin desplazar
+    function ajustarAlto() {
+      const sc = wrap.closest(".pantalla-armado");
+      if (!sc) return;
+      elFrase.textContent = infoPaso.pantallas[pantallaIdx].frase;
+      btnSig.textContent = pantallaIdx === infoPaso.pantallas.length - 1 ? "Listo, siguiente paso" : "Siguiente";
+      elCuenta.textContent = `${pantallaIdx + 1} de ${infoPaso.pantallas.length}`;
+      const abajo = Math.min(sc.getBoundingClientRect().bottom, window.innerHeight);
+      const arriba = elMarco.getBoundingClientRect().top + sc.scrollTop;
+      const controles = wrap.querySelector(".pasos3d-controles");
+      const alto = Math.max(200, Math.floor(abajo - arriba - controles.offsetHeight - 16));
+      if (Math.abs(alto - elMarco.offsetHeight) > 1) elMarco.style.height = `${alto}px`;
+    }
+
+    function redimensionar() {
+      ajustarAlto();
+      const w = elMarco.clientWidth || 1;
+      const h = elMarco.clientHeight || 1;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      memoriaEtiquetas = {};
+      aplicarEstado(pantallaIdx, tNorm);
+      dibujar();
+    }
+
+    function ir(pIdx) {
+      pantallaIdx = Math.max(0, Math.min(infoPaso.pantallas.length - 1, pIdx));
+      offsetYaw = 0;
+      offsetPitch = 0;
+      esperaFin = 0;
+      tNorm = reduceMotion ? 1 : 0;
+      reproduciendo = !reduceMotion;
+      ultimoMs = performance.now();
+      memoriaEtiquetas = {};
+      redimensionar();
+      arrancarLoop();
+    }
+
+    function loop(now) {
+      if (!activo) return;
+      rafId = null;
+      if (document.hidden) return;
+      if (!reproduciendo) return;
+      const dt = Math.max(0, Math.min(0.1, (now - ultimoMs) / 1000));
+      ultimoMs = now;
+      const dur = infoPaso.pantallas[pantallaIdx].duracion || 5;
+      if (tNorm < 1) {
+        tNorm = Math.min(1, tNorm + dt / dur);
+      } else {
+        esperaFin += dt;
+        if (esperaFin >= 1.0) {
+          esperaFin = 0;
+          tNorm = 0;
+        }
+      }
+      aplicarEstado(pantallaIdx, tNorm);
+      dibujar();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function arrancarLoop() {
+      if (rafId !== null || !reproduciendo || document.hidden) return;
+      ultimoMs = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // Controles de pantalla
+    const onOtraVez = () => {
+      offsetYaw = 0;
+      offsetPitch = 0;
+      esperaFin = 0;
+      tNorm = 0;
+      reproduciendo = true;
+      aplicarEstado(pantallaIdx, tNorm);
+      dibujar();
+      arrancarLoop();
+    };
+    const onAtras = () => {
+      if (pantallaIdx > 0) ir(pantallaIdx - 1);
+      else if (alAnterior) alAnterior();
+    };
+    const onSig = () => {
+      if (pantallaIdx < infoPaso.pantallas.length - 1) ir(pantallaIdx + 1);
+      else if (alTerminar) alTerminar();
+    };
+    const onVer = () => {
+      esperaFin = 0;
+      tNorm = 0;
+      reproduciendo = true;
+      aplicarEstado(pantallaIdx, tNorm);
+      dibujar();
+      arrancarLoop();
+    };
+    btnOtraVez.addEventListener("click", onOtraVez);
+    btnAtras.addEventListener("click", onAtras);
+    btnSig.addEventListener("click", onSig);
+    if (btnVer) btnVer.addEventListener("click", onVer);
+    limpiarEventos.push(() => {
+      btnOtraVez.removeEventListener("click", onOtraVez);
+      btnAtras.removeEventListener("click", onAtras);
+      btnSig.removeEventListener("click", onSig);
+      if (btnVer) btnVer.removeEventListener("click", onVer);
+    });
+
+    // Arrastrar para girar
+    const onDown = e => {
+      arrastrando = true;
+      ptrX = e.clientX;
+      ptrY = e.clientY;
+      elCanvas.setPointerCapture && elCanvas.setPointerCapture(e.pointerId);
+    };
+    const onMove = e => {
+      if (!arrastrando) return;
+      const dx = e.clientX - ptrX;
+      const dy = e.clientY - ptrY;
+      ptrX = e.clientX;
+      ptrY = e.clientY;
+      offsetYaw -= dx * 0.008;
+      offsetPitch += dy * 0.008;
+      aplicarEstado(pantallaIdx, tNorm);
+      dibujar();
+    };
+    const onUp = () => { arrastrando = false; };
+    elCanvas.addEventListener("pointerdown", onDown);
+    elCanvas.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    limpiarEventos.push(() => {
+      elCanvas.removeEventListener("pointerdown", onDown);
+      elCanvas.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    });
+
+    const onVis = () => {
+      if (document.hidden && rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden && reproduciendo) {
+        arrancarLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    limpiarEventos.push(() => document.removeEventListener("visibilitychange", onVis));
+
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(redimensionar) : null;
+    if (ro) ro.observe(elMarco);
+    window.addEventListener("resize", redimensionar);
+    limpiarEventos.push(() => window.removeEventListener("resize", redimensionar));
+
+    activo = { renderer, scene, rafId, limpiarEventos, ro, recursos };
+    redimensionar();
+    arrancarLoop();
+
+    // Gancho de prueba
+    window.__pasos3d = {
+      pantallas: infoPaso.pantallas.length,
+      ir(n) { ir(n); },
+      congelar(t0a1) {
+        reproduciendo = false;
+        if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+        tNorm = clamp01(Number(t0a1));
+        aplicarEstado(pantallaIdx, tNorm);
+        dibujar();
+      },
+      puntoDeAccion() {
+        const p = puntoAccion.clone().project(camera);
+        return { x: p.x, y: p.y, z: p.z, enCuadro: p.x >= -1 && p.x <= 1 && p.y >= -1 && p.y <= 1 && p.z >= -1 && p.z <= 1 };
+      },
+    };
+    return true;
+  }
+
+  return { guion, tiene, montar, destruir, MEDIDAS, GIRO, puntosFlecha, esDeParteCorta, colocarEtiquetas };
+})();
+if (typeof module !== "undefined") module.exports = Pasos3D;
+
 /* Pantallas «Preparar», «Armar» y «Terminado». Solo dibuja: los pasos y los dibujos salen de Armado (armado.js).
    Armado.montar(contenedor, {cual, receta, metal, d, irA}) */
 (() => {
@@ -2739,27 +5426,44 @@ if (typeof module !== "undefined") module.exports = Armado;
   const seccion = (titulo, cuerpo) => `<section class="armado-seccion"><h3>${titulo}</h3>${cuerpo}</section>`;
   const lista = (etiqueta, items) => `<${etiqueta}>${items.map(i => `<li>${i}</li>`).join("")}</${etiqueta}>`;
 
-  function pasoHtml(p, i) {
+  function pasoHtml(p, i, con3d) {
     const agarra = (p.agarra || []).map(a =>
       (a.cantidad === undefined || a.cantidad === null ? "" : `<strong>${esc(String(a.cantidad).replace(".", ","))}</strong> × `) + esc(a.texto));
     // La lista ya numera: se quita el número si el texto lo trae
     const como = (p.como || []).map((t, n) => esc(String(t).replace(new RegExp(`^${n + 1}[.)]?\\s+`), "")));
     const mal = (p.mal || []).map(m =>
       `<strong>Si ${esc(String(m.si).replace(/^si\s+/i, "").replace(/\s*[:.]$/, ""))}:</strong> ${esc(m.haz)}`);
+    const cuidadoHtml = p.cuidado ? `<div class="armado-cuidado"><strong>Cuidado<span class="armado-antes">, antes de empezar</span></strong><p>${esc(String(p.cuidado).replace(/^cuidado:\s*/i, ""))}</p></div>` : "";
+    const dibujosHtml = `<div class="armado-dibujos">${figuras(p.dibujos)}</div>`;
+    const textosInner = `
+      ${agarra.length ? seccion("Qué agarras", lista("ul", agarra)) : ""}
+      ${p.donde ? seccion("Dónde va", `<p>${esc(p.donde)}</p>`) : ""}
+      ${!con3d ? cuidadoHtml : ""}
+      ${como.length ? seccion("Cómo se hace", lista("ol", como)) : ""}
+      ${p.queda ? seccion("Cómo debe quedar", `<p>${esc(p.queda)}</p>`) : ""}
+      ${mal.length ? seccion("Si quedó mal", lista("ul", mal)) : ""}
+      ${p.porque ? seccion("Por qué", `<p>${esc(p.porque)}</p>`) : ""}`;
+    if (con3d) {
+      return `<article class="paso-armado paso-con-3d" data-paso="${i}" data-id="${esc(p.id)}" hidden>
+  <h2 class="armado-titulo-paso" tabindex="-1"><span class="armado-casilla" aria-hidden="true"></span><span class="armado-num">${i + 1}. </span>${esc(p.titulo)}</h2>
+  ${p.ayuda ? '<p class="armado-ayuda">Para esto necesitas a otra persona</p>' : ""}
+  ${cuidadoHtml}
+  <div class="pasos3d-slot" data-paso3d="${esc(p.id)}"></div>
+  <details class="pasos3d-detalles">
+    <summary>Más detalle</summary>
+    <div class="armado-columnas">
+      ${dibujosHtml}
+      <div class="armado-textos">${textosInner}</div>
+    </div>
+  </details>
+</article>`;
+    }
     return `<article class="paso-armado" data-paso="${i}" data-id="${esc(p.id)}" hidden>
   <h2 class="armado-titulo-paso" tabindex="-1"><span class="armado-casilla" aria-hidden="true"></span><span class="armado-num">${i + 1}. </span>${esc(p.titulo)}</h2>
   ${p.ayuda ? '<p class="armado-ayuda">Para esto necesitas a otra persona</p>' : ""}
   <div class="armado-columnas">
-    <div class="armado-dibujos">${figuras(p.dibujos)}</div>
-    <div class="armado-textos">
-      ${agarra.length ? seccion("Qué agarras", lista("ul", agarra)) : ""}
-      ${p.donde ? seccion("Dónde va", `<p>${esc(p.donde)}</p>`) : ""}
-      ${p.cuidado ? `<div class="armado-cuidado"><strong>Cuidado, antes de empezar</strong><p>${esc(String(p.cuidado).replace(/^cuidado:\s*/i, ""))}</p></div>` : ""}
-      ${como.length ? seccion("Cómo se hace", lista("ol", como)) : ""}
-      ${p.queda ? seccion("Cómo debe quedar", `<p>${esc(p.queda)}</p>`) : ""}
-      ${mal.length ? seccion("Si quedó mal", lista("ul", mal)) : ""}
-      ${p.porque ? seccion("Por qué", `<p>${esc(p.porque)}</p>`) : ""}
-    </div>
+    ${dibujosHtml}
+    <div class="armado-textos">${textosInner}</div>
   </div>
 </article>`;
   }
@@ -2769,8 +5473,10 @@ if (typeof module !== "undefined") module.exports = Armado;
     titulo.focus({ preventScroll: true });
   }
 
-  function montarPasos(contenedor, cual, pasos, irA) {
+  function montarPasos(contenedor, cual, pasos, irA, opts) {
+    const { receta, metal, d, taller3d, pasoInicial } = opts || {};
     const total = pasos.length;
+    const tiene3d = p => (cual === "armar" || cual === "preparar") && taller3d && typeof Pasos3D !== "undefined" && Pasos3D.tiene(p.id, d);
     contenedor.innerHTML = `<div class="armado-cuerpo">
   <header class="armado-cabeza">
     <h1 class="armado-titulo">${TITULO[cual]}</h1>
@@ -2778,7 +5484,7 @@ if (typeof module !== "undefined") module.exports = Armado;
     <nav class="armado-saltos" aria-label="Ir a un paso">${pasos.map((p, i) =>
       `<button type="button" class="armado-salto" aria-label="${esc(`Paso ${i + 1}: ${p.titulo}`)}"></button>`).join("")}</nav>
   </header>
-  ${pasos.map(pasoHtml).join("")}
+  ${pasos.map((p, i) => pasoHtml(p, i, tiene3d(p))).join("")}
   <div class="armado-pie">
     <button type="button" class="btn-principal" data-accion="listo"></button>
     <button type="button" class="btn-secundario" data-accion="anterior">Paso anterior</button>
@@ -2787,11 +5493,18 @@ if (typeof module !== "undefined") module.exports = Armado;
 </div>`;
     const articulos = [...contenedor.querySelectorAll(".paso-armado")];
     const saltos = [...contenedor.querySelectorAll(".armado-salto")];
+    const pie = contenedor.querySelector(".armado-pie");
     const listo = contenedor.querySelector('[data-accion="listo"]');
     const anterior = contenedor.querySelector('[data-accion="anterior"]');
     let actual = 0;
 
+    const completarPaso = () => {
+      marcar(pasos[actual].id, true);
+      if (actual === total - 1) irA(FINAL[cual].destino); else mostrar(actual + 1);
+    };
+
     const mostrar = i => {
+      if (typeof Pasos3D !== "undefined" && Pasos3D.destruir) Pasos3D.destruir();
       actual = i;
       const hechos = leer();
       articulos.forEach((a, j) => { a.hidden = j !== i; });
@@ -2805,20 +5518,57 @@ if (typeof module !== "undefined") module.exports = Armado;
       contenedor.querySelector(".armado-cuenta").textContent = `Paso ${i + 1} de ${total}`;
       listo.textContent = i === total - 1 ? FINAL[cual].boton : "Listo, siguiente paso";
       anterior.hidden = i === 0;
+
+      const p = pasos[i];
+      let activo3d = false;
+      const cuerpo = contenedor.querySelector(".armado-cuerpo");
+      cuerpo.classList.toggle("con-visor", Boolean(tiene3d(p)));
+      if (tiene3d(p)) {
+        contenedor.querySelector(".armado-cuenta").textContent =
+          `Paso ${i + 1} de ${total} · ${p.titulo}${p.ayuda ? " · entre dos personas" : ""}`;
+        const fila = contenedor.querySelector(".armado-saltos");
+        fila.scrollLeft = saltos[i].offsetLeft - fila.offsetLeft - fila.clientWidth / 2;
+      }
+      if (tiene3d(p)) {
+        const slot = articulos[i].querySelector(".pasos3d-slot");
+        const det = articulos[i].querySelector(".pasos3d-detalles");
+        if (slot) {
+          activo3d = Pasos3D.montar(slot, {
+            id: p.id,
+            receta,
+            metal,
+            d,
+            taller3d,
+            alTerminar: completarPaso,
+            alAnterior: i > 0 ? () => mostrar(i - 1) : null,
+            alImprimir: () => window.print(),
+          });
+          if (!activo3d) {
+            cuerpo.classList.remove("con-visor");
+            contenedor.querySelector(".armado-cuenta").textContent = `Paso ${i + 1} de ${total}`;
+            if (det) det.open = true;
+          }
+        }
+      }
+      // En pasos con visor 3D no se repiten los botones de paso a la vista
+      listo.hidden = activo3d;
+      anterior.hidden = activo3d || i === 0;
+      pie.classList.toggle("solo-imprimir", activo3d);
       enfocar(contenedor, articulos[i].querySelector(".armado-titulo-paso"));
     };
 
     saltos.forEach((b, j) => b.addEventListener("click", () => mostrar(j)));
-    listo.addEventListener("click", () => {
-      marcar(pasos[actual].id, true);
-      if (actual === total - 1) irA(FINAL[cual].destino); else mostrar(actual + 1);
-    });
+    listo.addEventListener("click", completarPaso);
     anterior.addEventListener("click", () => mostrar(actual - 1));
     contenedor.querySelector('[data-accion="imprimir"]').addEventListener("click", () => window.print());
 
-    const hechos = leer();
-    const primero = pasos.findIndex(p => !hechos[p.id]);
-    mostrar(primero < 0 ? 0 : primero);
+    let inicial = -1;
+    if (pasoInicial) inicial = pasos.findIndex(p => p.id === pasoInicial);
+    if (inicial < 0) {
+      const hechos = leer();
+      inicial = pasos.findIndex(p => !hechos[p.id]);
+    }
+    mostrar(inicial < 0 ? 0 : inicial);
   }
 
   function montarTerminado(contenedor, t, irA) {
@@ -2850,11 +5600,11 @@ if (typeof module !== "undefined") module.exports = Armado;
   }
 
   // El contenedor tiene que estar visible: si no, el foco no se mueve
-  Armado.montar = function (contenedor, { cual, receta, metal, d, irA, tonos }) {
+  Armado.montar = function (contenedor, { cual, receta, metal, d, irA, tonos, taller3d, pasoInicial }) {
     if (tonos) { contenedor.style.setProperty("--tono-tapa", tonos.tapa); contenedor.style.setProperty("--tono-metal", tonos.metal); }
     const datos = Armado.pasos(receta, metal, d);
     if (cual === "terminado") montarTerminado(contenedor, datos.terminado, irA);
-    else montarPasos(contenedor, cual, datos[cual], irA);
+    else montarPasos(contenedor, cual, datos[cual], irA, { receta, metal, d, taller3d, pasoInicial });
   };
 })();
 
@@ -2870,6 +5620,7 @@ if (typeof module !== "undefined") module.exports = Armado;
     { nombre: "Roble", hex: "#c79a63", veta: true },
     { nombre: "Nogal", hex: "#7a5236", veta: true },
     { nombre: "Grafito", hex: "#4b4f52", veta: false },
+    { nombre: "Roble oscuro", hex: "#36302d", veta: true },
   ];
   const COLORES_METAL = [
     { nombre: "Negro", hex: "#1d1f21" },
@@ -2889,7 +5640,30 @@ if (typeof module !== "undefined") module.exports = Armado;
     brazo: { lado: "der", largo: 1200, fondo: 600 },
   };
   const PASOS_BRAZO = { largo: 50, fondo: 50 };
+  const TEXTO_PREVIA = "Vista previa. Las compras y los pasos todavía son del estilo sencillo, sin extras. No compres ni mandes a soldar.";
+  const EXTRAS = [
+    ["estante", "Estante de la CPU", true],
+    ["elevador", "Elevador de monitores", true],
+    ["led", "Luz LED", true],
+    ["repisaPared", "Repisa de pared con plantas", false],
+  ];
   function describirPieza(nombre) {
+    if (nombre === "Costado: X" || nombre === "Punta: X") return "La X: dos barras delgadas cruzadas, de esquina a esquina.";
+    if (nombre.startsWith("Costado: pata")) return "Pata del costado: tubo ancho de 8 × 4 cm, con la cara ancha a la vista.";
+    if (nombre.startsWith("Costado: barra")) return "Barra ancha del costado: con las dos patas forma un marco cerrado.";
+    if (nombre.startsWith("Punta: pata")) return "Pata de la punta: tubo ancho de 8 × 4 cm.";
+    if (nombre.startsWith("Punta: barra")) return "Barra ancha de la punta: cierra el marco.";
+    if (nombre.startsWith("Pata regulable")) return "Pata regulable: se enrosca para que el escritorio no baile en un piso desparejo.";
+    if (nombre.startsWith("Malla: marco")) return "Marco de la malla: barras delgadas de metal.";
+    if (nombre.startsWith("Malla de rombos")) return "Malla de metal con rombos: tapa los cables que pasan por detrás.";
+    if (nombre.startsWith("Soporte del estante")) return "Soporte del estante de la CPU: barras soldadas al marco.";
+    if (nombre === "Estante de la CPU") return "Estante de la CPU: tabla de melamina que la levanta del piso.";
+    if (nombre === "CPU") return "Tu CPU DeepCool CG530: 28,5 cm de ancho, 44 de fondo y 39,9 de alto.";
+    if (nombre === "Elevador de monitores") return "Elevador: tabla que sube tus monitores 12 cm.";
+    if (nombre === "Elevador: apoyo") return "Apoyo del elevador: hay cuatro para que la tabla no se hunda.";
+    if (nombre === "Luz LED") return "Tira de luz cálida: alumbra suave la pared, sin parpadear.";
+    if (nombre === "Repisa de pared") return "Repisa en la pared, encima de los monitores.";
+    if (nombre === "Repisa de pared: escuadra") return "Escuadra: la pieza en forma de L que sostiene la repisa en la pared.";
     if (nombre.startsWith("Brazo: travesaño de unión")) return "Aquí el brazo se atornilla al escritorio con 2 pernos.";
     if (nombre.startsWith("Brazo: travesaño")) return "Barra del brazo: sostiene la tapa de la parte corta.";
     if (nombre.startsWith("Brazo: barra")) return "Barra larga del brazo: une la punta con la parte que se atornilla al escritorio.";
@@ -2925,7 +5699,8 @@ if (typeof module !== "undefined") module.exports = Armado;
       pasacables: { ...RECETA_BASE.pasacables },
       brazo: { ...RECETA_BASE.brazo },
     };
-    let metal = "Negro";
+    let metal = "Negro", estilo = "x", colorX = "Roble oscuro";
+    const extras = Object.fromEntries(EXTRAS.map(([k, , puesto]) => [k, puesto]));
     try {
       const guardado = JSON.parse(localStorage.getItem(CLAVE_STORAGE) || "null");
       if (guardado && typeof guardado === "object") {
@@ -2941,6 +5716,9 @@ if (typeof module !== "undefined") module.exports = Armado;
         if (guardado.metal && COLORES_METAL.some(c => c.nombre === guardado.metal.color)) {
           metal = guardado.metal.color;
         }
+        if (guardado.estilo === "sencillo") estilo = "sencillo";
+        if (COLORES_TAPA.some(c => c.nombre === guardado.colorX)) colorX = guardado.colorX;
+        EXTRAS.forEach(([k]) => { if (typeof (guardado.extras || {})[k] === "boolean") extras[k] = guardado.extras[k]; });
         // Guardado sin "brazo" (versión vieja) = brazo por defecto; null = recto.
         if (!("brazo" in guardado)) {
           receta.brazo = { ...RECETA_BASE.brazo };
@@ -2961,7 +5739,8 @@ if (typeof module !== "undefined") module.exports = Armado;
     }
     receta.bandeja = true;
     receta.pasacables.cantidad = receta.brazo ? 3 : 2;
-    return { receta, metal };
+    if (location.hash === "#estilo-x") estilo = "x";
+    return { receta, metal, estilo, colorX, extras };
   }
 
   function guardarEstado() {
@@ -2969,11 +5748,19 @@ if (typeof module !== "undefined") module.exports = Armado;
       localStorage.setItem(CLAVE_STORAGE, JSON.stringify({
         ...estado.receta,
         metal: { color: estado.metal },
+        estilo: estado.estilo,
+        colorX: estado.colorX,
+        extras: estado.extras,
       }));
     } catch (_) {}
   }
 
   const estado = cargarEstado();
+  const conX = () => estado.estilo === "x";
+  const enPrevia = () => conX() || Object.values(estado.extras).some(Boolean);
+  const colorActivo = () => (conX() ? estado.colorX : estado.receta.material.color);
+  const opciones = () => ({ estiloX: conX(), ...estado.extras });
+  let piezasVista = [];
   const vista = {
     tapaArriba: false,
     progresoTapa: 0,
@@ -3011,6 +5798,7 @@ if (typeof module !== "undefined") module.exports = Armado;
     const on = vista.verCables;
     grupoPared.visible = !on;
     grupoPared2.visible = !on && Boolean(estado.receta.brazo);
+    grupoEnPared.visible = !on;
     if (sillaRef) sillaRef.visible = !on && !vista.sinSilla;
     if (matTapaRef) {
       matTapaRef.transparent = on;
@@ -3085,8 +5873,8 @@ if (typeof module !== "undefined") module.exports = Armado;
   const scene = new THREE.Scene();
   scene.background = colorLineal("#c3cec9");
 
-  function crearEntorno() {
-    const pmrem = new THREE.PMREMGenerator(renderer);
+  function crearEntorno(r, s) {
+    const pmrem = new THREE.PMREMGenerator(r);
     pmrem.compileEquirectangularShader();
     const envScene = new THREE.Scene();
     envScene.background = colorLineal("#d8e0dd");
@@ -3118,10 +5906,10 @@ if (typeof module !== "undefined") module.exports = Armado;
     techo.position.set(0.5, 5.9, 0.5);
     envScene.add(techo);
     const envRT = pmrem.fromScene(envScene, 0.04);
-    scene.environment = envRT.texture;
+    s.environment = envRT.texture;
     pmrem.dispose();
   }
-  crearEntorno();
+  crearEntorno(renderer, scene);
 
   const sol = new THREE.DirectionalLight(0xfff1dc, 1.35);
   sol.position.set(-2.6, 3.8, 2.8);
@@ -3300,6 +6088,8 @@ if (typeof module !== "undefined") module.exports = Armado;
   scene.add(grupoPared);
   const grupoPared2 = new THREE.Group();
   scene.add(grupoPared2);
+  const grupoEnPared = new THREE.Group();
+  scene.add(grupoEnPared);
   const grupoMarco = new THREE.Group();
   const grupoTapa = new THREE.Group();
   const grupoCosasTapa = new THREE.Group();
@@ -3368,10 +6158,10 @@ if (typeof module !== "undefined") module.exports = Armado;
     return g;
   }
 
-  function geometriaOreja(sx, sy, sz) {
+  function geometriaOreja(sx, sy, sz, radioAgujero = 0.004) {
     const s = formaRectanguloRedondo(sx, sz, 0.003);
     const agujero = new THREE.Path();
-    agujero.absarc(0, 0, 0.004, 0, Math.PI * 2, true);
+    agujero.absarc(0, 0, radioAgujero, 0, Math.PI * 2, true);
     s.holes.push(agujero);
     const g = new THREE.ExtrudeGeometry(s, { depth: sy, bevelEnabled: false, curveSegments: 10 });
     g.rotateX(-Math.PI / 2);
@@ -3446,11 +6236,102 @@ if (typeof module !== "undefined") module.exports = Armado;
     uv.needsUpdate = true;
   }
 
+  function crearTexturaRombos() {
+    const c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, 64, 64);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(32, 0); ctx.lineTo(64, 32); ctx.lineTo(32, 64); ctx.lineTo(0, 32); ctx.closePath();
+    ctx.stroke();
+    const tex = configurarTextura(c, 1, 1);
+    tex.encoding = THREE.LinearEncoding;
+    return tex;
+  }
+  // Resplandor cálido sobre la pared: fuerte en la tira y se apaga hacia arriba, abajo y las puntas.
+  function crearTexturaResplandor() {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 128;
+    const ctx = c.getContext("2d");
+    const img = ctx.createImageData(256, 128);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 256; x++) {
+      const v = Math.exp(-Math.pow((y - 64) / 30, 2)) * Math.min(1, x / 40, (255 - x) / 40);
+      img.data.set([255, 176, 84, Math.round(215 * v)], (y * 256 + x) * 4);
+    }
+    ctx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  // Lo que agrega la vista previa (estilo con X y extras). La CPU, el NAS y los monitores van con «mis cosas».
+  function dibujarNuevas(lista, matMetal, matGoma) {
+    const { ancho: A, profundidad: P } = estado.receta.dimensiones;
+    const infoTapa = COLORES_TAPA.find(c => c.nombre === colorActivo()) || COLORES_TAPA[1];
+    const matMadera = new THREE.MeshStandardMaterial({ map: crearTexturaTapa(infoTapa), roughness: 0.58, metalness: 0.02 });
+    const matEscuadra = new THREE.MeshStandardMaterial({ color: colorLineal(colorHex(COLORES_METAL, estado.metal)), roughness: 0.55, metalness: 0.35 });
+    const poner = (grupo, geom, mat, x, y, z, nombre) => {
+      const m = new THREE.Mesh(geom, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.userData.nombre = nombre;
+      interactivos.push(m);
+      grupo.add(m);
+      return m;
+    };
+    const punto = q => new THREE.Vector3((q[0] - A / 2) / 1000, q[2] / 1000, (P / 2 - q[1]) / 1000);
+
+    lista.forEach(p => {
+      if (p.puntos) {
+        const a = punto(p.puntos[0]), b = punto(p.puntos[1]);
+        const m = poner(grupoMarco, new THREE.BoxGeometry(p.grosor / 1000, p.grosor / 1000, a.distanceTo(b)), matMetal, 0, 0, 0, p.nombre);
+        m.position.copy(a).add(b).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), b.clone().sub(a).normalize());
+        return;
+      }
+      if (p.cosa) return;
+      const [dx, dy, dz] = p.dim.map(v => v / 1000);
+      const cx = (p.pos[0] + p.dim[0] / 2 - A / 2) / 1000;
+      const cy = (p.pos[2] + p.dim[2] / 2) / 1000;
+      const cz = (P / 2 - (p.pos[1] + p.dim[1] / 2)) / 1000;
+      const grupo = /^(Elevador|Luz LED)/.test(p.nombre) ? grupoTapa : /^Repisa de pared/.test(p.nombre) ? grupoEnPared : grupoMarco;
+      if (p.material === "metal") poner(grupo, geometriaTubo(dx, dz, dy), matMetal, cx, cy, cz, p.nombre);
+      else if (p.material === "goma") {
+        poner(grupo, new THREE.CylinderGeometry(dx / 2 * 0.95, dx / 2 * 1.08, dz, 18), matGoma, cx, cy, cz, p.nombre);
+      } else if (p.material === "malla") {
+        const tex = crearTexturaRombos();
+        tex.repeat.set(dx / 0.042, dz / 0.028);
+        const mat = new THREE.MeshStandardMaterial({ color: colorLineal(colorHex(COLORES_METAL, estado.metal)), alphaMap: tex,
+          alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.45 });
+        poner(grupo, new THREE.PlaneGeometry(dx, dz), mat, cx, cy, cz, p.nombre).castShadow = false;
+      } else if (p.material === "melamina") poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matMadera, cx, cy, cz, p.nombre);
+      else if (p.material === "escuadra") poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matEscuadra, cx, cy, cz, p.nombre);
+      else if (p.material === "luz") {
+        const matLuz = new THREE.MeshBasicMaterial({ color: 0xffc978, toneMapped: false });
+        poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matLuz, cx, cy, cz, p.nombre).castShadow = false;
+        const brillo = new THREE.Mesh(new THREE.PlaneGeometry(dx + 0.24, 0.5),
+          new THREE.MeshBasicMaterial({ map: crearTexturaResplandor(), transparent: true, depthWrite: false, toneMapped: false }));
+        brillo.position.set(cx, cy + 0.02, -P / 2000 - 0.0135);
+        grupoEnPared.add(brillo);
+        for (const k of [-0.3, 0.3]) {
+          const luz = new THREE.PointLight(0xffa850, 0.22, 0.9, 2);
+          luz.position.set(cx + k * dx, cy, cz - 0.05);
+          grupo.add(luz);
+        }
+      }
+    });
+  }
+
   function construirEscritorio(d) {
     const nombreSel = vista.seleccion;
     limpiarSeleccion();
     limpiarGrupo(grupoMarco);
     limpiarGrupo(grupoPared2);
+    limpiarGrupo(grupoEnPared);
     const hijosTapa = grupoTapa.children.filter(c => c !== grupoCosasTapa);
     hijosTapa.forEach(h => {
       grupoTapa.remove(h);
@@ -3481,7 +6362,10 @@ if (typeof module !== "undefined") module.exports = Armado;
       metalness: 0.12,
     });
 
-    d.piezas.forEach(p => {
+    piezasVista = EstiloX.piezas(estado.receta, d, opciones());
+    dibujarNuevas(piezasVista.filter(p => p.nuevo), matMetal, matGoma);
+
+    piezasVista.filter(p => !p.nuevo).forEach(p => {
       if (p.nombre.startsWith("Tapa") || p.nombre.startsWith("Brazo: tapa")) return;
       if (p.nombre === "Brazo: repisa" || p.nombre === "Bandeja de cables") return;
       const [px, py, pz] = p.pos, [dx, dy, dz] = p.dim;
@@ -3509,7 +6393,7 @@ if (typeof module !== "undefined") module.exports = Armado;
       }
     });
 
-    const infoTapa = COLORES_TAPA.find(c => c.nombre === estado.receta.material.color) || COLORES_TAPA[1];
+    const infoTapa = COLORES_TAPA.find(c => c.nombre === colorActivo()) || COLORES_TAPA[1];
     const texTapa = crearTexturaTapa(infoTapa);
     const matTapa = new THREE.MeshStandardMaterial({
       map: texTapa,
@@ -3712,7 +6596,9 @@ if (typeof module !== "undefined") module.exports = Armado;
     // Puntos de la bajada por el costado de la silla hasta la bandeja.
     const xi = sLado * (A / 2 - 65) / 1000;          // junto a la barra lateral y la pata
     const yB = d.libre.alto / 1000 - 0.005;          // bajo los tubos de arriba
-    const zAtras = -(P / 2 - 70) / 1000;
+    const zAtras = -(P / 2 - (conX() ? 32 : 70)) / 1000;   // con malla, los cables bajan por detrás de ella
+    const cpu = piezasVista.find(p => p.nombre === "CPU");
+    const yCPU = cpu.pos[2] / 1000, altoCPU = EstiloX.CPU.alto / 1000, fondoCPU = EstiloX.CPU.fondo / 1000;
     const yU = yTop - d.espesorTapa / 1000;          // cara de abajo de la tapa
     const zPared = -P / 2000 - 0.015;
     const xPunta = sLado > 0 ? bandX1 : bandX0;      // borde de la bandeja de ese costado
@@ -3737,7 +6623,7 @@ if (typeof module !== "undefined") module.exports = Armado;
     // Monitores: se corren juntos (con L), cada uno a su pasacables.
     const zLat = zMon + dzLat;
     for (const [mx, mz] of [[xc, zMon], [xc - offsetLatX, zLat], [xc + offsetLatX, zLat]]) {
-      cableABandeja([mx, yT, mz - 0.07], masCerca(pasPrin, mx, mz));
+      cableABandeja([mx, estado.extras.elevador ? yT + 0.12 : yT, mz - 0.07], masCerca(pasPrin, mx, mz));
     }
 
     // Nombres que se leen en "Ver los cables".
@@ -3757,8 +6643,9 @@ if (typeof module !== "undefined") module.exports = Armado;
 
     // Torre: sale por atrás, sube y entra por la punta más cercana de la bandeja.
     const xPuntaT = xTorre < 0 ? bandX0 + 0.05 : bandX1 - 0.05;
-    cable([[xTorre, 0.4, zTorre - 0.24], [xTorre, 0.4, zAtras - 0.02], [xTorre, yB, zAtras - 0.02], [xPuntaT, yB, zAtras - 0.02], [xPuntaT, bandY + 0.02, zReg]], 0.003, grupoCosasPiso);
-    nombrar("Torre", xTorre, 0.25, zTorre - 0.24);
+    const zCola = zTorre - fondoCPU / 2, yCola = yCPU + altoCPU - 0.06;
+    cable([[xTorre, yCola, zCola], [xTorre, yCola, zAtras - 0.02], [xTorre, yB, zAtras - 0.02], [xPuntaT, yB, zAtras - 0.02], [xPuntaT, bandY + 0.02, zReg]], 0.003, grupoCosasPiso);
+    nombrar("CPU", xTorre, yCPU + 0.25, zCola);
 
     // Micrófono: con L baja por el costado directo a la torre, que está justo debajo; con recto va al agujero más cercano.
     const xMic = L ? -s * (anchoM / 2 - 0.14) : Math.max(-0.62, -anchoM / 2 + 0.14);
@@ -3766,11 +6653,11 @@ if (typeof module !== "undefined") module.exports = Armado;
     if (L) {
       const xb = -s * (anchoM / 2 + 0.004);
       cable([[xMic - s * 0.06, yT, zMic], [xb, yT, zMic], [xb, yU - 0.005, zMic]], 0.0025, grupoCosasTapa);
-      cable([[xb, yU - 0.005, zMic], [xb, yB, zMic], [xTorre, yB, zMic], [xTorre, 0.48, 0.1]], 0.0025, grupoCosasPiso);
+      cable([[xb, yU - 0.005, zMic], [xb, yB, zMic], [xTorre, yB, zMic], [xTorre, yCPU + altoCPU, zTorre]], 0.0025, grupoCosasPiso);
     } else {
       cableABandeja([xMic, yT, zMic - 0.06], masCerca(pasPrin, xMic, zMic));
     }
-    nombrar(L ? "Micrófono: va a la torre" : "Micrófono", xMic, yTop + 0.24, zMic);
+    nombrar(L ? "Micrófono: va a la CPU" : "Micrófono", xMic, yTop + 0.24, zMic);
 
     // Portátil y router.
     const xLap = L ? s * (anchoM / 2 - Fm / 2) : Math.min(0.64, anchoM / 2 - 0.24);
@@ -3827,7 +6714,7 @@ if (typeof module !== "undefined") module.exports = Armado;
       zN = (P / 2 - (rep.pos[1] + rep.dim[1] / 2)) / 1000;
       yN = (rep.pos[2] + rep.dim[2]) / 1000 + 0.085;
     } else {
-      xN = xTorre - 0.25;
+      xN = xTorre + (xTorre < 0 ? 0.3 : -0.3);
       zN = zTorre;
       yN = 0.085;
     }
@@ -3914,6 +6801,34 @@ if (typeof module !== "undefined") module.exports = Armado;
     monDer.position.set(xc + offsetLatX * (escalaAncho < 1 ? 0.92 : 1), yTop, zMon + dzLat);
     monDer.rotation.y = -ang;
     grupoCosasTapa.add(monDer);
+
+    // Con el elevador, los tres monitores suben encima.
+    const bases = piezasVista.filter(p => p.nombre === "Monitor (base)");
+    bases.forEach((p, i) => {
+      const g = [monCentro, monIzq, monDer][i], giro = p.giro || 0;
+      g.position.set((p.pos[0] + p.dim[0] / 2 - A / 2) / 1000 + 0.02 * Math.sin(giro), p.pos[2] / 1000,
+        (P / 2 - (p.pos[1] + p.dim[1] / 2)) / 1000 + 0.02 * Math.cos(giro));
+    });
+
+    // Plantas de la repisa de pared.
+    const matMaceta = new THREE.MeshStandardMaterial({ color: colorLineal("#b9694a"), roughness: 0.8 });
+    const matHoja = new THREE.MeshStandardMaterial({ color: colorLineal("#3f7a4a"), roughness: 0.7 });
+    piezasVista.filter(p => p.nombre === "Planta").forEach(p => {
+      const x = (p.pos[0] + 45 - A / 2) / 1000, z = (P / 2 - (p.pos[1] + 45)) / 1000, y = p.pos[2] / 1000;
+      const maceta = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.033, 0.075, 18), matMaceta);
+      maceta.position.set(x, y + 0.0375, z);
+      maceta.castShadow = true;
+      grupoEnPared.add(maceta);
+      for (let i = 0; i < 9; i++) {
+        const hoja = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), matHoja);
+        const a = i * 2.4, r = 0.012 + (i % 3) * 0.012;
+        hoja.scale.set(0.45, 1.5, 0.2);
+        hoja.position.set(x + Math.cos(a) * r, y + 0.105 + (i % 4) * 0.014, z + Math.sin(a) * r);
+        hoja.rotation.set(Math.sin(a) * 0.6, a, Math.cos(a) * 0.6);
+        hoja.castShadow = true;
+        grupoEnPared.add(hoja);
+      }
+    });
 
     // Teclado
     const zTeclado = Math.min(fondoM / 2 - 0.16, 0.17);
@@ -4018,35 +6933,36 @@ if (typeof module !== "undefined") module.exports = Armado;
       Math.min(fondoM / 2 - 0.14, 0.18)
     );
     grupoCosasTapa.add(micro);
+    // La CPU DeepCool CG530 en el piso o en su estante (la posición sale de EstiloX).
+    const cpu = piezasVista.find(p => p.nombre === "CPU");
+    const cw = EstiloX.CPU.ancho / 1000, cf = EstiloX.CPU.fondo / 1000, ch = EstiloX.CPU.alto / 1000;
+    const xTorre = (cpu.pos[0] + cpu.dim[0] / 2 - A / 2) / 1000;
+    const zTorre = (P / 2 - (cpu.pos[1] + cpu.dim[1] / 2)) / 1000;
+    const yCPU = cpu.pos[2] / 1000;
+    const haciaCentro = xTorre < 0 ? 1 : -1;   // el vidrio del costado mira hacia donde te sientas
     const torre = new THREE.Group();
-    const tCuerpo = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.46, 0.48), matOscuro);
-    tCuerpo.position.set(0, 0.25, 0);
+    const tCuerpo = new THREE.Mesh(new THREE.BoxGeometry(cw - 0.008, ch - 0.012, cf - 0.008), matOscuro);
+    tCuerpo.position.set(0, 0.012 + (ch - 0.012) / 2, 0);
     tCuerpo.castShadow = true; tCuerpo.receiveShadow = true;
     torre.add(tCuerpo);
-    const tFrente = new THREE.Mesh(
-      new THREE.BoxGeometry(0.21, 0.42, 0.012),
-      new THREE.MeshStandardMaterial({ color: colorLineal("#30363b"), roughness: 0.65, metalness: 0.35 })
-    );
-    tFrente.position.set(0, 0.25, 0.241);
+    const matVidrio = new THREE.MeshStandardMaterial({ color: colorLineal("#2b4048"), roughness: 0.08, metalness: 0.8 });
+    const tFrente = new THREE.Mesh(new THREE.BoxGeometry(cw - 0.03, ch - 0.045, 0.006), matVidrio);
+    tFrente.position.set(0, 0.012 + (ch - 0.012) / 2, cf / 2 - 0.003);
     torre.add(tFrente);
     const tLed = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: 0x7fd1c4 }));
-    tLed.position.set(0.06, 0.445, 0.248);
+    tLed.position.set(0.07, ch - 0.011, cf / 2 + 0.001);
     torre.add(tLed);
-    const tVidrio = new THREE.Mesh(
-      new THREE.BoxGeometry(0.008, 0.39, 0.40),
-      new THREE.MeshStandardMaterial({ color: colorLineal("#182024"), roughness: 0.12, metalness: 0.72 })
-    );
-    tVidrio.position.set(-0.116, 0.255, 0);
+    const tVidrio = new THREE.Mesh(new THREE.BoxGeometry(0.006, ch - 0.045, cf - 0.035), matVidrio);
+    tVidrio.position.set(haciaCentro * (cw / 2 - 0.003), 0.012 + (ch - 0.012) / 2, 0);
     torre.add(tVidrio);
-    for (const [fx, fz] of [[-0.085, -0.19], [0.085, -0.19], [-0.085, 0.19], [0.085, 0.19]]) {
-      const pataT = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 12), matRueda);
-      pataT.position.set(fx, 0.01, fz);
+    for (const [fx, fz] of [[-0.105, -0.17], [0.105, -0.17], [-0.105, 0.17], [0.105, 0.17]]) {
+      const pataT = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 12), matRueda);
+      pataT.position.set(fx, 0.006, fz);
       torre.add(pataT);
     }
-    const maxTorreX = anchoM / 2 - 0.06 - 0.115 - 0.06;
-    const zTorre = Math.max(-fondoM / 2 + 0.32, -0.04);
-    const xTorre = L ? -s * (anchoM / 2 - 0.235) : Math.max(0.18, maxTorreX);
-    torre.position.set(xTorre, 0, zTorre);
+    torre.position.set(xTorre, yCPU, zTorre);
+    torre.children.forEach(m => { m.userData.nombre = "CPU"; });
+    interactivos.push(tCuerpo, tFrente, tVidrio);
     grupoCosasPiso.add(torre);
 
     const silla = new THREE.Group();
@@ -4098,7 +7014,9 @@ if (typeof module !== "undefined") module.exports = Armado;
     grupoCosasPiso.add(silla);
     sillaRef = silla;
 
-    construirNasRouterCables({ A, P, L, s, xc, anchoM, fondoM, yTop, zTorre, xTorre, offsetLatX, zMon, dzLat, Fm, Bm, matOscuro });
+    const conElevador = bases.length > 0;
+    construirNasRouterCables({ A, P, L, s, xc, anchoM, fondoM, yTop, zTorre, xTorre, offsetLatX,
+      zMon: conElevador ? monCentro.position.z : zMon, dzLat: conElevador ? monIzq.position.z - monCentro.position.z : dzLat, Fm, Bm, matOscuro });
 
     grupoCosasTapa.visible = vista.mostrarCosas;
     grupoCosasPiso.visible = vista.mostrarCosas;
@@ -4237,7 +7155,7 @@ if (typeof module !== "undefined") module.exports = Armado;
   function calcularRadioEncaje(theta, phi) {
     const { ancho: A, profundidad: P, alto: H } = estado.receta.dimensiones;
     const largoB = esL() ? estado.receta.brazo.largo : 0;
-    const w = A / 1000 + 0.36, d = (P + largoB) / 1000 + 0.36, h = H / 1000 + (vista.mostrarCosas ? 0.52 : 0.14);
+    const w = A / 1000 + 0.36, d = (P + largoB) / 1000 + 0.36, h = H / 1000 + (vista.mostrarCosas ? 0.52 : 0.14) + (estado.extras.repisaPared ? 0.3 : estado.extras.elevador ? 0.08 : 0);
     const aspect = Math.max(0.45, camera.aspect || 1);
     const vFov = (camera.fov * Math.PI) / 180;
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
@@ -4496,7 +7414,7 @@ if (typeof module !== "undefined") module.exports = Armado;
       $("dato-peso").textContent = `Pesa unos ${kgTotal} kg vacío: se levanta entre dos personas, no se arrastra.`;
       $("dato-pared").hidden = true;
     }
-    $("dato-cosas").textContent = "Tus cosas están a tamaño real: monitor de 27 pulgadas, dos de 24, portátil, micrófono, torre, NAS y router. El tamaño del NAS y del router es aproximado.";
+    $("dato-cosas").textContent = "Tus cosas están a tamaño real: monitor de 27 pulgadas, dos de 24, portátil, micrófono, CPU, NAS y router. El tamaño del NAS y del router es aproximado.";
     $("dato-bandeja").textContent = "Todo se enchufa en la bandeja de metal que cuelga debajo de la tapa. A la pared va un solo cable.";
     const libreAltoCm = Math.round(d.libre.alto / 10);
     const libreAnchoCm = Math.round(d.libre.ancho / 10);
@@ -4508,11 +7426,35 @@ if (typeof module !== "undefined") module.exports = Armado;
     }
   }
 
+  function actualizarPrevia(d) {
+    document.querySelectorAll('input[name="estilo"]').forEach(r => { r.checked = r.value === estado.estilo; });
+    document.querySelectorAll('input[name="color-tapa"]').forEach(r => { r.checked = r.value === colorActivo(); });
+    EXTRAS.forEach(([k, texto]) => {
+      const b = $("extra-" + k), puesto = estado.extras[k];
+      b.setAttribute("aria-pressed", String(puesto));
+      b.firstChild.textContent = texto;
+      b.lastChild.textContent = puesto ? "Quitar" : "Poner";
+    });
+    const aviso = $("aviso-previa-panel");
+    aviso.textContent = TEXTO_PREVIA;
+    aviso.hidden = !enPrevia();
+    const huecos = [];
+    if (estado.extras.estante) {
+      const lista = EstiloX.piezas(estado.receta, d, opciones());
+      const libre = EstiloX.rodillas(estado.receta, lista).ancho, aire = EstiloX.aireSobreCPU(lista);
+      if (libre < 700) huecos.push(`Con estas medidas, el estante te deja ${Math.floor(libre / 10)} cm de ancho para las rodillas: es poco.`);
+      if (aire < 80) huecos.push(`Con este alto, a la CPU le quedan ${Math.floor(aire / 10)} cm de aire arriba: es poco.`);
+    }
+    $("aviso-huecos").textContent = huecos.join(" ");
+    $("aviso-huecos").hidden = !huecos.length;
+  }
+
   function actualizarTodo(reencuadrar) {
     estado.receta.bandeja = true;
     estado.receta.pasacables.cantidad = esL() ? 3 : 2;
     ultimoDespiece = MotorMetal.despiece(estado.receta);
     actualizarPanel(ultimoDespiece);
+    actualizarPrevia(ultimoDespiece);
     construirEscritorio(ultimoDespiece);
     construirCosas();
     construirMedidas();
@@ -4588,12 +7530,30 @@ if (typeof module !== "undefined") module.exports = Armado;
   });
 
   crearMuestras($("muestras-tapa"), "color-tapa", COLORES_TAPA, estado.receta.material.color, nombre => {
-    estado.receta.material.color = nombre;
+    if (conX()) estado.colorX = nombre; else estado.receta.material.color = nombre;
     actualizarTodo(false);
   });
   crearMuestras($("muestras-metal"), "color-metal", COLORES_METAL, estado.metal, nombre => {
     estado.metal = nombre;
     actualizarTodo(false);
+  });
+
+  document.querySelectorAll('input[name="estilo"]').forEach(r => {
+    r.addEventListener("change", () => { if (r.checked) { estado.estilo = r.value; actualizarTodo(false); } });
+  });
+  EXTRAS.forEach(([k]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn-visor";
+    b.id = "extra-" + k;
+    b.append(document.createElement("span"), document.createElement("span"));
+    b.addEventListener("click", () => {
+      estado.extras[k] = !estado.extras[k];
+      salirCables();
+      actualizarTodo(false);
+      irVistaInicial();
+    });
+    $("botones-extras").appendChild(b);
   });
 
   // "De costado" con L: desde el lado SIN brazo.
@@ -4672,8 +7632,23 @@ if (typeof module !== "undefined") module.exports = Armado;
   const elMueble = document.querySelector(".contenido");
   const PANTALLAS = ["mueble", "comprar", "preparar", "armar", "terminado"];
   let pantalla = "mueble";
-  function irA(nombre) {
-    if (nombre === pantalla) return;
+  const taller3d = {
+    geometriaTubo,
+    geometriaOreja,
+    geometriaTapa,
+    normalizarUVsTapa,
+    normalizarUVsBrazo,
+    crearTexturaTapa,
+    crearTexturaPiso,
+    colorLineal,
+    crearEntorno,
+    COLORES_TAPA,
+    COLORES_METAL,
+  };
+
+  function irA(nombre, pasoInicial) {
+    if (nombre === pantalla && !pasoInicial) return;
+    if (typeof Pasos3D !== "undefined" && Pasos3D.destruir) Pasos3D.destruir();
     pantalla = nombre;
     viendoCompras = nombre !== "mueble";
     elMueble.hidden = viendoCompras;
@@ -4681,6 +7656,9 @@ if (typeof module !== "undefined") module.exports = Armado;
     elArmado.hidden = !viendoCompras || nombre === "comprar";
     elCompras.innerHTML = "";
     elArmado.innerHTML = "";
+    const aviso = $("aviso-previa-pantalla");
+    aviso.textContent = TEXTO_PREVIA;
+    aviso.hidden = !(enPrevia() && ["comprar", "preparar", "armar"].includes(nombre));
     PANTALLAS.forEach(n => {
       const boton = $("paso-" + n), activo = n === nombre;
       boton.parentElement.classList.toggle("activo", activo);
@@ -4697,7 +7675,14 @@ if (typeof module !== "undefined") module.exports = Armado;
     else if (nombre === "comprar") {
       Compras.montar(elCompras, { ...datos, hoja: "maderera", alVolver: () => irA("mueble"), alPreparar: () => irA("preparar") });
       elCompras.scrollTop = 0;
-    } else Armado.montar(elArmado, { ...datos, cual: nombre, irA, tonos: { tapa: colorHex(COLORES_TAPA, estado.receta.material.color), metal: colorHex(COLORES_METAL, estado.metal) } });
+    } else Armado.montar(elArmado, {
+      ...datos,
+      cual: nombre,
+      pasoInicial,
+      irA,
+      taller3d,
+      tonos: { tapa: colorHex(COLORES_TAPA, estado.receta.material.color), metal: colorHex(COLORES_METAL, estado.metal) },
+    });
   }
   PANTALLAS.forEach(n => $("paso-" + n).addEventListener("click", () => irA(n)));
 
@@ -4722,12 +7707,23 @@ if (typeof module !== "undefined") module.exports = Armado;
   window.addEventListener("resize", () => ajustarTamano(false));
 
   $("btn-medidas").setAttribute("aria-pressed", String(vista.mostrarMedidas));
+  // Para las fotos de prueba: pone la cámara donde se le pida.
+  window.__mueble = {
+    camara(theta, phi, radio, x, y, z) {
+      animCam = null;
+      Object.assign(camState, { theta, phi, radio });
+      camState.target.set(x, y, z);
+      pedirCuadro();
+    },
+    sinSilla(v) { vista.sinSilla = v; aplicarVerCables(); pedirCuadro(); },
+  };
   actualizarTodo(false);
   const vistaIni = vistaDeInicio();
   camState.theta = vistaIni.theta;
   camState.phi = vistaIni.phi;
   ajustarTamano(true);
-  if (PANTALLAS.includes(location.hash.slice(1))) irA(location.hash.slice(1));
+  const [hashPantalla, hashPaso] = location.hash.slice(1).split("/");
+  if (PANTALLAS.includes(hashPantalla)) irA(hashPantalla, hashPaso);
 })();
 </script>
 </body>

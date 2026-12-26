@@ -403,8 +403,26 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
   .btn-visor { flex: none; min-height: 40px; }
   .etiqueta-cable { font-size: 12px; padding: 1px 6px; }
 }
+.aviso-previa {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border: 1px solid #b4500c;
+  border-left-width: 5px;
+  border-radius: var(--radio);
+  background: #fff3e6;
+  color: #6b2d04;
+  font-size: 14px;
+  font-weight: 700;
+}
+.aviso-previa.de-pantalla { margin: 0; border-width: 0 0 2px; border-radius: 0; flex-shrink: 0; text-align: center; }
+.botones-extras { display: flex; flex-direction: column; gap: 6px; }
+.botones-extras .btn-visor { text-align: left; display: flex; justify-content: space-between; gap: 10px; }
+.botones-extras .btn-visor span:last-child { font-weight: 700; color: var(--verde); white-space: nowrap; }
+#muestras-tapa { flex-wrap: wrap; }
+#muestras-tapa .muestra { flex: 1 1 56px; }
 __COMPRAS_CSS__
 __ARMADO_CSS__
+__PASOS3D_CSS__
 </style>
 </head>
 <body>
@@ -418,6 +436,7 @@ __ARMADO_CSS__
       <li><button type="button" class="paso" id="paso-terminado">Terminado</button></li>
     </ol>
   </nav>
+  <p class="aviso-previa de-pantalla" id="aviso-previa-pantalla" hidden></p>
   <div id="pantalla-compras" class="pantalla-compras" hidden></div>
   <div id="pantalla-armado" class="pantalla-armado" hidden></div>
 
@@ -444,6 +463,19 @@ __ARMADO_CSS__
     <aside class="panel" aria-label="Opciones de tu escritorio">
       <div class="panel-cuerpo">
         <h1>Así va a quedar tu escritorio</h1>
+        <p class="aviso-previa" id="aviso-previa-panel" hidden></p>
+        <section class="seccion" aria-label="Estilo y extras">
+          <fieldset class="muestras-grupo">
+            <legend class="seccion-titulo">Estilo</legend>
+            <div class="muestras">
+              <label class="muestra"><input type="radio" name="estilo" value="sencillo"><span>Sencillo</span></label>
+              <label class="muestra"><input type="radio" name="estilo" value="x"><span>Con X y malla</span></label>
+            </div>
+          </fieldset>
+          <h2 class="seccion-titulo">Extras</h2>
+          <div class="botones-extras" id="botones-extras"></div>
+          <p class="aviso-tope" id="aviso-huecos" hidden></p>
+        </section>
         <p class="intro">Las patas y el marco son de acero soldado: por eso no baila. La tapa, que es la tabla de arriba, va atornillada y se saca para mudarlo.</p>
 
         <section class="seccion" aria-label="Forma">
@@ -547,10 +579,12 @@ __THREE_JS__
 </script>
 <script>
 __MOTOR_METAL__
+__ESTILO_X__
 </script>
 <script>
 __COMPRAS_JS__
 __ARMADO_JS__
+__PASOS3D_JS__
 __ARMADO_PANTALLA_JS__
 </script>
 <script>
@@ -564,6 +598,7 @@ __ARMADO_PANTALLA_JS__
     { nombre: "Roble", hex: "#c79a63", veta: true },
     { nombre: "Nogal", hex: "#7a5236", veta: true },
     { nombre: "Grafito", hex: "#4b4f52", veta: false },
+    { nombre: "Roble oscuro", hex: "#36302d", veta: true },
   ];
   const COLORES_METAL = [
     { nombre: "Negro", hex: "#1d1f21" },
@@ -583,7 +618,30 @@ __ARMADO_PANTALLA_JS__
     brazo: { lado: "der", largo: 1200, fondo: 600 },
   };
   const PASOS_BRAZO = { largo: 50, fondo: 50 };
+  const TEXTO_PREVIA = "Vista previa. Las compras y los pasos todavía son del estilo sencillo, sin extras. No compres ni mandes a soldar.";
+  const EXTRAS = [
+    ["estante", "Estante de la CPU", true],
+    ["elevador", "Elevador de monitores", true],
+    ["led", "Luz LED", true],
+    ["repisaPared", "Repisa de pared con plantas", false],
+  ];
   function describirPieza(nombre) {
+    if (nombre === "Costado: X" || nombre === "Punta: X") return "La X: dos barras delgadas cruzadas, de esquina a esquina.";
+    if (nombre.startsWith("Costado: pata")) return "Pata del costado: tubo ancho de 8 × 4 cm, con la cara ancha a la vista.";
+    if (nombre.startsWith("Costado: barra")) return "Barra ancha del costado: con las dos patas forma un marco cerrado.";
+    if (nombre.startsWith("Punta: pata")) return "Pata de la punta: tubo ancho de 8 × 4 cm.";
+    if (nombre.startsWith("Punta: barra")) return "Barra ancha de la punta: cierra el marco.";
+    if (nombre.startsWith("Pata regulable")) return "Pata regulable: se enrosca para que el escritorio no baile en un piso desparejo.";
+    if (nombre.startsWith("Malla: marco")) return "Marco de la malla: barras delgadas de metal.";
+    if (nombre.startsWith("Malla de rombos")) return "Malla de metal con rombos: tapa los cables que pasan por detrás.";
+    if (nombre.startsWith("Soporte del estante")) return "Soporte del estante de la CPU: barras soldadas al marco.";
+    if (nombre === "Estante de la CPU") return "Estante de la CPU: tabla de melamina que la levanta del piso.";
+    if (nombre === "CPU") return "Tu CPU DeepCool CG530: 28,5 cm de ancho, 44 de fondo y 39,9 de alto.";
+    if (nombre === "Elevador de monitores") return "Elevador: tabla que sube tus monitores 12 cm.";
+    if (nombre === "Elevador: apoyo") return "Apoyo del elevador: hay cuatro para que la tabla no se hunda.";
+    if (nombre === "Luz LED") return "Tira de luz cálida: alumbra suave la pared, sin parpadear.";
+    if (nombre === "Repisa de pared") return "Repisa en la pared, encima de los monitores.";
+    if (nombre === "Repisa de pared: escuadra") return "Escuadra: la pieza en forma de L que sostiene la repisa en la pared.";
     if (nombre.startsWith("Brazo: travesaño de unión")) return "Aquí el brazo se atornilla al escritorio con 2 pernos.";
     if (nombre.startsWith("Brazo: travesaño")) return "Barra del brazo: sostiene la tapa de la parte corta.";
     if (nombre.startsWith("Brazo: barra")) return "Barra larga del brazo: une la punta con la parte que se atornilla al escritorio.";
@@ -619,7 +677,8 @@ __ARMADO_PANTALLA_JS__
       pasacables: { ...RECETA_BASE.pasacables },
       brazo: { ...RECETA_BASE.brazo },
     };
-    let metal = "Negro";
+    let metal = "Negro", estilo = "x", colorX = "Roble oscuro";
+    const extras = Object.fromEntries(EXTRAS.map(([k, , puesto]) => [k, puesto]));
     try {
       const guardado = JSON.parse(localStorage.getItem(CLAVE_STORAGE) || "null");
       if (guardado && typeof guardado === "object") {
@@ -635,6 +694,9 @@ __ARMADO_PANTALLA_JS__
         if (guardado.metal && COLORES_METAL.some(c => c.nombre === guardado.metal.color)) {
           metal = guardado.metal.color;
         }
+        if (guardado.estilo === "sencillo") estilo = "sencillo";
+        if (COLORES_TAPA.some(c => c.nombre === guardado.colorX)) colorX = guardado.colorX;
+        EXTRAS.forEach(([k]) => { if (typeof (guardado.extras || {})[k] === "boolean") extras[k] = guardado.extras[k]; });
         // Guardado sin "brazo" (versión vieja) = brazo por defecto; null = recto.
         if (!("brazo" in guardado)) {
           receta.brazo = { ...RECETA_BASE.brazo };
@@ -655,7 +717,8 @@ __ARMADO_PANTALLA_JS__
     }
     receta.bandeja = true;
     receta.pasacables.cantidad = receta.brazo ? 3 : 2;
-    return { receta, metal };
+    if (location.hash === "#estilo-x") estilo = "x";
+    return { receta, metal, estilo, colorX, extras };
   }
 
   function guardarEstado() {
@@ -663,11 +726,19 @@ __ARMADO_PANTALLA_JS__
       localStorage.setItem(CLAVE_STORAGE, JSON.stringify({
         ...estado.receta,
         metal: { color: estado.metal },
+        estilo: estado.estilo,
+        colorX: estado.colorX,
+        extras: estado.extras,
       }));
     } catch (_) {}
   }
 
   const estado = cargarEstado();
+  const conX = () => estado.estilo === "x";
+  const enPrevia = () => conX() || Object.values(estado.extras).some(Boolean);
+  const colorActivo = () => (conX() ? estado.colorX : estado.receta.material.color);
+  const opciones = () => ({ estiloX: conX(), ...estado.extras });
+  let piezasVista = [];
   const vista = {
     tapaArriba: false,
     progresoTapa: 0,
@@ -705,6 +776,7 @@ __ARMADO_PANTALLA_JS__
     const on = vista.verCables;
     grupoPared.visible = !on;
     grupoPared2.visible = !on && Boolean(estado.receta.brazo);
+    grupoEnPared.visible = !on;
     if (sillaRef) sillaRef.visible = !on && !vista.sinSilla;
     if (matTapaRef) {
       matTapaRef.transparent = on;
@@ -779,8 +851,8 @@ __ARMADO_PANTALLA_JS__
   const scene = new THREE.Scene();
   scene.background = colorLineal("#c3cec9");
 
-  function crearEntorno() {
-    const pmrem = new THREE.PMREMGenerator(renderer);
+  function crearEntorno(r, s) {
+    const pmrem = new THREE.PMREMGenerator(r);
     pmrem.compileEquirectangularShader();
     const envScene = new THREE.Scene();
     envScene.background = colorLineal("#d8e0dd");
@@ -812,10 +884,10 @@ __ARMADO_PANTALLA_JS__
     techo.position.set(0.5, 5.9, 0.5);
     envScene.add(techo);
     const envRT = pmrem.fromScene(envScene, 0.04);
-    scene.environment = envRT.texture;
+    s.environment = envRT.texture;
     pmrem.dispose();
   }
-  crearEntorno();
+  crearEntorno(renderer, scene);
 
   const sol = new THREE.DirectionalLight(0xfff1dc, 1.35);
   sol.position.set(-2.6, 3.8, 2.8);
@@ -994,6 +1066,8 @@ __ARMADO_PANTALLA_JS__
   scene.add(grupoPared);
   const grupoPared2 = new THREE.Group();
   scene.add(grupoPared2);
+  const grupoEnPared = new THREE.Group();
+  scene.add(grupoEnPared);
   const grupoMarco = new THREE.Group();
   const grupoTapa = new THREE.Group();
   const grupoCosasTapa = new THREE.Group();
@@ -1062,10 +1136,10 @@ __ARMADO_PANTALLA_JS__
     return g;
   }
 
-  function geometriaOreja(sx, sy, sz) {
+  function geometriaOreja(sx, sy, sz, radioAgujero = 0.004) {
     const s = formaRectanguloRedondo(sx, sz, 0.003);
     const agujero = new THREE.Path();
-    agujero.absarc(0, 0, 0.004, 0, Math.PI * 2, true);
+    agujero.absarc(0, 0, radioAgujero, 0, Math.PI * 2, true);
     s.holes.push(agujero);
     const g = new THREE.ExtrudeGeometry(s, { depth: sy, bevelEnabled: false, curveSegments: 10 });
     g.rotateX(-Math.PI / 2);
@@ -1140,11 +1214,102 @@ __ARMADO_PANTALLA_JS__
     uv.needsUpdate = true;
   }
 
+  function crearTexturaRombos() {
+    const c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, 64, 64);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(32, 0); ctx.lineTo(64, 32); ctx.lineTo(32, 64); ctx.lineTo(0, 32); ctx.closePath();
+    ctx.stroke();
+    const tex = configurarTextura(c, 1, 1);
+    tex.encoding = THREE.LinearEncoding;
+    return tex;
+  }
+  // Resplandor cálido sobre la pared: fuerte en la tira y se apaga hacia arriba, abajo y las puntas.
+  function crearTexturaResplandor() {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 128;
+    const ctx = c.getContext("2d");
+    const img = ctx.createImageData(256, 128);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 256; x++) {
+      const v = Math.exp(-Math.pow((y - 64) / 30, 2)) * Math.min(1, x / 40, (255 - x) / 40);
+      img.data.set([255, 176, 84, Math.round(215 * v)], (y * 256 + x) * 4);
+    }
+    ctx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  // Lo que agrega la vista previa (estilo con X y extras). La CPU, el NAS y los monitores van con «mis cosas».
+  function dibujarNuevas(lista, matMetal, matGoma) {
+    const { ancho: A, profundidad: P } = estado.receta.dimensiones;
+    const infoTapa = COLORES_TAPA.find(c => c.nombre === colorActivo()) || COLORES_TAPA[1];
+    const matMadera = new THREE.MeshStandardMaterial({ map: crearTexturaTapa(infoTapa), roughness: 0.58, metalness: 0.02 });
+    const matEscuadra = new THREE.MeshStandardMaterial({ color: colorLineal(colorHex(COLORES_METAL, estado.metal)), roughness: 0.55, metalness: 0.35 });
+    const poner = (grupo, geom, mat, x, y, z, nombre) => {
+      const m = new THREE.Mesh(geom, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.userData.nombre = nombre;
+      interactivos.push(m);
+      grupo.add(m);
+      return m;
+    };
+    const punto = q => new THREE.Vector3((q[0] - A / 2) / 1000, q[2] / 1000, (P / 2 - q[1]) / 1000);
+
+    lista.forEach(p => {
+      if (p.puntos) {
+        const a = punto(p.puntos[0]), b = punto(p.puntos[1]);
+        const m = poner(grupoMarco, new THREE.BoxGeometry(p.grosor / 1000, p.grosor / 1000, a.distanceTo(b)), matMetal, 0, 0, 0, p.nombre);
+        m.position.copy(a).add(b).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), b.clone().sub(a).normalize());
+        return;
+      }
+      if (p.cosa) return;
+      const [dx, dy, dz] = p.dim.map(v => v / 1000);
+      const cx = (p.pos[0] + p.dim[0] / 2 - A / 2) / 1000;
+      const cy = (p.pos[2] + p.dim[2] / 2) / 1000;
+      const cz = (P / 2 - (p.pos[1] + p.dim[1] / 2)) / 1000;
+      const grupo = /^(Elevador|Luz LED)/.test(p.nombre) ? grupoTapa : /^Repisa de pared/.test(p.nombre) ? grupoEnPared : grupoMarco;
+      if (p.material === "metal") poner(grupo, geometriaTubo(dx, dz, dy), matMetal, cx, cy, cz, p.nombre);
+      else if (p.material === "goma") {
+        poner(grupo, new THREE.CylinderGeometry(dx / 2 * 0.95, dx / 2 * 1.08, dz, 18), matGoma, cx, cy, cz, p.nombre);
+      } else if (p.material === "malla") {
+        const tex = crearTexturaRombos();
+        tex.repeat.set(dx / 0.042, dz / 0.028);
+        const mat = new THREE.MeshStandardMaterial({ color: colorLineal(colorHex(COLORES_METAL, estado.metal)), alphaMap: tex,
+          alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.45 });
+        poner(grupo, new THREE.PlaneGeometry(dx, dz), mat, cx, cy, cz, p.nombre).castShadow = false;
+      } else if (p.material === "melamina") poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matMadera, cx, cy, cz, p.nombre);
+      else if (p.material === "escuadra") poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matEscuadra, cx, cy, cz, p.nombre);
+      else if (p.material === "luz") {
+        const matLuz = new THREE.MeshBasicMaterial({ color: 0xffc978, toneMapped: false });
+        poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matLuz, cx, cy, cz, p.nombre).castShadow = false;
+        const brillo = new THREE.Mesh(new THREE.PlaneGeometry(dx + 0.24, 0.5),
+          new THREE.MeshBasicMaterial({ map: crearTexturaResplandor(), transparent: true, depthWrite: false, toneMapped: false }));
+        brillo.position.set(cx, cy + 0.02, -P / 2000 - 0.0135);
+        grupoEnPared.add(brillo);
+        for (const k of [-0.3, 0.3]) {
+          const luz = new THREE.PointLight(0xffa850, 0.22, 0.9, 2);
+          luz.position.set(cx + k * dx, cy, cz - 0.05);
+          grupo.add(luz);
+        }
+      }
+    });
+  }
+
   function construirEscritorio(d) {
     const nombreSel = vista.seleccion;
     limpiarSeleccion();
     limpiarGrupo(grupoMarco);
     limpiarGrupo(grupoPared2);
+    limpiarGrupo(grupoEnPared);
     const hijosTapa = grupoTapa.children.filter(c => c !== grupoCosasTapa);
     hijosTapa.forEach(h => {
       grupoTapa.remove(h);
@@ -1175,7 +1340,10 @@ __ARMADO_PANTALLA_JS__
       metalness: 0.12,
     });
 
-    d.piezas.forEach(p => {
+    piezasVista = EstiloX.piezas(estado.receta, d, opciones());
+    dibujarNuevas(piezasVista.filter(p => p.nuevo), matMetal, matGoma);
+
+    piezasVista.filter(p => !p.nuevo).forEach(p => {
       if (p.nombre.startsWith("Tapa") || p.nombre.startsWith("Brazo: tapa")) return;
       if (p.nombre === "Brazo: repisa" || p.nombre === "Bandeja de cables") return;
       const [px, py, pz] = p.pos, [dx, dy, dz] = p.dim;
@@ -1203,7 +1371,7 @@ __ARMADO_PANTALLA_JS__
       }
     });
 
-    const infoTapa = COLORES_TAPA.find(c => c.nombre === estado.receta.material.color) || COLORES_TAPA[1];
+    const infoTapa = COLORES_TAPA.find(c => c.nombre === colorActivo()) || COLORES_TAPA[1];
     const texTapa = crearTexturaTapa(infoTapa);
     const matTapa = new THREE.MeshStandardMaterial({
       map: texTapa,
@@ -1406,7 +1574,9 @@ __ARMADO_PANTALLA_JS__
     // Puntos de la bajada por el costado de la silla hasta la bandeja.
     const xi = sLado * (A / 2 - 65) / 1000;          // junto a la barra lateral y la pata
     const yB = d.libre.alto / 1000 - 0.005;          // bajo los tubos de arriba
-    const zAtras = -(P / 2 - 70) / 1000;
+    const zAtras = -(P / 2 - (conX() ? 32 : 70)) / 1000;   // con malla, los cables bajan por detrás de ella
+    const cpu = piezasVista.find(p => p.nombre === "CPU");
+    const yCPU = cpu.pos[2] / 1000, altoCPU = EstiloX.CPU.alto / 1000, fondoCPU = EstiloX.CPU.fondo / 1000;
     const yU = yTop - d.espesorTapa / 1000;          // cara de abajo de la tapa
     const zPared = -P / 2000 - 0.015;
     const xPunta = sLado > 0 ? bandX1 : bandX0;      // borde de la bandeja de ese costado
@@ -1431,7 +1601,7 @@ __ARMADO_PANTALLA_JS__
     // Monitores: se corren juntos (con L), cada uno a su pasacables.
     const zLat = zMon + dzLat;
     for (const [mx, mz] of [[xc, zMon], [xc - offsetLatX, zLat], [xc + offsetLatX, zLat]]) {
-      cableABandeja([mx, yT, mz - 0.07], masCerca(pasPrin, mx, mz));
+      cableABandeja([mx, estado.extras.elevador ? yT + 0.12 : yT, mz - 0.07], masCerca(pasPrin, mx, mz));
     }
 
     // Nombres que se leen en "Ver los cables".
@@ -1451,8 +1621,9 @@ __ARMADO_PANTALLA_JS__
 
     // Torre: sale por atrás, sube y entra por la punta más cercana de la bandeja.
     const xPuntaT = xTorre < 0 ? bandX0 + 0.05 : bandX1 - 0.05;
-    cable([[xTorre, 0.4, zTorre - 0.24], [xTorre, 0.4, zAtras - 0.02], [xTorre, yB, zAtras - 0.02], [xPuntaT, yB, zAtras - 0.02], [xPuntaT, bandY + 0.02, zReg]], 0.003, grupoCosasPiso);
-    nombrar("Torre", xTorre, 0.25, zTorre - 0.24);
+    const zCola = zTorre - fondoCPU / 2, yCola = yCPU + altoCPU - 0.06;
+    cable([[xTorre, yCola, zCola], [xTorre, yCola, zAtras - 0.02], [xTorre, yB, zAtras - 0.02], [xPuntaT, yB, zAtras - 0.02], [xPuntaT, bandY + 0.02, zReg]], 0.003, grupoCosasPiso);
+    nombrar("CPU", xTorre, yCPU + 0.25, zCola);
 
     // Micrófono: con L baja por el costado directo a la torre, que está justo debajo; con recto va al agujero más cercano.
     const xMic = L ? -s * (anchoM / 2 - 0.14) : Math.max(-0.62, -anchoM / 2 + 0.14);
@@ -1460,11 +1631,11 @@ __ARMADO_PANTALLA_JS__
     if (L) {
       const xb = -s * (anchoM / 2 + 0.004);
       cable([[xMic - s * 0.06, yT, zMic], [xb, yT, zMic], [xb, yU - 0.005, zMic]], 0.0025, grupoCosasTapa);
-      cable([[xb, yU - 0.005, zMic], [xb, yB, zMic], [xTorre, yB, zMic], [xTorre, 0.48, 0.1]], 0.0025, grupoCosasPiso);
+      cable([[xb, yU - 0.005, zMic], [xb, yB, zMic], [xTorre, yB, zMic], [xTorre, yCPU + altoCPU, zTorre]], 0.0025, grupoCosasPiso);
     } else {
       cableABandeja([xMic, yT, zMic - 0.06], masCerca(pasPrin, xMic, zMic));
     }
-    nombrar(L ? "Micrófono: va a la torre" : "Micrófono", xMic, yTop + 0.24, zMic);
+    nombrar(L ? "Micrófono: va a la CPU" : "Micrófono", xMic, yTop + 0.24, zMic);
 
     // Portátil y router.
     const xLap = L ? s * (anchoM / 2 - Fm / 2) : Math.min(0.64, anchoM / 2 - 0.24);
@@ -1521,7 +1692,7 @@ __ARMADO_PANTALLA_JS__
       zN = (P / 2 - (rep.pos[1] + rep.dim[1] / 2)) / 1000;
       yN = (rep.pos[2] + rep.dim[2]) / 1000 + 0.085;
     } else {
-      xN = xTorre - 0.25;
+      xN = xTorre + (xTorre < 0 ? 0.3 : -0.3);
       zN = zTorre;
       yN = 0.085;
     }
@@ -1608,6 +1779,34 @@ __ARMADO_PANTALLA_JS__
     monDer.position.set(xc + offsetLatX * (escalaAncho < 1 ? 0.92 : 1), yTop, zMon + dzLat);
     monDer.rotation.y = -ang;
     grupoCosasTapa.add(monDer);
+
+    // Con el elevador, los tres monitores suben encima.
+    const bases = piezasVista.filter(p => p.nombre === "Monitor (base)");
+    bases.forEach((p, i) => {
+      const g = [monCentro, monIzq, monDer][i], giro = p.giro || 0;
+      g.position.set((p.pos[0] + p.dim[0] / 2 - A / 2) / 1000 + 0.02 * Math.sin(giro), p.pos[2] / 1000,
+        (P / 2 - (p.pos[1] + p.dim[1] / 2)) / 1000 + 0.02 * Math.cos(giro));
+    });
+
+    // Plantas de la repisa de pared.
+    const matMaceta = new THREE.MeshStandardMaterial({ color: colorLineal("#b9694a"), roughness: 0.8 });
+    const matHoja = new THREE.MeshStandardMaterial({ color: colorLineal("#3f7a4a"), roughness: 0.7 });
+    piezasVista.filter(p => p.nombre === "Planta").forEach(p => {
+      const x = (p.pos[0] + 45 - A / 2) / 1000, z = (P / 2 - (p.pos[1] + 45)) / 1000, y = p.pos[2] / 1000;
+      const maceta = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.033, 0.075, 18), matMaceta);
+      maceta.position.set(x, y + 0.0375, z);
+      maceta.castShadow = true;
+      grupoEnPared.add(maceta);
+      for (let i = 0; i < 9; i++) {
+        const hoja = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), matHoja);
+        const a = i * 2.4, r = 0.012 + (i % 3) * 0.012;
+        hoja.scale.set(0.45, 1.5, 0.2);
+        hoja.position.set(x + Math.cos(a) * r, y + 0.105 + (i % 4) * 0.014, z + Math.sin(a) * r);
+        hoja.rotation.set(Math.sin(a) * 0.6, a, Math.cos(a) * 0.6);
+        hoja.castShadow = true;
+        grupoEnPared.add(hoja);
+      }
+    });
 
     // Teclado
     const zTeclado = Math.min(fondoM / 2 - 0.16, 0.17);
@@ -1712,35 +1911,36 @@ __ARMADO_PANTALLA_JS__
       Math.min(fondoM / 2 - 0.14, 0.18)
     );
     grupoCosasTapa.add(micro);
+    // La CPU DeepCool CG530 en el piso o en su estante (la posición sale de EstiloX).
+    const cpu = piezasVista.find(p => p.nombre === "CPU");
+    const cw = EstiloX.CPU.ancho / 1000, cf = EstiloX.CPU.fondo / 1000, ch = EstiloX.CPU.alto / 1000;
+    const xTorre = (cpu.pos[0] + cpu.dim[0] / 2 - A / 2) / 1000;
+    const zTorre = (P / 2 - (cpu.pos[1] + cpu.dim[1] / 2)) / 1000;
+    const yCPU = cpu.pos[2] / 1000;
+    const haciaCentro = xTorre < 0 ? 1 : -1;   // el vidrio del costado mira hacia donde te sientas
     const torre = new THREE.Group();
-    const tCuerpo = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.46, 0.48), matOscuro);
-    tCuerpo.position.set(0, 0.25, 0);
+    const tCuerpo = new THREE.Mesh(new THREE.BoxGeometry(cw - 0.008, ch - 0.012, cf - 0.008), matOscuro);
+    tCuerpo.position.set(0, 0.012 + (ch - 0.012) / 2, 0);
     tCuerpo.castShadow = true; tCuerpo.receiveShadow = true;
     torre.add(tCuerpo);
-    const tFrente = new THREE.Mesh(
-      new THREE.BoxGeometry(0.21, 0.42, 0.012),
-      new THREE.MeshStandardMaterial({ color: colorLineal("#30363b"), roughness: 0.65, metalness: 0.35 })
-    );
-    tFrente.position.set(0, 0.25, 0.241);
+    const matVidrio = new THREE.MeshStandardMaterial({ color: colorLineal("#2b4048"), roughness: 0.08, metalness: 0.8 });
+    const tFrente = new THREE.Mesh(new THREE.BoxGeometry(cw - 0.03, ch - 0.045, 0.006), matVidrio);
+    tFrente.position.set(0, 0.012 + (ch - 0.012) / 2, cf / 2 - 0.003);
     torre.add(tFrente);
     const tLed = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: 0x7fd1c4 }));
-    tLed.position.set(0.06, 0.445, 0.248);
+    tLed.position.set(0.07, ch - 0.011, cf / 2 + 0.001);
     torre.add(tLed);
-    const tVidrio = new THREE.Mesh(
-      new THREE.BoxGeometry(0.008, 0.39, 0.40),
-      new THREE.MeshStandardMaterial({ color: colorLineal("#182024"), roughness: 0.12, metalness: 0.72 })
-    );
-    tVidrio.position.set(-0.116, 0.255, 0);
+    const tVidrio = new THREE.Mesh(new THREE.BoxGeometry(0.006, ch - 0.045, cf - 0.035), matVidrio);
+    tVidrio.position.set(haciaCentro * (cw / 2 - 0.003), 0.012 + (ch - 0.012) / 2, 0);
     torre.add(tVidrio);
-    for (const [fx, fz] of [[-0.085, -0.19], [0.085, -0.19], [-0.085, 0.19], [0.085, 0.19]]) {
-      const pataT = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 12), matRueda);
-      pataT.position.set(fx, 0.01, fz);
+    for (const [fx, fz] of [[-0.105, -0.17], [0.105, -0.17], [-0.105, 0.17], [0.105, 0.17]]) {
+      const pataT = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 12), matRueda);
+      pataT.position.set(fx, 0.006, fz);
       torre.add(pataT);
     }
-    const maxTorreX = anchoM / 2 - 0.06 - 0.115 - 0.06;
-    const zTorre = Math.max(-fondoM / 2 + 0.32, -0.04);
-    const xTorre = L ? -s * (anchoM / 2 - 0.235) : Math.max(0.18, maxTorreX);
-    torre.position.set(xTorre, 0, zTorre);
+    torre.position.set(xTorre, yCPU, zTorre);
+    torre.children.forEach(m => { m.userData.nombre = "CPU"; });
+    interactivos.push(tCuerpo, tFrente, tVidrio);
     grupoCosasPiso.add(torre);
 
     const silla = new THREE.Group();
@@ -1792,7 +1992,9 @@ __ARMADO_PANTALLA_JS__
     grupoCosasPiso.add(silla);
     sillaRef = silla;
 
-    construirNasRouterCables({ A, P, L, s, xc, anchoM, fondoM, yTop, zTorre, xTorre, offsetLatX, zMon, dzLat, Fm, Bm, matOscuro });
+    const conElevador = bases.length > 0;
+    construirNasRouterCables({ A, P, L, s, xc, anchoM, fondoM, yTop, zTorre, xTorre, offsetLatX,
+      zMon: conElevador ? monCentro.position.z : zMon, dzLat: conElevador ? monIzq.position.z - monCentro.position.z : dzLat, Fm, Bm, matOscuro });
 
     grupoCosasTapa.visible = vista.mostrarCosas;
     grupoCosasPiso.visible = vista.mostrarCosas;
@@ -1931,7 +2133,7 @@ __ARMADO_PANTALLA_JS__
   function calcularRadioEncaje(theta, phi) {
     const { ancho: A, profundidad: P, alto: H } = estado.receta.dimensiones;
     const largoB = esL() ? estado.receta.brazo.largo : 0;
-    const w = A / 1000 + 0.36, d = (P + largoB) / 1000 + 0.36, h = H / 1000 + (vista.mostrarCosas ? 0.52 : 0.14);
+    const w = A / 1000 + 0.36, d = (P + largoB) / 1000 + 0.36, h = H / 1000 + (vista.mostrarCosas ? 0.52 : 0.14) + (estado.extras.repisaPared ? 0.3 : estado.extras.elevador ? 0.08 : 0);
     const aspect = Math.max(0.45, camera.aspect || 1);
     const vFov = (camera.fov * Math.PI) / 180;
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
@@ -2190,7 +2392,7 @@ __ARMADO_PANTALLA_JS__
       $("dato-peso").textContent = `Pesa unos ${kgTotal} kg vacío: se levanta entre dos personas, no se arrastra.`;
       $("dato-pared").hidden = true;
     }
-    $("dato-cosas").textContent = "Tus cosas están a tamaño real: monitor de 27 pulgadas, dos de 24, portátil, micrófono, torre, NAS y router. El tamaño del NAS y del router es aproximado.";
+    $("dato-cosas").textContent = "Tus cosas están a tamaño real: monitor de 27 pulgadas, dos de 24, portátil, micrófono, CPU, NAS y router. El tamaño del NAS y del router es aproximado.";
     $("dato-bandeja").textContent = "Todo se enchufa en la bandeja de metal que cuelga debajo de la tapa. A la pared va un solo cable.";
     const libreAltoCm = Math.round(d.libre.alto / 10);
     const libreAnchoCm = Math.round(d.libre.ancho / 10);
@@ -2202,11 +2404,35 @@ __ARMADO_PANTALLA_JS__
     }
   }
 
+  function actualizarPrevia(d) {
+    document.querySelectorAll('input[name="estilo"]').forEach(r => { r.checked = r.value === estado.estilo; });
+    document.querySelectorAll('input[name="color-tapa"]').forEach(r => { r.checked = r.value === colorActivo(); });
+    EXTRAS.forEach(([k, texto]) => {
+      const b = $("extra-" + k), puesto = estado.extras[k];
+      b.setAttribute("aria-pressed", String(puesto));
+      b.firstChild.textContent = texto;
+      b.lastChild.textContent = puesto ? "Quitar" : "Poner";
+    });
+    const aviso = $("aviso-previa-panel");
+    aviso.textContent = TEXTO_PREVIA;
+    aviso.hidden = !enPrevia();
+    const huecos = [];
+    if (estado.extras.estante) {
+      const lista = EstiloX.piezas(estado.receta, d, opciones());
+      const libre = EstiloX.rodillas(estado.receta, lista).ancho, aire = EstiloX.aireSobreCPU(lista);
+      if (libre < 700) huecos.push(`Con estas medidas, el estante te deja ${Math.floor(libre / 10)} cm de ancho para las rodillas: es poco.`);
+      if (aire < 80) huecos.push(`Con este alto, a la CPU le quedan ${Math.floor(aire / 10)} cm de aire arriba: es poco.`);
+    }
+    $("aviso-huecos").textContent = huecos.join(" ");
+    $("aviso-huecos").hidden = !huecos.length;
+  }
+
   function actualizarTodo(reencuadrar) {
     estado.receta.bandeja = true;
     estado.receta.pasacables.cantidad = esL() ? 3 : 2;
     ultimoDespiece = MotorMetal.despiece(estado.receta);
     actualizarPanel(ultimoDespiece);
+    actualizarPrevia(ultimoDespiece);
     construirEscritorio(ultimoDespiece);
     construirCosas();
     construirMedidas();
@@ -2282,12 +2508,30 @@ __ARMADO_PANTALLA_JS__
   });
 
   crearMuestras($("muestras-tapa"), "color-tapa", COLORES_TAPA, estado.receta.material.color, nombre => {
-    estado.receta.material.color = nombre;
+    if (conX()) estado.colorX = nombre; else estado.receta.material.color = nombre;
     actualizarTodo(false);
   });
   crearMuestras($("muestras-metal"), "color-metal", COLORES_METAL, estado.metal, nombre => {
     estado.metal = nombre;
     actualizarTodo(false);
+  });
+
+  document.querySelectorAll('input[name="estilo"]').forEach(r => {
+    r.addEventListener("change", () => { if (r.checked) { estado.estilo = r.value; actualizarTodo(false); } });
+  });
+  EXTRAS.forEach(([k]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn-visor";
+    b.id = "extra-" + k;
+    b.append(document.createElement("span"), document.createElement("span"));
+    b.addEventListener("click", () => {
+      estado.extras[k] = !estado.extras[k];
+      salirCables();
+      actualizarTodo(false);
+      irVistaInicial();
+    });
+    $("botones-extras").appendChild(b);
   });
 
   // "De costado" con L: desde el lado SIN brazo.
@@ -2366,8 +2610,23 @@ __ARMADO_PANTALLA_JS__
   const elMueble = document.querySelector(".contenido");
   const PANTALLAS = ["mueble", "comprar", "preparar", "armar", "terminado"];
   let pantalla = "mueble";
-  function irA(nombre) {
-    if (nombre === pantalla) return;
+  const taller3d = {
+    geometriaTubo,
+    geometriaOreja,
+    geometriaTapa,
+    normalizarUVsTapa,
+    normalizarUVsBrazo,
+    crearTexturaTapa,
+    crearTexturaPiso,
+    colorLineal,
+    crearEntorno,
+    COLORES_TAPA,
+    COLORES_METAL,
+  };
+
+  function irA(nombre, pasoInicial) {
+    if (nombre === pantalla && !pasoInicial) return;
+    if (typeof Pasos3D !== "undefined" && Pasos3D.destruir) Pasos3D.destruir();
     pantalla = nombre;
     viendoCompras = nombre !== "mueble";
     elMueble.hidden = viendoCompras;
@@ -2375,6 +2634,9 @@ __ARMADO_PANTALLA_JS__
     elArmado.hidden = !viendoCompras || nombre === "comprar";
     elCompras.innerHTML = "";
     elArmado.innerHTML = "";
+    const aviso = $("aviso-previa-pantalla");
+    aviso.textContent = TEXTO_PREVIA;
+    aviso.hidden = !(enPrevia() && ["comprar", "preparar", "armar"].includes(nombre));
     PANTALLAS.forEach(n => {
       const boton = $("paso-" + n), activo = n === nombre;
       boton.parentElement.classList.toggle("activo", activo);
@@ -2391,7 +2653,14 @@ __ARMADO_PANTALLA_JS__
     else if (nombre === "comprar") {
       Compras.montar(elCompras, { ...datos, hoja: "maderera", alVolver: () => irA("mueble"), alPreparar: () => irA("preparar") });
       elCompras.scrollTop = 0;
-    } else Armado.montar(elArmado, { ...datos, cual: nombre, irA, tonos: { tapa: colorHex(COLORES_TAPA, estado.receta.material.color), metal: colorHex(COLORES_METAL, estado.metal) } });
+    } else Armado.montar(elArmado, {
+      ...datos,
+      cual: nombre,
+      pasoInicial,
+      irA,
+      taller3d,
+      tonos: { tapa: colorHex(COLORES_TAPA, estado.receta.material.color), metal: colorHex(COLORES_METAL, estado.metal) },
+    });
   }
   PANTALLAS.forEach(n => $("paso-" + n).addEventListener("click", () => irA(n)));
 
@@ -2416,12 +2685,23 @@ __ARMADO_PANTALLA_JS__
   window.addEventListener("resize", () => ajustarTamano(false));
 
   $("btn-medidas").setAttribute("aria-pressed", String(vista.mostrarMedidas));
+  // Para las fotos de prueba: pone la cámara donde se le pida.
+  window.__mueble = {
+    camara(theta, phi, radio, x, y, z) {
+      animCam = null;
+      Object.assign(camState, { theta, phi, radio });
+      camState.target.set(x, y, z);
+      pedirCuadro();
+    },
+    sinSilla(v) { vista.sinSilla = v; aplicarVerCables(); pedirCuadro(); },
+  };
   actualizarTodo(false);
   const vistaIni = vistaDeInicio();
   camState.theta = vistaIni.theta;
   camState.phi = vistaIni.phi;
   ajustarTamano(true);
-  if (PANTALLAS.includes(location.hash.slice(1))) irA(location.hash.slice(1));
+  const [hashPantalla, hashPaso] = location.hash.slice(1).split("/");
+  if (PANTALLAS.includes(hashPantalla)) irA(hashPantalla, hashPaso);
 })();
 </script>
 </body>

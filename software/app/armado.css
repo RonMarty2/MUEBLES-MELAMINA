@@ -48,6 +48,7 @@
 .armado-revision input { flex: none; width: 22px; height: 22px; margin: 0; }
 
 .armado-pie { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.armado-pie.solo-imprimir { margin-top: 10px; padding-top: 10px; border-top: 0; }
 .armado-pie .btn-principal { width: auto; min-height: 44px; min-width: 260px; }
 
 @media (min-width: 900px) {

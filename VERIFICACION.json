@@ -1,0 +1,92 @@
+{
+ "mueble": "Escritorio en L de metal y melamina (200 × 80 + 120 × 60)",
+ "controles": {
+  "calzan": {
+   "estado": "pendiente",
+   "evidencia": "test_motor_metal (4296), test_sistema (210), test_armado y test_compras pasaban el 2026-12-26, antes de sumar el estante de la CPU",
+   "quien": "programa",
+   "fecha": "2026-12-26",
+   "falta": "volver a pasar las pruebas con el estante de la CPU y los extras incluidos"
+  },
+  "uniones": {
+   "estado": "pendiente",
+   "evidencia": "Plaquita soldada: https://sawmillcreek.org/showthread.php?p=162721 | Fotos y enlaces: FOTOS_REALES.html",
+   "quien": "",
+   "fecha": "",
+   "falta": "fuente y foto real de: tubo con tubo soldado, perno por los dos tubos, tuerca en la tapa, pata regulable, bandeja"
+  },
+  "herrajes": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "enlace o tienda para cada tornillo, tuerca, tapón y pata, y rehacer la cuenta de los largos; tapones de 40×40 para pared de 2 mm; base con rosca de las patas"
+  },
+  "uso": {
+   "estado": "pendiente",
+   "evidencia": "CPU DeepCool CG530: 44 × 28,5 × 40 cm, según PB Tech, PCPartPicker y Elitehubs",
+   "quien": "",
+   "fecha": "",
+   "falta": "marca y modelo de los monitores y del NAS; que entren las rodillas y la silla con el estante"
+  },
+  "resistencia": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "hoy es por regla práctica: escribir la cuenta con los pesos reales, incluida la CPU; mirar aparte la repisa (apoyos soldados por una sola punta) y el aplaste del tubo en los pernos"
+  },
+  "se_puede_armar": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "recorrer los pasos en 3D y ver que la mano y la llave entren"
+  },
+  "critico": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "los críticos de antes miraron la guía, no si el mueble se puede fabricar"
+  },
+  "cuarto": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "Ronald mide: 200 cm libres en la pared de atrás y 200 cm en la de la derecha"
+  },
+  "oficio": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "un soldador revisa la hoja y contesta PREGUNTAS_SOLDADOR.html (11 preguntas)"
+  },
+  "retazo": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "armar una unión de tapa y una de pernos con sobrantes"
+  },
+  "marco_medido": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "se hace cuando el marco ya esté soldado"
+  }
+ },
+ "dudas_estilo_x": [
+  "Estante de la CPU: la barra de adelante sale 34 cm en el aire y apoya apenas 20 mm. Es el punto más débil: rediseñar el apoyo antes de preguntarle al soldador",
+  "Tubo 80×40 y malla: sin confirmar grueso, venta local ni cómo se fija la malla (los tornillos no están dibujados)",
+  "Patas de los marcos nuevos a 20 mm del piso y no a 15: ver que la pata regulable lo cubra",
+  "Elevador: 4 apoyos sin fijar, puede bambolear; agregar tornillos o escuadras",
+  "Repisa de pared: falta saber de qué es la pared y el peso",
+  "CPU: comprobar por dónde toma aire; quedan 11 cm hasta la malla",
+  "La malla cubre solo de 29 a 59 cm del piso: tapa una parte de los cables",
+  "Error viejo del escritorio recto de 200 cm (no el de Ronald): una plaquita invade 5 mm un pasacables"
+ ]
+}
