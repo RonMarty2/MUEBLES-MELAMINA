@@ -341,6 +341,11 @@ const Compras = (() => {
     lapiz: ico('<path d="M10 54l4-14 26-26 10 10-26 26z"/><path d="M40 16l8 8" class="fino"/>'),
     metro: ico('<rect x="6" y="24" width="52" height="16"/><path d="M12 24v6M18 24v4M24 24v6M30 24v4M36 24v6M42 24v4M48 24v6" class="fino"/>'),
     nivel: ico('<rect x="6" y="22" width="52" height="20"/><circle cx="32" cy="32" r="5"/>'),
+    taladro: ico('<path d="M8 16h32v14H26l4 24H16l-3-24H8z"/><rect x="40" y="19" width="6" height="8"/><path d="M46 23h14" class="fino"/>'),
+    allen: ico('<path d="M10 10h8v36h36v8H10z"/>'),
+    brocha: ico('<rect x="27" y="4" width="10" height="24" rx="4"/><rect x="18" y="28" width="28" height="8"/><path d="M19 36l2 22h22l2-22"/><path d="M27 40v14M32 40v14M37 40v14" class="fino"/>'),
+    lentes: ico('<rect x="6" y="24" width="22" height="16" rx="6"/><rect x="36" y="24" width="22" height="16" rx="6"/><path d="M28 30q4-4 8 0"/>'),
+    manta: ico('<path d="M8 20h36l12 28H20z"/><path d="M14 34h36M26 20l12 28" class="fino"/>'),
     llave: ico('<circle cx="20" cy="26" r="10"/><path d="M26 32l24 22M44 50l6-4" class="fino"/>'),
   };
 
@@ -426,8 +431,13 @@ const Compras = (() => {
     // ----- 2. Ferretería -----
     const herr = [
       { id: "her-llave-m6", nombre: "Llave para el tornillo M6", cantidad: 1, unidad: "llave", paraQue: "Para apretar los tornillos que sujetan la tapa.", comoPedirlo: "Lleva un tornillo a la ferretería para que sea la medida justa.", dibujo: ICONOS.llave, codigo: null, piezas: [] },
+      { id: "her-taladro", nombre: "Taladro", cantidad: 1, unidad: "taladro", paraQue: "Para hacer los agujeros chicos de la tapa, donde entran las tuercas.", comoPedirlo: "No hace falta comprarlo: mejor si alguien te lo presta.", dibujo: ICONOS.taladro, codigo: null, piezas: [] },
+      { id: "her-llave-inserto", nombre: "Llave para la tuerca de inserto (hexagonal, tipo Allen)", cantidad: 1, unidad: "llave", paraQue: "Para enroscar en la madera las tuercas que van dentro de la tapa.", comoPedirlo: "Pide que en la ferretería la prueben con la tuerca: tiene que entrar justa.", dibujo: ICONOS.allen, codigo: null, piezas: [] },
       { id: "her-broca-8", nombre: "Broca de 8 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para hacer los agujeros chicos de la tapa, donde entran las tuercas. Se hacen después, con el marco puesto, no en la maderera.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.broca, codigo: null, piezas: [] },
       { id: "her-lija", nombre: "Lija fina para metal", cantidad: 1, unidad: "hoja", paraQue: "Para pasar por el metal antes de pintar.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.lija, codigo: null, piezas: [] },
+      { id: "her-brocha", nombre: "Brocha", cantidad: 1, unidad: "brocha", paraQue: "Para pintar el marco.", comoPedirlo: "Pide una brocha para esmalte, de unos 5 cm de ancho.", dibujo: ICONOS.brocha, codigo: null, piezas: [] },
+      { id: "her-guantes", nombre: "Guantes y lentes de protección", cantidad: 1, unidad: "juego", paraQue: "Para cuidarte las manos y los ojos al lijar, pintar y agujerear.", comoPedirlo: "Pide guantes de trabajo y lentes transparentes.", dibujo: ICONOS.lentes, codigo: null, piezas: [] },
+      { id: "her-manta", nombre: "Manta o cartones grandes", cantidad: 1, unidad: "manta", paraQue: "Para apoyar la tapa en el piso sin rayarla.", comoPedirlo: "No la compres: usa una de tu casa.", dibujo: ICONOS.manta, codigo: null, piezas: [] },
       { id: "her-trapo", nombre: "Trapo", cantidad: 1, unidad: "trapo", paraQue: "Para limpiar el polvo del metal antes de pintar.", comoPedirlo: "Cualquier trapo viejo.", dibujo: ICONOS.trapo, codigo: null, piezas: [] },
       { id: "her-cinta", nombre: "Cinta de papel", cantidad: 1, unidad: "rollo", paraQue: "Para tapar lo que no se pinta.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.cinta, codigo: null, piezas: [] },
       { id: "her-lapiz", nombre: "Lápiz", cantidad: 1, unidad: "lápiz", paraQue: "Para marcar las medidas.", comoPedirlo: "Cualquiera.", dibujo: ICONOS.lapiz, codigo: null, piezas: [] },
@@ -453,7 +463,7 @@ const Compras = (() => {
             paraQue: `Son las patas que se ajustan para que el escritorio no baile. Van una en la punta de abajo de cada pata del marco: ${patasMain} del escritorio${cortaSi ? ` y ${patasCorta} de la parte corta` : ""}.`,
             comoPedirlo: "Llévaselo al soldador: la base con tuerca se suelda al tubo.", dibujo: ICONOS.pata, piezas: [] }),
           R("H-25", { id: "fer-tapon", nombre: "Tapón plástico de 40 × 40 mm", unidad: "tapones",
-            paraQue: "Va en las puntas abiertas de las barras largas de arriba, para que no entre polvo ni humedad.",
+            paraQue: `Van en las puntas abiertas de las barras de arriba del escritorio${cortaSi ? ", la punta de la parte corta y los soportes de la repisa" : ""}, para que no entre polvo ni humedad.`,
             comoPedirlo: "Pide tapones para tubo cuadrado de 40 × 40 mm.", dibujo: ICONOS.tapon, piezas: [] }),
           R("H-26", { id: "fer-pintura", nombre: `Pintura para metal: anticorrosiva y de esmalte, color ${metal}`, unidad: "juego",
             paraQue: `Pinta el marco y las patas. La pintura anticorrosiva protege el metal y el esmalte le da color: ${metal}.`,
@@ -638,6 +648,7 @@ const Compras = (() => {
 <div class="compras-pie">
   <button type="button" class="btn-principal" id="compras-imprimir">Imprimir esta hoja</button>
   <button type="button" class="btn-secundario" id="compras-volver">Volver a mi mueble</button>
+  <button type="button" class="btn-secundario" id="compras-preparar">Ya tengo todo: preparar</button>
 </div>`;
   }
 
@@ -670,6 +681,7 @@ const Compras = (() => {
     });
     contenedor.querySelector("#compras-imprimir").addEventListener("click", () => window.print());
     contenedor.querySelector("#compras-volver").addEventListener("click", () => { if (op.alVolver) op.alVolver(); });
+    contenedor.querySelector("#compras-preparar").addEventListener("click", () => { if (op.alPreparar) op.alPreparar(); });
     elegir(op.hoja || "maderera", false);
   }
 

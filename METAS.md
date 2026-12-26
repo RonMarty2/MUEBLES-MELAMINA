@@ -1,6 +1,6 @@
 # METAS · MUEBLES
 
-> Lo escribe `metas.py` desde `METAS.json` (26-12-2026 09:56). No se edita a mano.
+> Lo escribe `metas.py` desde `METAS.json` (26-12-2026 11:46). No se edita a mano.
 
 ## A dónde vamos
 - «mi meta final es que el programa me muestre el mueble como quedará, paso a paso, para armar, PASO A PASO NO SUPONIENDO NADA PORQUE NO SÉ NADA, MATERIALES QUE SE NECESITA, DÓNDE VA CADA COSA, CÓMO DEBERÍA QUEDAR» (Ronald, 26-12-2026)
@@ -8,19 +8,19 @@
 - «la melamina es basura, ya tuve experiencias de mover un poco y romperse, quedar bailando tambaleando»: eligió marco y patas de acero soldado con tapa de melamina (26-12-2026)
 - «tengo un monitor central de 27 pulgadas, una torre amplia, otros dos monitores y mi escritorio actual queda corto; tengo micrófono, cables, cargadores, tomacorrientes… quiero usar mi portátil también sobre el escritorio» (Ronald, 26-12-2026)
 
-## Avance total: 39 %
+## Avance total: 60 %
 Es el promedio de las metas, no el tiempo que falta.
 
-**Ahora (M4):** Hacer las pantallas Preparar y Armar, con cada pieza en algún paso, también las de la parte corta
+**Ahora (M4):** Que un lector que no sabe del tema siga las 5 pantallas y diga dónde se traba
 
-## M1 · Entiendo la pantalla apenas abro: 17 %
+## M1 · Entiendo la pantalla apenas abro: 67 %
 Ronald abre el programa y sabe qué mirar y qué tocar, sin que nadie le explique.
 
 | Listo cuando… | Avance | Prueba |
 |---|---|---|
-| Hay un solo botón principal por pantalla, en las 5 partes: Mi mueble, Qué comprar, Preparar, Armar y Terminado | 20 % | 2 de las 5 pantallas (Mi mueble y Qué comprar) tienen su único botón principal |
-| Ningún código ni aviso encima del mueble | 15 % | visto en Mi mueble; faltan las otras 4 pantallas |
-| Nada sale cortado en 1024, 1280, 1366, 1536 ni en celular | 15 % | Mi mueble medida en 1024, 1280, 1366, 1536 y 390: nada cortado (en celular el camino de arriba se desliza) |
+| Hay un solo botón principal por pantalla, en las 5 partes: Mi mueble, Qué comprar, Preparar, Armar y Terminado | 75 % | las 5 pantallas tienen un solo botón principal; falta que Ronald las use |
+| Ningún código ni aviso encima del mueble | 75 % | ningún código a la vista en las 5 pantallas; lo comprueba test_armado.js en los pasos |
+| Nada sale cortado en 1024, 1280, 1366, 1536 ni en celular | 50 % | las 3 pantallas nuevas medidas en 1366, 1024 y 360: nada cortado; faltan 1280 y 1536 en ellas |
 
 **No entra:** Pedir el mueble por voz o con IA
 
@@ -47,13 +47,13 @@ Ronald va a cada tienda con una hoja y vuelve con lo justo.
 
 **No entra:** Clientes, pedidos y ganancias
 
-## M4 · Lo armo paso a paso sin saber nada: 0 %
+## M4 · Lo armo paso a paso sin saber nada: 58 %
 Ronald termina el mueble sin preguntarle a un carpintero.
 
 | Listo cuando… | Avance | Prueba |
 |---|---|---|
-| Cada paso dice qué agarro, dónde va, cómo se hace, cómo debe quedar y qué hacer si quedó mal | 0 % | sin prueba escrita |
-| Cada pieza y cada tornillo aparece en algún paso | 0 % | sin prueba escrita |
+| Cada paso dice qué agarro, dónde va, cómo se hace, cómo debe quedar y qué hacer si quedó mal | 75 % | 20 pasos con las 5 partes (9 de preparar y 11 de armar), con dibujo; test_armado.js con 6 muebles; falta que un crítico los siga |
+| Cada pieza y cada tornillo aparece en algún paso | 100 % | test_armado.js: cada pieza sale en algún paso y cada cantidad comprada se usa entera |
 | Un lector que no sabe del tema lo sigue sin trabarse y sin palabras sin explicar | 0 % | sin prueba escrita |
 
 **No entra:** Enseñar a soldar: eso lo hace el soldador con su hoja
@@ -81,3 +81,4 @@ Que ya no sea «horrible y no se entiende».
 - 26-12-2026: 160 × 70 quedaba corto para sus 3 monitores y su portátil; pasa a 200 × 80. Falta sumar un lugar para cables y tomacorrientes, y ver si conviene en L
 - 26-12-2026: Ronald eligió en L («A») y contó que tiene NAS, router y un lío de cables: se suma la parte corta de 120 × 60, la bandeja de cables y la repisa del NAS
 - 26-12-2026: el crítico le puso 6 de 10; se corrigieron los cables, la vista en celular, la silla y los textos sin explicar
+- 26-12-2026: instaladas Preparar, Armar y Terminado: 20 pasos dibujados, para imprimir y con lo hecho que se recuerda

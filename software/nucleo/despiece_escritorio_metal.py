@@ -1,7 +1,7 @@
 """Motor de despiece del escritorio_metal (marco de tubo soldado + tapa de melamina).
 
 Matemática pura (02_ARQUITECTURA.md): receta normalizada -> Mueble.
-Espejo en JavaScript: despieceEscritorioMetal() de software/app/app_fuente.html.
+Espejo en JavaScript: software/app/motor_metal.js (lo usa la guía MI_ESCRITORIO.html).
 Si cambia una fórmula acá, cambiarla allá en el mismo commit.
 Reglas: 13_ESCRITORIO_DE_METAL.md.
 """

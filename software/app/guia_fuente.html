@@ -388,7 +388,7 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
     padding: 10px 14px;
     gap: 13px;
   }
-  .camino li { font-size: 13.5px; }
+  .camino li { font-size: 14px; }
   .controles-visor {
     left: 0;
     right: 0;
@@ -404,6 +404,7 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
   .etiqueta-cable { font-size: 12px; padding: 1px 6px; }
 }
 __COMPRAS_CSS__
+__ARMADO_CSS__
 </style>
 </head>
 <body>
@@ -412,12 +413,13 @@ __COMPRAS_CSS__
     <ol class="camino">
       <li class="activo"><button type="button" class="paso" id="paso-mueble" aria-current="step">Mi mueble</button></li>
       <li><button type="button" class="paso" id="paso-comprar">Qué comprar</button></li>
-      <li class="pronto">Preparar <small>pronto</small></li>
-      <li class="pronto">Armar <small>pronto</small></li>
-      <li class="pronto">Terminado <small>pronto</small></li>
+      <li><button type="button" class="paso" id="paso-preparar">Preparar</button></li>
+      <li><button type="button" class="paso" id="paso-armar">Armar</button></li>
+      <li><button type="button" class="paso" id="paso-terminado">Terminado</button></li>
     </ol>
   </nav>
   <div id="pantalla-compras" class="pantalla-compras" hidden></div>
+  <div id="pantalla-armado" class="pantalla-armado" hidden></div>
 
   <main class="contenido">
     <section class="visor" id="visor" aria-label="Vista en tres dimensiones del escritorio">
@@ -548,13 +550,15 @@ __MOTOR_METAL__
 </script>
 <script>
 __COMPRAS_JS__
+__ARMADO_JS__
+__ARMADO_PANTALLA_JS__
 </script>
 <script>
 (() => {
   "use strict";
 
   const CLAVE_STORAGE = "mi_escritorio";
-  let viendoCompras = false;   // mientras se ve «Qué comprar», el 3D no dibuja cuadros
+  let viendoCompras = false;   // mientras no se ve «Mi mueble», el 3D no dibuja cuadros
   const COLORES_TAPA = [
     { nombre: "Blanco", hex: "#efeeea", veta: false },
     { nombre: "Roble", hex: "#c79a63", veta: true },
@@ -2356,38 +2360,44 @@ __COMPRAS_JS__
     pedirCuadro();
   });
 
-  // Pasos: «Mi mueble» (3D) y «Qué comprar» (pantalla de compras, en el mismo lugar)
+  // Pantallas del camino: «Mi mueble» (3D) y las demás, en el mismo lugar
   const elCompras = $("pantalla-compras");
+  const elArmado = $("pantalla-armado");
   const elMueble = document.querySelector(".contenido");
-  function setPaso(cual) {
-    [["paso-mueble", "mueble"], ["paso-comprar", "comprar"]].forEach(([id, nombre]) => {
-      const boton = $(id), activo = nombre === cual;
+  const PANTALLAS = ["mueble", "comprar", "preparar", "armar", "terminado"];
+  let pantalla = "mueble";
+  function irA(nombre) {
+    if (nombre === pantalla) return;
+    pantalla = nombre;
+    viendoCompras = nombre !== "mueble";
+    elMueble.hidden = viendoCompras;
+    elCompras.hidden = nombre !== "comprar";
+    elArmado.hidden = !viendoCompras || nombre === "comprar";
+    elCompras.innerHTML = "";
+    elArmado.innerHTML = "";
+    PANTALLAS.forEach(n => {
+      const boton = $("paso-" + n), activo = n === nombre;
       boton.parentElement.classList.toggle("activo", activo);
       if (activo) boton.setAttribute("aria-current", "step"); else boton.removeAttribute("aria-current");
     });
+    // En celular el camino se desliza: el paso activo queda a la vista (solo se mueve en horizontal)
+    const camino = document.querySelector(".camino"), li = $("paso-" + nombre).parentElement;
+    const c = camino.getBoundingClientRect(), r = li.getBoundingClientRect();
+    if (r.left < c.left + 14) camino.scrollLeft -= c.left + 14 - r.left;
+    else if (r.right > c.right - 14) camino.scrollLeft += r.right - c.right + 14;
+
+    const datos = { receta: estado.receta, metal: estado.metal, d: ultimoDespiece };
+    if (nombre === "mueble") ajustarTamano(false);
+    else if (nombre === "comprar") {
+      Compras.montar(elCompras, { ...datos, hoja: "maderera", alVolver: () => irA("mueble"), alPreparar: () => irA("preparar") });
+      elCompras.scrollTop = 0;
+    } else Armado.montar(elArmado, { ...datos, cual: nombre, irA });
   }
-  function mostrarCompras() {
-    viendoCompras = true;
-    elMueble.hidden = true;
-    elCompras.hidden = false;
-    setPaso("comprar");
-    Compras.montar(elCompras, { receta: estado.receta, metal: estado.metal, d: ultimoDespiece, hoja: "maderera", alVolver: volverMueble });
-    elCompras.scrollTop = 0;
-  }
-  function volverMueble() {
-    viendoCompras = false;
-    elCompras.hidden = true;
-    elCompras.innerHTML = "";
-    elMueble.hidden = false;
-    setPaso("mueble");
-    ajustarTamano(false);
-  }
-  $("paso-mueble").addEventListener("click", () => { if (viendoCompras) volverMueble(); });
-  $("paso-comprar").addEventListener("click", () => { if (!viendoCompras) mostrarCompras(); });
+  PANTALLAS.forEach(n => $("paso-" + n).addEventListener("click", () => irA(n)));
 
   $("btn-guardar").addEventListener("click", () => {
     guardarEstado();
-    mostrarCompras();
+    irA("comprar");
   });
 
   function ajustarTamano(reencuadrar) {
@@ -2411,7 +2421,7 @@ __COMPRAS_JS__
   camState.theta = vistaIni.theta;
   camState.phi = vistaIni.phi;
   ajustarTamano(true);
-  if (location.hash === "#comprar") mostrarCompras();
+  if (PANTALLAS.includes(location.hash.slice(1))) irA(location.hash.slice(1));
 })();
 </script>
 </body>

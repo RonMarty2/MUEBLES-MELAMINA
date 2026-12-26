@@ -1,0 +1,114 @@
+/* Pantallas «Preparar», «Armar» y «Terminado». Mismas variables de la guía que «Qué comprar». */
+.pantalla-armado {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--papel);
+  -webkit-overflow-scrolling: touch;
+}
+.armado-cuerpo { max-width: 1100px; margin: 0 auto; padding: 20px 24px; overflow-wrap: break-word; }
+.armado-titulo { margin: 0 0 2px; font-size: 26px; line-height: 1.2; }
+.armado-cuenta { margin: 0 0 8px; color: var(--gris); font-size: 16px; }
+.armado-frase { margin: 0 0 12px; font-size: 20px; }
+.armado-saltos { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--linea); }
+.armado-salto {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--papel);
+  font-size: 16px;
+  cursor: pointer;
+}
+.armado-salto.hecho { border-color: var(--verde); color: var(--verde); }
+.armado-salto[aria-current="step"] { border: 2px solid var(--verde); background: var(--verde-claro); color: var(--tinta); font-weight: 700; }
+
+.armado-titulo-paso { margin: 16px 0 6px; font-size: 22px; line-height: 1.25; }
+.armado-titulo-paso:focus, .armado-titulo:focus { outline: none; }
+.armado-casilla, .armado-num { display: none; }
+.armado-ayuda { margin: 0 0 8px; font-weight: 700; color: var(--verde); }
+
+.armado-columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 10px; }
+.armado-figura { margin: 0 0 14px; border: 1px solid var(--linea); border-radius: var(--radio); background: #fff; padding: 10px; }
+.armado-figura figcaption { margin-bottom: 6px; font-size: 15px; font-weight: 700; }
+.armado-figura svg { display: block; width: 100%; height: auto; max-height: 62vh; }
+.armado-textos > :first-child > h3 { margin-top: 0; }
+.armado-seccion h3 { margin: 16px 0 6px; font-size: 18px; }
+.armado-seccion p { margin: 0; }
+.armado-seccion ul, .armado-seccion ol { margin: 0; padding-left: 24px; }
+.armado-seccion li { margin-bottom: 6px; }
+.armado-cuidado { margin-top: 16px; padding: 10px 12px; border: 2px solid var(--rojo); border-radius: var(--radio); }
+.armado-cuidado strong { color: var(--rojo); font-size: 18px; }
+.armado-cuidado p { margin: 4px 0 0; }
+
+.armado-seccion ul.armado-revision { list-style: none; padding: 0; }
+.armado-revision li { margin: 0; border-bottom: 1px solid var(--linea); }
+.armado-revision label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; cursor: pointer; }
+.armado-revision input { flex: none; width: 22px; height: 22px; margin: 0; }
+
+.armado-pie { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.armado-pie .btn-principal { width: auto; min-height: 44px; min-width: 260px; }
+
+@media (min-width: 900px) {
+  .armado-columnas { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 28px; align-items: start; }
+}
+@media (max-width: 600px) {
+  .armado-cuerpo { padding: 14px 12px; }
+  .armado-titulo { font-size: 22px; }
+  .armado-titulo-paso { font-size: 20px; }
+  .armado-figura { padding: 6px; }
+  .armado-pie button { flex: 1 1 100%; min-width: 0; }
+}
+
+/* Dibujos (isométricos y de detalle). resaltada y fantasma van después de los tonos para ganarles. */
+.armado-figura svg text { font-family: "Atkinson", system-ui, sans-serif; fill: var(--tinta); }
+.iso-arriba, .iso-frente, .iso-costado { stroke: #52615f; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.iso-arriba { fill: #f0f3f2; }
+.iso-frente { fill: #d8dedd; }
+.iso-costado { fill: #bcc5c3; }
+.iso-resaltada { fill: #c4ebc0; stroke: #146b2c; stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.iso-resaltada.iso-frente { fill: #a9dea6; stroke: #146b2c; stroke-width: 3; }
+.iso-resaltada.iso-costado { fill: #8fcd8e; stroke: #146b2c; stroke-width: 3; }
+.iso-fantasma, .iso-fantasma.iso-arriba, .iso-fantasma.iso-frente, .iso-fantasma.iso-costado {
+  fill: none; stroke: #52615f; stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke;
+}
+.iso-punto { fill: #fff; stroke: var(--rojo); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.armado-figura svg text.iso-punto { fill: var(--tinta); stroke: none; }
+.det-linea { stroke: var(--tinta); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.det-linea:not([fill]) { fill: none; }
+.armado-figura svg text.det-txt, .det-txt { fill: var(--tinta); stroke: none; }
+
+/* Impresión: todos los pasos de la pantalla, en A4 y sin color (las reglas generales están en compras.css) */
+@media print {
+  .armado-pie, .armado-saltos, .armado-cuenta { display: none !important; }
+  .pantalla-armado { overflow: visible !important; background: #fff !important; }
+  .armado-cuerpo { max-width: none; padding: 0; font-size: 10.5pt; line-height: 1.3; }
+  .armado-titulo { font-size: 20pt; }
+  .armado-frase { font-size: 13pt; }
+  .pantalla-armado .paso-armado[hidden] { display: block !important; }
+  .paso-armado { padding-bottom: 4mm; border-bottom: 1px solid #000; break-inside: avoid; page-break-inside: avoid; }
+  .armado-titulo-paso { display: flex; align-items: center; gap: 6px; margin: 4mm 0 2mm; font-size: 14pt; break-after: avoid; }
+  .armado-casilla { display: inline-block; width: 5mm; height: 5mm; border: 1.5px solid #000; flex: none; }
+  .armado-num { display: inline; }
+  .armado-ayuda, .armado-cuidado strong { color: #000; }
+  .armado-columnas { display: block; margin-top: 2mm; }
+  .armado-dibujos { display: flex; gap: 4mm; align-items: flex-start; break-inside: avoid; break-after: avoid; }
+  .armado-figura { flex: 1 1 0; min-width: 0; margin: 0 0 2mm; padding: 2mm; border-color: #000; break-inside: avoid; page-break-inside: avoid; }
+  .armado-figura figcaption { font-size: 10pt; }
+  .armado-figura svg { max-height: 68mm; }
+  .armado-seccion h3 { margin: 2mm 0 1mm; font-size: 11.5pt; break-after: avoid; }
+  .armado-seccion li { margin-bottom: 1mm; break-inside: avoid; }
+  .armado-textos > .armado-seccion:first-child ul:not(.armado-revision) { columns: 2; column-gap: 8mm; }
+  .armado-seccion p, .armado-cuidado { break-inside: avoid; }
+  .armado-cuidado { margin-top: 2mm; padding: 2mm 3mm; border-color: #000; }
+  .armado-cuidado strong { font-size: 11.5pt; }
+  .armado-revision input { accent-color: #000; }
+  .armado-figura svg text, .armado-figura svg text.det-txt { fill: #000; }
+  .iso-arriba, .iso-frente, .iso-costado { fill: #fff; stroke: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .iso-frente { fill: #f1f1f1; }
+  .iso-costado { fill: #e2e2e2; }
+  .iso-resaltada, .iso-resaltada.iso-frente, .iso-resaltada.iso-costado { fill: #aaa; stroke: #000; stroke-width: 2.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .iso-fantasma, .iso-fantasma.iso-arriba, .iso-fantasma.iso-frente, .iso-fantasma.iso-costado { fill: none; stroke: #000; }
+  .iso-punto, .det-linea { stroke: #000; }
+}
