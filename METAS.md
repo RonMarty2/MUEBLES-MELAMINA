@@ -1,6 +1,6 @@
 # METAS · MUEBLES
 
-> Lo escribe `metas.py` desde `METAS.json` (27-12-2026 10:13). No se edita a mano.
+> Lo escribe `metas.py` desde `METAS.json` (27-12-2026 12:07). No se edita a mano.
 
 ## A dónde vamos
 - «mi meta final es que el programa me muestre el mueble como quedará, paso a paso, para armar, PASO A PASO NO SUPONIENDO NADA PORQUE NO SÉ NADA, MATERIALES QUE SE NECESITA, DÓNDE VA CADA COSA, CÓMO DEBERÍA QUEDAR» (Ronald, 26-12-2026)
@@ -8,11 +8,13 @@
 - «la melamina es basura, ya tuve experiencias de mover un poco y romperse, quedar bailando tambaleando»: eligió marco y patas de acero soldado con tapa de melamina (26-12-2026)
 - «tengo un monitor central de 27 pulgadas, una torre amplia, otros dos monitores y mi escritorio actual queda corto; tengo micrófono, cables, cargadores, tomacorrientes… quiero usar mi portátil también sobre el escritorio» (Ronald, 26-12-2026)
 - «no entiendo, no tengo experiencia, ¿puedes mostrarme realista los pasos?» (Ronald, 26-12-2026, tras abrir la guía): los pasos se muestran en 3D realista, una acción por vez y con la pieza moviéndose a su lugar
+- «el de muebles no puede evolucionar a algo mas, algo que nos permita meter dimenciones del cuarto y proponer muebles y todo?» (Ronald, 27-12-2026)
+- «solo aquello que me interese planiooficar su fabricacion» (Ronald, 27-12-2026): propuestas primero; planos, compras y pasos solo de lo que marque «Me interesa»
 
-## Avance total: 69 %
+## Avance total: 57 %
 Es el promedio de las metas, no el tiempo que falta.
 
-**Ahora (M4):** Los pasos en 3D ya están y se revisó que entren la mano y la herramienta; sigue que Ronald los recorra y diga dónde se traba
+**Ahora (M6):** Hacer en copia el cálculo que dice si un mueble entra en el cuarto y arma 3 propuestas, con sus pruebas; después, la pantalla
 
 ## M1 · Entiendo la pantalla apenas abro: 75 %
 Ronald abre el programa y sabe qué mirar y qué tocar, sin que nadie le explique.
@@ -69,11 +71,23 @@ Que ya no sea «horrible y no se entiende».
 
 **No entra:** Aprobarla solo porque las pruebas pasan
 
+## M6 · Pongo mi cuarto y me propone muebles que entran: 0 %
+Ronald pone las medidas de su cuarto, ve 3 propuestas dentro de él y solo planifica fabricar la que le interesa.
+
+| Listo cuando… | Avance | Prueba |
+|---|---|---|
+| Mi cuarto: ancho, largo, alto, puerta, ventana y enchufes se ponen en la pantalla, con un cuarto de ejemplo cargado y su escritorio actual adentro, sin cambios | 0 % | sin prueba escrita |
+| Pido escritorio, ropero o repisas y salen 3 propuestas en 3D; cada una dice en palabras simples si entra, si la puerta y los cajones abren y si queda paso (60 cm o más) | 0 % | sin prueba escrita |
+| Marco «Me interesa» o «No me interesa» y al volver a abrir sigue marcado; cada propuesta dice «todavía no comprar» | 0 % | sin prueba escrita |
+| Planos, materiales, compras y pasos salen solo de lo marcado «Me interesa», con su verificar-mueble propio; de lo demás, nada | 0 % | sin prueba escrita |
+
+**No entra:** Otros muebles (cama, cocina), foto del cuarto, precios, varios cuartos a la vez
+
 ## Lo decide Ronald, cuando toque
 - ¿Te gusta cómo quedó la guía? ¿Qué cambiarías?
 
 ## Después (no suma)
-- Pasar el escritorio común y el ropero al mismo formato
+- Pasar el escritorio común al mismo formato (el ropero entra ahora por M6)
 - Mueble bajo de cocina
 - Publicar en internet (solo con OK de Ronald)
 
@@ -89,3 +103,4 @@ Que ya no sea «horrible y no se entiende».
 - 26-12-2026: Ronald no entendió los pasos con dibujos planos; pasan a 3D realista, empezando por una muestra de 3
 - 27-12-2026: se corrigieron 2 tornillos de la tapa que la bandeja tapaba, 2 pestañas de la malla donde no entraba el taladro, los tornillos que chocaban en el elevador y el orden de la repisa y la luz
 - 27-12-2026: colores más reales y hojas de compra más claras tras dos críticos; las hojas de los tres lugares llevan fecha y dicen «versión 2»
+- 27-12-2026: Ronald pidió que el programa parta del cuarto y proponga muebles, y eligió A (primera versión): se suma M6. El total baja porque la meta nueva empieza en 0; lo hecho no se perdió. Espera de Ronald en M4: recorrer los pasos
