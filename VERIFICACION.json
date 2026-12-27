@@ -6,11 +6,11 @@
    "evidencia": "2026-12-26: pasan las 7 pruebas con los dos estilos y todas las combinaciones de extras (test_fabricacion: 96 combinaciones): lo dibujado, lo comprado, la hoja y los pasos coinciden",
    "quien": "programa",
    "fecha": "2026-12-26",
-   "falta": "comprobar con las medidas reales de los monitores, el NAS y el cuarto"
+   "falta": "comprobar con las medidas reales de los monitores y el NAS"
   },
   "uniones": {
    "estado": "pendiente",
-   "evidencia": "Plaquita soldada: https://sawmillcreek.org/showthread.php?p=162721 | Fotos y enlaces: FOTOS_REALES.html | Casquillo en pernos y soldadura: AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md",
+   "evidencia": "Plaquita soldada: https://sawmillcreek.org/showthread.php?p=162721 | Fotos y enlaces: FOTOS_REALES.html | Casquillo en pernos y soldadura: AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md | Casquillo: tubo redondo 12,7 × 1,5 (o 9 a 10 mm por dentro), agujero 13 mm",
    "quien": "",
    "fecha": "",
    "falta": "foto real de la pata con tuerca soldada, del casquillo y de la malla en tubo"
@@ -20,7 +20,7 @@
    "evidencia": "Tubos 40×40×2 y 80×40×2: catálogo Aceros Arequipa Bolivia 2023. AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md",
    "quien": "",
    "fecha": "",
-   "falta": "tienda boliviana para tapones, pata regulable, arandelas y malla; precios de hoy"
+   "falta": "tapones, pata regulable, arandelas y malla: buscado en internet el 26-12, ninguna tienda boliviana los publica; se preguntan en la ferretería. Faltan precios"
   },
   "uso": {
    "estado": "pendiente",
@@ -51,11 +51,11 @@
    "falta": "los críticos de antes miraron la guía, no si el mueble se puede fabricar"
   },
   "cuarto": {
-   "estado": "pendiente",
-   "evidencia": "",
-   "quien": "",
-   "fecha": "",
-   "falta": "Ronald mide: 200 cm libres en la pared de atrás y 200 cm en la de la derecha"
+   "estado": "pasa",
+   "evidencia": "2026-12-26, Ronald: «Que no te importe las medidas tengo espacio»",
+   "quien": "Ronald",
+   "fecha": "2026-12-26",
+   "falta": ""
   },
   "oficio": {
    "estado": "pendiente",

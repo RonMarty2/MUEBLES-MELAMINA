@@ -16,8 +16,8 @@ const Pasos3D = (() => {
     arandelaM8Esp: 2,
     tuercaM8AF: 13,
     tuercaM8Alt: 6.5,
-    casquilloInt: 9,
-    casquilloExt: 13,
+    casquilloInt: 9.7,
+    casquilloExt: 12.7,
     tornilloDia: 5,           // para aglomerado
     tornilloLargo: 30,        // tapa de 36 mm
     tornilloLargoDelgado: 16, // tablas de 18 mm

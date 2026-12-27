@@ -17,7 +17,6 @@ HOJA = [
     ("Las piezas que no conocías", [
         ("plaquita_1.jpg", "La plaquita", "Mira las chapitas con agujero en las puntas de los tubos. Por ese agujero pasa el tornillo que sujeta la tapa.", "Las tuyas miden 4 × 4 cm y tienen un solo agujero."),
         ("tapon-puesto_1.jpg", "El tapón", "Son las piezas negras de plástico sobre la mesa. La mano está metiendo una. Cierran la punta hueca del tubo.", "Estos son alargados; los tuyos son cuadrados."),
-        ("tuerca-inserto_1.jpg", "La tuerca que va dentro de la tapa", "Por fuera se agarra a la madera. Por dentro entra el tornillo.", "Muy ampliada: la real mide poco más de 1 cm."),
         ("pata-regulable_1.jpg", "La pata regulable", "Se enrosca debajo de cada pata. Girándola, sube o baja y el escritorio deja de bailar.", "Estas son hechas en casa; las tuyas se compran."),
     ]),
     ("La tapa y los adornos", [
@@ -49,7 +48,7 @@ figcaption {{ padding-top: 10px; }} .dif {{ color: #4d5f61; }} .de {{ font-size:
 <h1>Fotos reales de las piezas</h1>
 <p>Las tomaron personas que hicieron muebles o piezas parecidas. Ninguna es de tu escritorio: debajo de cada una dice en qué se diferencia y de dónde salió.</p>
 {cuerpo}<h2>Lo que no encontré</h2>
-<p>Una buena foto de la tuerca ya metida en la tapa, ni de la pata regulable puesta en un tubo. Eso lo verás en el dibujo en 3D, no en foto.</p>
+<p>Una buena foto de la pata regulable puesta en un tubo, ni del tubito que va dentro donde pasan los pernos. Eso lo verás en el dibujo en 3D, no en foto.</p>
 </body></html>
 """, encoding="utf-8")
 print("OK", sum(len(f) for _, f in HOJA), "fotos")

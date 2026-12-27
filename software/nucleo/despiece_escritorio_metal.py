@@ -290,7 +290,7 @@ def despiece_escritorio_metal(receta):
         herrajes.append(Herraje("H-33", "Tornillo para aglomerado 5×16 mm", num - largos_36, "unidades",
                                 "sujeta las tablas de 18 mm por las plaquitas (R-34)"))
     if con_brazo:
-        herrajes.append(Herraje("H-34", "Casquillo: tubito de acero, interior 9 mm, largo 40 mm", 4, "unidades",
+        herrajes.append(Herraje("H-34", "Casquillo: tubito de acero 12,7 mm por fuera, pared 1,5 mm, largo 40 mm", 4, "unidades",
                                 "soldado dentro de los tubos que atraviesan los pernos"))
     if doble:
         cant_h04 = math.ceil(A / 300) * math.ceil(P / 300)

@@ -24,6 +24,125 @@
 
   const figuras = dibujos => (dibujos || []).map(f =>
     `<figure class="armado-figura"><figcaption>${esc(f.titulo)}</figcaption>${f.svg}</figure>`).join("");
+  // Fotos reales de otras personas, por paso. Se leen de la carpeta fotos_reales (no se incrustan ni se publican);
+  // si la carpeta no está, el cuadro no aparece.
+  const FOTOS = {
+    "marco": [
+      {
+        "archivo": "plaquita_1.jpg",
+        "titulo": "Las plaquitas ya soldadas",
+        "mira": "Mira las chapitas con agujero en las puntas de los tubos.",
+        "dif": "Las tuyas miden 4 × 4 cm y tienen un solo agujero.",
+        "alt": "Plaquitas de acero con agujeros soldadas en las puntas de tubos cuadrados.",
+        "pagina": "https://www.flickr.com/photos/33143672@N08/4585936415",
+        "autor": "Weld House LLC",
+        "licencia": "CC BY-ND 2.0"
+      }
+    ],
+    "prueba-union": [
+      {
+        "archivo": "perno-tubos_1.jpg",
+        "titulo": "Un perno que atraviesa un tubo",
+        "mira": "La cabeza del perno aprieta la arandela contra el tubo.",
+        "dif": "Es el soporte de una máquina; el tubito de adentro no se ve.",
+        "alt": "Perno hexagonal con arandela atravesando un tubo cuadrado negro, sobre un cordón de soldadura.",
+        "pagina": "https://www.instructables.com/How-to-cap-square-tubing/",
+        "autor": "good_apollo",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "pintar": [
+      {
+        "archivo": "pintura-metal_1.jpg",
+        "titulo": "Pintando un marco de escritorio",
+        "mira": "El piso está protegido y el marco se pinta entero.",
+        "dif": "Usan aerosol; tú usarás brocha.",
+        "alt": "Persona pintando con aerosol un marco de escritorio de tubo cuadrado, con el piso protegido.",
+        "pagina": "https://www.instructables.com/Plywood-Waterfall-Desk-made-From-Scrap/",
+        "autor": "KeithDecent",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "tapones": [
+      {
+        "archivo": "tapon-puesto_1.jpg",
+        "titulo": "Metiendo el tapón",
+        "mira": "Las piezas negras son los tapones. La mano está metiendo uno en la punta del tubo.",
+        "dif": "Estos son alargados; los tuyos son cuadrados.",
+        "alt": "Una mano mete el tapón plástico en la punta del tubo; otra punta sigue abierta para comparar.",
+        "pagina": "https://www.instructables.com/Shock-Absorber-Stools/",
+        "autor": "eamonwalshdiy",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "patas": [
+      {
+        "archivo": "pata-regulable_1.jpg",
+        "titulo": "La pata regulable",
+        "mira": "La varilla con rosca entra en la tuerca de la pata. Girándola, sube o baja.",
+        "dif": "Estas son hechas en casa; las tuyas se compran.",
+        "alt": "Patas niveladoras con base de goma, varilla roscada y tuerca, sueltas.",
+        "pagina": "https://www.instructables.com/Heavy-Duty-Leveling-Feet-on-the-Cheap/",
+        "autor": "cornflake_81",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "nivelar": [
+      {
+        "archivo": "nivel_1.jpg",
+        "titulo": "El nivel de burbuja",
+        "mira": "Se apoya encima. Está parejo cuando la burbuja queda al centro.",
+        "dif": "Aquí está sobre las tablas de una cama.",
+        "alt": "Nivel de burbuja largo apoyado sobre unas tablas sujetas con prensas.",
+        "pagina": "https://www.instructables.com/Superking-Oak-Walnut-Elm-Bed/",
+        "autor": "benjenky",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "elevador": [
+      {
+        "archivo": "elevador-monitor_1.jpg",
+        "titulo": "Un elevador de monitores",
+        "mira": "La tabla levantada, con espacio abajo para guardar cosas.",
+        "dif": "Este es de madera; el tuyo es de melamina.",
+        "alt": "Dos monitores sobre un elevador de madera en un escritorio real.",
+        "pagina": "https://www.instructables.com/Monitor-Stand-Made-From-Wood-Flooring/",
+        "autor": "danthemakerman",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "led": [
+      {
+        "archivo": "luz-escritorio_1.jpg",
+        "titulo": "Una tira de luz en un escritorio",
+        "mira": "La tira ilumina el borde del mueble.",
+        "dif": "Aquí la luz va por delante; la tuya va escondida detrás.",
+        "alt": "Escritorio real con tira LED roja alrededor del mueble de los monitores.",
+        "pagina": "https://www.instructables.com/Dual-monitor-Shelving-Made-Out-of-Spare-Laminate-F/",
+        "autor": "nerdyKat",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "unir": [
+      {
+        "archivo": "perno-tubos_1.jpg",
+        "titulo": "Un perno que atraviesa un tubo",
+        "mira": "La cabeza del perno aprieta la arandela contra el tubo.",
+        "dif": "Es el soporte de una máquina; el tubito de adentro no se ve.",
+        "alt": "Perno hexagonal con arandela atravesando un tubo cuadrado negro, sobre un cordón de soldadura.",
+        "pagina": "https://www.instructables.com/How-to-cap-square-tubing/",
+        "autor": "good_apollo",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ]
+  };
+  const fotosHtml = id => (FOTOS[id] || []).map(f => `<details class="pasos3d-detalles armado-foto">
+    <summary>Foto real: ${esc(f.titulo)}</summary>
+    <img src="fotos_reales/${esc(f.archivo)}" alt="${esc(f.alt)}" onerror="this.closest('details').remove()">
+    <p>${esc(f.mira)}</p>
+    <p><strong>En qué se diferencia:</strong> ${esc(f.dif)}</p>
+    <p class="armado-foto-de"><a href="${esc(f.pagina)}" target="_blank" rel="noopener">Ver de dónde salió</a> · ${esc(f.autor)} · ${esc(f.licencia)}</p>
+  </details>`).join("");
   const seccion = (titulo, cuerpo) => `<section class="armado-seccion"><h3>${titulo}</h3>${cuerpo}</section>`;
   const lista = (etiqueta, items) => `<${etiqueta}>${items.map(i => `<li>${i}</li>`).join("")}</${etiqueta}>`;
 
@@ -57,6 +176,7 @@
       <div class="armado-textos">${textosInner}</div>
     </div>
   </details>
+  ${fotosHtml(p.id)}
 </article>`;
     }
     return `<article class="paso-armado" data-paso="${i}" data-id="${esc(p.id)}" hidden>
@@ -66,6 +186,7 @@
     ${dibujosHtml}
     <div class="armado-textos">${textosInner}</div>
   </div>
+  ${fotosHtml(p.id)}
 </article>`;
   }
 

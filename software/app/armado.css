@@ -136,3 +136,10 @@
 
 /* En celular el menú va con letra apenas menor: las cinco partes a la vista */
 @media (max-width: 480px) { .camino { gap: 8px; justify-content: space-between; } .camino li { font-size: 13px; } }
+
+/* Foto real de cada paso: se abre al tocarla y no se imprime */
+.armado-foto img { display: block; max-width: 100%; max-height: 60vh; margin: 0 0 10px; border-radius: var(--radio); }
+.armado-foto p { margin: 0 0 6px; }
+.armado-foto a { display: inline-block; padding: 10px 0; }
+.armado-foto-de { font-size: 15px; }
+@media print { .armado-foto { display: none !important; } }

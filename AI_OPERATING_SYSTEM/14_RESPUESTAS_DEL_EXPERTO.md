@@ -22,3 +22,8 @@ Niveles: **C** comprobado en la fuente · **CÁLC** calculado, no ensayado · **
 
 ## Lo que solo se sabe en persona
 Qué grueso y malla hay ese día y a qué precio, de qué es la pared, y que el soldador pruebe la malla en un retazo.
+
+## Repaso del 26-12 (noche)
+- Casquillo: tubo redondo de 1/2 pulgada de medida exterior (12,7 mm), pared 1,5; por dentro quedan 9,7 mm y el M8 pasa suelto (cuenta propia; no se halló el catálogo boliviano). Ojo: el «caño de 1/2» de plomería mide unos 21 mm por fuera, no sirve. Si no hay, cualquiera de 9 a 10 mm por dentro.
+- Error corregido al mirar la hoja entera: los pernos decían «agujero de 9 mm» y el casquillo pide 13.
+- Error corregido: en celular la tabla de tubos partía los números (1960 se leía 196 y 0).

@@ -94,6 +94,9 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
   verifica(como && como.titulo === "Cómo hacerlo" && como.items[como.items.length - 1] === "Si harías algo distinto, dímelo antes de empezar.",
     `${ctx}: «Cómo hacerlo» no termina en la invitación a decir otra forma`);
   verifica(como && !como.items.some(t => /[?¿]/.test(t)), `${ctx}: «Cómo hacerlo» trae preguntas`);
+  // 26-12: la hoja decía 13 mm en «Cómo hacerlo» y 9 mm en los pernos. Una sola medida de agujero
+  const huecosPerno = JSON.stringify(H.soldador).match(/Agujero de \d+ mm, a media altura/g) || [];
+  verifica(huecosPerno.length === (receta.brazo ? 2 : 0) && huecosPerno.every(t => t.startsWith("Agujero de 13 mm")), `${ctx}: huecosPerno de los pernos ${huecosPerno}`);
 
   // 1. Cantidades: cada clave de d.compras en exactamente una hoja, con la misma cantidad
   const renglones = [];

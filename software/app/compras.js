@@ -608,9 +608,9 @@ const Compras = (() => {
         paraQue: "Se suelda al marco. Por su agujero entra el tornillo que sujeta la tapa.",
         comoPedirlo: "Pide plaquitas ya cortadas y con el agujero hecho; el soldador las suelda.", dibujo: ICONOS.plaquita,
         piezas: orejas.map(p => p.nombre) }),
-      R("H-34", { id: "sol-casquillos", nombre: "Casquillo: tubito de acero de 9 mm por dentro y 40 mm de largo", unidad: "casquillos",
+      R("H-34", { id: "sol-casquillos", nombre: "Casquillo: tubito de acero de 12,7 mm por fuera, pared 1,5 mm y 40 mm de largo", unidad: "casquillos",
         paraQue: "Van soldados dentro de los tubos, donde pasan los pernos: así el perno aprieta sin aplastar el tubo.",
-        comoPedirlo: "Los corta el soldador de un tubo o caño que tenga 9 mm por dentro.", dibujo: ICONOS.soldadura, piezas: [] }),
+        comoPedirlo: "Los corta el soldador de un tubo redondo de acero de 1/2 pulgada: 12,7 mm por fuera, pared 1,5 mm. Si no hay, sirve otro que tenga de 9 a 10 mm por dentro.", dibujo: ICONOS.soldadura, piezas: [] }),
       R("H-35", { id: "sol-tapas-pata", nombre: "Tapa de pata: planchuela de 3 mm con tuerca M8 soldada por dentro", unidad: "tapas",
         paraQue: `Cierra la punta de abajo de cada pata y recibe la pata regulable. ${medidasPata}.`,
         comoPedirlo: "Las hace el soldador: planchuela del tamaño del tubo, agujero al centro y la tuerca soldada por la cara de adentro.", dibujo: ICONOS.plaquita, piezas: [] }),
@@ -741,7 +741,7 @@ const Compras = (() => {
     const pernos = cortaSi ? (() => {
       const pr = d.piezas.find(p => p.nombre === "Larguero superior delantero");
       const pc = d.piezas.find(p => p.nombre === "Brazo: travesaño de unión");
-      return d.uniones.map((u, i) => `Perno ${i + 1}: a ${mmTxt(u.x - pr.pos[0])} de la punta izquierda de la barra de arriba de adelante, y a ${mmTxt(u.x - pc.pos[0])} de la punta izquierda de la barra de la parte corta. Agujero de 9 mm, a media altura del tubo.`);
+      return d.uniones.map((u, i) => `Perno ${i + 1}: a ${mmTxt(u.x - pr.pos[0])} de la punta izquierda de la barra de arriba de adelante, y a ${mmTxt(u.x - pc.pos[0])} de la punta izquierda del travesaño de unión de la parte corta. Agujero de 13 mm, a media altura del tubo: ahí va el casquillo.`);
     })() : [];
     const soldador = {
       id: "soldador",
@@ -763,7 +763,7 @@ const Compras = (() => {
           "Rellena las canaletas entre tubos y rebaja con el disco solo el cordón, no la pared del tubo.",
           conX ? "X: preséntalas sobre el marco ya soldado, córtalas largas y ajústalas una por una." : null,
           marcoMalla.length ? "Malla: usa la que haya de unos 1,5 mm. Puntos en el nudo del rombo cada 10 a 15 cm, con el arco hacia el tubo. Prueba antes en un retazo." : null,
-          cortaSi ? "Casquillos: agujerea los dos tubos de cada unión al diámetro de afuera del casquillo, pásalo de lado a lado (40 mm) y suéldalo en las dos caras, al ras." : null,
+          cortaSi ? "Casquillos: córtalos de tubo redondo de acero de 1/2 pulgada: 12,7 mm por fuera, pared 1,5 mm (si no hay, otro de 9 a 10 mm por dentro). Agujerea los dos tubos de cada unión a esa medida de afuera, 13 mm, pásalo de lado a lado (40 mm) y suéldalo en las dos caras, al ras. Prueba que el perno M8 pase suelto." : null,
           `Patas: suelda la tuerca M8 por dentro de cada tapa de planchuela y la tapa en la punta de abajo del tubo. El tubo de la pata ya viene 3 mm más corto en la tabla. Van ${medidasPata}.`,
           "Si harías algo distinto, dímelo antes de empezar.",
         ]) },

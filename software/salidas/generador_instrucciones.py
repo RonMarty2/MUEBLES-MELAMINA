@@ -359,14 +359,14 @@ def instrucciones_escritorio_metal(mueble, receta):
     if con_brazo:
         texto_soldador += (
             "En los dos tubos que cruzan los pernos de la parte corta van 4 casquillos "
-            "(tubito de 9 mm por dentro y 40 mm de largo, soldados al ras). "
+            "(tubito de 12,7 mm por fuera, pared 1,5 mm y 40 mm de largo, soldados al ras). "
         )
     texto_soldador += "Pídele que lime y deje lisas las soldaduras."
     paso("Prepara la hoja para el soldador",
          texto_soldador,
          piezas=piezas_marco,
          herraje="Barra de tubo de acero 40×40×2 mm (6 m) + Orejas de planchuela 40×40×3 mm + Tapa de pata 3 mm con tuerca M8"
-                 + (" + 4 casquillos de 9×40 mm" if con_brazo else ""),
+                 + (" + 4 casquillos de 12,7×1,5×40 mm" if con_brazo else ""),
          tip="Las orejas deben quedar al ras de la cara de arriba del marco para que la tapa apoye pareja.")
 
     # (b) Revisar el marco al recibirlo

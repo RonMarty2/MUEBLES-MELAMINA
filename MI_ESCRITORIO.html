@@ -575,7 +575,7 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
   .pestana { flex: 1 1 0; padding: 8px 6px; font-size: 15px; }
   .tabla { font-size: 14px; }
   .tabla th, .tabla td { padding: 5px 4px; white-space: normal; }
-  .tabla th, .tabla td, .tabla td:first-child { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+  .tabla th, .tabla td, .tabla td:first-child { min-width: 0; overflow-wrap: break-word; hyphens: manual; } /* nunca partir un numero: 1960 se leia 196 y 0 */
   .tabla th { font-size: 12.5px; }
   .compras-pie { padding: 12px; }
   .compras-pie button { flex: 1 1 100%; }
@@ -785,6 +785,13 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
 
 /* En celular el menú va con letra apenas menor: las cinco partes a la vista */
 @media (max-width: 480px) { .camino { gap: 8px; justify-content: space-between; } .camino li { font-size: 13px; } }
+
+/* Foto real de cada paso: se abre al tocarla y no se imprime */
+.armado-foto img { display: block; max-width: 100%; max-height: 60vh; margin: 0 0 10px; border-radius: var(--radio); }
+.armado-foto p { margin: 0 0 6px; }
+.armado-foto a { display: inline-block; padding: 10px 0; }
+.armado-foto-de { font-size: 15px; }
+@media print { .armado-foto { display: none !important; } }
 
 .pasos3d-wrap { margin: 12px 0 14px; }
 .pasos3d-frase {
@@ -2433,9 +2440,9 @@ const Compras = (() => {
         paraQue: "Se suelda al marco. Por su agujero entra el tornillo que sujeta la tapa.",
         comoPedirlo: "Pide plaquitas ya cortadas y con el agujero hecho; el soldador las suelda.", dibujo: ICONOS.plaquita,
         piezas: orejas.map(p => p.nombre) }),
-      R("H-34", { id: "sol-casquillos", nombre: "Casquillo: tubito de acero de 9 mm por dentro y 40 mm de largo", unidad: "casquillos",
+      R("H-34", { id: "sol-casquillos", nombre: "Casquillo: tubito de acero de 12,7 mm por fuera, pared 1,5 mm y 40 mm de largo", unidad: "casquillos",
         paraQue: "Van soldados dentro de los tubos, donde pasan los pernos: así el perno aprieta sin aplastar el tubo.",
-        comoPedirlo: "Los corta el soldador de un tubo o caño que tenga 9 mm por dentro.", dibujo: ICONOS.soldadura, piezas: [] }),
+        comoPedirlo: "Los corta el soldador de un tubo redondo de acero de 1/2 pulgada: 12,7 mm por fuera, pared 1,5 mm. Si no hay, sirve otro que tenga de 9 a 10 mm por dentro.", dibujo: ICONOS.soldadura, piezas: [] }),
       R("H-35", { id: "sol-tapas-pata", nombre: "Tapa de pata: planchuela de 3 mm con tuerca M8 soldada por dentro", unidad: "tapas",
         paraQue: `Cierra la punta de abajo de cada pata y recibe la pata regulable. ${medidasPata}.`,
         comoPedirlo: "Las hace el soldador: planchuela del tamaño del tubo, agujero al centro y la tuerca soldada por la cara de adentro.", dibujo: ICONOS.plaquita, piezas: [] }),
@@ -2566,7 +2573,7 @@ const Compras = (() => {
     const pernos = cortaSi ? (() => {
       const pr = d.piezas.find(p => p.nombre === "Larguero superior delantero");
       const pc = d.piezas.find(p => p.nombre === "Brazo: travesaño de unión");
-      return d.uniones.map((u, i) => `Perno ${i + 1}: a ${mmTxt(u.x - pr.pos[0])} de la punta izquierda de la barra de arriba de adelante, y a ${mmTxt(u.x - pc.pos[0])} de la punta izquierda de la barra de la parte corta. Agujero de 9 mm, a media altura del tubo.`);
+      return d.uniones.map((u, i) => `Perno ${i + 1}: a ${mmTxt(u.x - pr.pos[0])} de la punta izquierda de la barra de arriba de adelante, y a ${mmTxt(u.x - pc.pos[0])} de la punta izquierda del travesaño de unión de la parte corta. Agujero de 13 mm, a media altura del tubo: ahí va el casquillo.`);
     })() : [];
     const soldador = {
       id: "soldador",
@@ -2588,7 +2595,7 @@ const Compras = (() => {
           "Rellena las canaletas entre tubos y rebaja con el disco solo el cordón, no la pared del tubo.",
           conX ? "X: preséntalas sobre el marco ya soldado, córtalas largas y ajústalas una por una." : null,
           marcoMalla.length ? "Malla: usa la que haya de unos 1,5 mm. Puntos en el nudo del rombo cada 10 a 15 cm, con el arco hacia el tubo. Prueba antes en un retazo." : null,
-          cortaSi ? "Casquillos: agujerea los dos tubos de cada unión al diámetro de afuera del casquillo, pásalo de lado a lado (40 mm) y suéldalo en las dos caras, al ras." : null,
+          cortaSi ? "Casquillos: córtalos de tubo redondo de acero de 1/2 pulgada: 12,7 mm por fuera, pared 1,5 mm (si no hay, otro de 9 a 10 mm por dentro). Agujerea los dos tubos de cada unión a esa medida de afuera, 13 mm, pásalo de lado a lado (40 mm) y suéldalo en las dos caras, al ras. Prueba que el perno M8 pase suelto." : null,
           `Patas: suelda la tuerca M8 por dentro de cada tapa de planchuela y la tapa en la punta de abajo del tubo. El tubo de la pata ya viene 3 mm más corto en la tabla. Van ${medidasPata}.`,
           "Si harías algo distinto, dímelo antes de empezar.",
         ]) },
@@ -3824,8 +3831,8 @@ const Pasos3D = (() => {
     arandelaM8Esp: 2,
     tuercaM8AF: 13,
     tuercaM8Alt: 6.5,
-    casquilloInt: 9,
-    casquilloExt: 13,
+    casquilloInt: 9.7,
+    casquilloExt: 12.7,
     tornilloDia: 5,           // para aglomerado
     tornilloLargo: 30,        // tapa de 36 mm
     tornilloLargoDelgado: 16, // tablas de 18 mm
@@ -6258,6 +6265,125 @@ if (typeof module !== "undefined") module.exports = Pasos3D;
 
   const figuras = dibujos => (dibujos || []).map(f =>
     `<figure class="armado-figura"><figcaption>${esc(f.titulo)}</figcaption>${f.svg}</figure>`).join("");
+  // Fotos reales de otras personas, por paso. Se leen de la carpeta fotos_reales (no se incrustan ni se publican);
+  // si la carpeta no está, el cuadro no aparece.
+  const FOTOS = {
+    "marco": [
+      {
+        "archivo": "plaquita_1.jpg",
+        "titulo": "Las plaquitas ya soldadas",
+        "mira": "Mira las chapitas con agujero en las puntas de los tubos.",
+        "dif": "Las tuyas miden 4 × 4 cm y tienen un solo agujero.",
+        "alt": "Plaquitas de acero con agujeros soldadas en las puntas de tubos cuadrados.",
+        "pagina": "https://www.flickr.com/photos/33143672@N08/4585936415",
+        "autor": "Weld House LLC",
+        "licencia": "CC BY-ND 2.0"
+      }
+    ],
+    "prueba-union": [
+      {
+        "archivo": "perno-tubos_1.jpg",
+        "titulo": "Un perno que atraviesa un tubo",
+        "mira": "La cabeza del perno aprieta la arandela contra el tubo.",
+        "dif": "Es el soporte de una máquina; el tubito de adentro no se ve.",
+        "alt": "Perno hexagonal con arandela atravesando un tubo cuadrado negro, sobre un cordón de soldadura.",
+        "pagina": "https://www.instructables.com/How-to-cap-square-tubing/",
+        "autor": "good_apollo",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "pintar": [
+      {
+        "archivo": "pintura-metal_1.jpg",
+        "titulo": "Pintando un marco de escritorio",
+        "mira": "El piso está protegido y el marco se pinta entero.",
+        "dif": "Usan aerosol; tú usarás brocha.",
+        "alt": "Persona pintando con aerosol un marco de escritorio de tubo cuadrado, con el piso protegido.",
+        "pagina": "https://www.instructables.com/Plywood-Waterfall-Desk-made-From-Scrap/",
+        "autor": "KeithDecent",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "tapones": [
+      {
+        "archivo": "tapon-puesto_1.jpg",
+        "titulo": "Metiendo el tapón",
+        "mira": "Las piezas negras son los tapones. La mano está metiendo uno en la punta del tubo.",
+        "dif": "Estos son alargados; los tuyos son cuadrados.",
+        "alt": "Una mano mete el tapón plástico en la punta del tubo; otra punta sigue abierta para comparar.",
+        "pagina": "https://www.instructables.com/Shock-Absorber-Stools/",
+        "autor": "eamonwalshdiy",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "patas": [
+      {
+        "archivo": "pata-regulable_1.jpg",
+        "titulo": "La pata regulable",
+        "mira": "La varilla con rosca entra en la tuerca de la pata. Girándola, sube o baja.",
+        "dif": "Estas son hechas en casa; las tuyas se compran.",
+        "alt": "Patas niveladoras con base de goma, varilla roscada y tuerca, sueltas.",
+        "pagina": "https://www.instructables.com/Heavy-Duty-Leveling-Feet-on-the-Cheap/",
+        "autor": "cornflake_81",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "nivelar": [
+      {
+        "archivo": "nivel_1.jpg",
+        "titulo": "El nivel de burbuja",
+        "mira": "Se apoya encima. Está parejo cuando la burbuja queda al centro.",
+        "dif": "Aquí está sobre las tablas de una cama.",
+        "alt": "Nivel de burbuja largo apoyado sobre unas tablas sujetas con prensas.",
+        "pagina": "https://www.instructables.com/Superking-Oak-Walnut-Elm-Bed/",
+        "autor": "benjenky",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "elevador": [
+      {
+        "archivo": "elevador-monitor_1.jpg",
+        "titulo": "Un elevador de monitores",
+        "mira": "La tabla levantada, con espacio abajo para guardar cosas.",
+        "dif": "Este es de madera; el tuyo es de melamina.",
+        "alt": "Dos monitores sobre un elevador de madera en un escritorio real.",
+        "pagina": "https://www.instructables.com/Monitor-Stand-Made-From-Wood-Flooring/",
+        "autor": "danthemakerman",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "led": [
+      {
+        "archivo": "luz-escritorio_1.jpg",
+        "titulo": "Una tira de luz en un escritorio",
+        "mira": "La tira ilumina el borde del mueble.",
+        "dif": "Aquí la luz va por delante; la tuya va escondida detrás.",
+        "alt": "Escritorio real con tira LED roja alrededor del mueble de los monitores.",
+        "pagina": "https://www.instructables.com/Dual-monitor-Shelving-Made-Out-of-Spare-Laminate-F/",
+        "autor": "nerdyKat",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ],
+    "unir": [
+      {
+        "archivo": "perno-tubos_1.jpg",
+        "titulo": "Un perno que atraviesa un tubo",
+        "mira": "La cabeza del perno aprieta la arandela contra el tubo.",
+        "dif": "Es el soporte de una máquina; el tubito de adentro no se ve.",
+        "alt": "Perno hexagonal con arandela atravesando un tubo cuadrado negro, sobre un cordón de soldadura.",
+        "pagina": "https://www.instructables.com/How-to-cap-square-tubing/",
+        "autor": "good_apollo",
+        "licencia": "CC BY-NC-SA 4.0"
+      }
+    ]
+  };
+  const fotosHtml = id => (FOTOS[id] || []).map(f => `<details class="pasos3d-detalles armado-foto">
+    <summary>Foto real: ${esc(f.titulo)}</summary>
+    <img src="fotos_reales/${esc(f.archivo)}" alt="${esc(f.alt)}" onerror="this.closest('details').remove()">
+    <p>${esc(f.mira)}</p>
+    <p><strong>En qué se diferencia:</strong> ${esc(f.dif)}</p>
+    <p class="armado-foto-de"><a href="${esc(f.pagina)}" target="_blank" rel="noopener">Ver de dónde salió</a> · ${esc(f.autor)} · ${esc(f.licencia)}</p>
+  </details>`).join("");
   const seccion = (titulo, cuerpo) => `<section class="armado-seccion"><h3>${titulo}</h3>${cuerpo}</section>`;
   const lista = (etiqueta, items) => `<${etiqueta}>${items.map(i => `<li>${i}</li>`).join("")}</${etiqueta}>`;
 
@@ -6291,6 +6417,7 @@ if (typeof module !== "undefined") module.exports = Pasos3D;
       <div class="armado-textos">${textosInner}</div>
     </div>
   </details>
+  ${fotosHtml(p.id)}
 </article>`;
     }
     return `<article class="paso-armado" data-paso="${i}" data-id="${esc(p.id)}" hidden>
@@ -6300,6 +6427,7 @@ if (typeof module !== "undefined") module.exports = Pasos3D;
     ${dibujosHtml}
     <div class="armado-textos">${textosInner}</div>
   </div>
+  ${fotosHtml(p.id)}
 </article>`;
   }
 
@@ -6475,7 +6603,7 @@ if (typeof module !== "undefined") module.exports = Pasos3D;
     brazo: { lado: "der", largo: 1200, fondo: 600 },
   };
   const PASOS_BRAZO = { largo: 50, fondo: 50 };
-  const TEXTO_PREVIA = "Antes de comprar o soldar: que un soldador revise la hoja y mide tu cuarto.";
+  const TEXTO_PREVIA = "Antes de comprar o soldar: que un soldador revise la hoja.";
   const EXTRAS = [
     ["estante", "Estante de la CPU", true],
     ["elevador", "Elevador de monitores", true],
