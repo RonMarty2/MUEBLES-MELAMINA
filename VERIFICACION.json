@@ -6,7 +6,7 @@
    "evidencia": "2026-12-26: pasan las 7 pruebas con los dos estilos y todas las combinaciones de extras (test_fabricacion: 96 combinaciones): lo dibujado, lo comprado, la hoja y los pasos coinciden",
    "quien": "programa",
    "fecha": "2026-12-26",
-   "falta": "comprobar con las medidas reales de los monitores y el NAS"
+   "falta": "comprobar el pie del SyncMaster; el NAS y los otros dos monitores entran según sus fichas (ver control uso)"
   },
   "uniones": {
    "estado": "pendiente",
@@ -24,10 +24,10 @@
   },
   "uso": {
    "estado": "pendiente",
-   "evidencia": "CPU DeepCool CG530: 44 × 28,5 × 40 cm, según PB Tech, PCPartPicker y Elitehubs",
+   "evidencia": "CPU DeepCool CG530: 44 × 28,5 × 40 cm, según PB Tech, PCPartPicker y Elitehubs. Monitores conectados el 2026-12-27, leídos por Windows: Xiaomi 27 pulgadas (panel 60×34 cm), Samsung S19C150 (41×23 cm) y Samsung SyncMaster de 19 (41×26 cm); el diseño reservaba uno de 27 y dos de 24. Fichas de Xiaomi 27 (modelo exacto no leído): fondo con pie 200 a 205 mm y 4,3 a 6,5 kg; S19C150: unos 2,1 kg y 144 mm de fondo. El elevador tiene 250 mm de fondo. NAS Synology DS218+: 165 alto × 108 ancho × 232 fondo mm, 1,3 kg sin discos; repisa de 300 mm de fondo",
    "quien": "",
    "fecha": "",
-   "falta": "marca y modelo de los monitores y del NAS"
+   "falta": "que Ronald confirme que esos tres monitores van en el escritorio; modelo exacto del SyncMaster (su pie no está comprobado)"
   },
   "resistencia": {
    "estado": "pendiente",
