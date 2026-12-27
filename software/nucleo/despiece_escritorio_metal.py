@@ -16,6 +16,9 @@ DENSIDAD_TABLERO = 680    # kg/m³, aproximada
 VUELO_TAPA = 20           # M-29: la tapa sobresale del marco por los 4 lados
 LUZ_MAX_TAPA = 600        # R-33: separación máxima entre apoyos de la tapa
 ALTO_NIVELADOR = 15       # M-30
+TAPA_PATA = 3             # planchuela con tuerca que cierra la pata
+BASE_TUBO = ALTO_NIVELADOR + TAPA_PATA
+AGUJERO_GUIA = 3          # guía del tornillo para aglomerado
 Z_TRAVESANO_BAJO = 100    # M-31
 Z_LARGUERO_BAJO = 250     # M-31
 OREJA = 40                # R-34: planchuela 40×40×3 con agujero al centro
@@ -82,7 +85,7 @@ def despiece_escritorio_metal(receta):
     y_tras = P - v - e
     x_der = A - v - e
     z_sup = z_marco - e
-    alto_pata = z_sup - ALTO_NIVELADOR
+    alto_pata = z_sup - BASE_TUBO
     mat = f"Melamina 18mm {receta['material']['color']}"
 
     piezas, perfs = [], []
@@ -109,8 +112,8 @@ def despiece_escritorio_metal(receta):
                   "Travesaño superior (der)" if i == len(xs) - 1 else f"Travesaño intermedio {i}")
         tubo(nombre, entre, (x, v + e, z_sup), (e, entre, e), soldar)
     for lado, x in (("izq", v), ("der", x_der)):
-        tubo(f"Pata delantera ({lado})", alto_pata, (x, v, ALTO_NIVELADOR), (e, e, alto_pata), soldar)
-        tubo(f"Pata trasera ({lado})", alto_pata, (x, y_tras, ALTO_NIVELADOR), (e, e, alto_pata), soldar)
+        tubo(f"Pata delantera ({lado})", alto_pata, (x, v, BASE_TUBO), (e, e, alto_pata), soldar)
+        tubo(f"Pata trasera ({lado})", alto_pata, (x, y_tras, BASE_TUBO), (e, e, alto_pata), soldar)
         tubo(f"Travesaño inferior ({lado})", entre, (x, v + e, Z_TRAVESANO_BAJO), (e, entre, e), soldar)
     tubo("Larguero inferior trasero", largo - 2 * e, (v + e, y_tras, Z_LARGUERO_BAJO),
          (largo - 2 * e, e, e), soldar)
@@ -126,19 +129,26 @@ def despiece_escritorio_metal(receta):
     # Orejas (R-34): dos por travesaño, a ras de la cara de arriba del marco
     base_tapa = "Tapa capa inferior (oculta)" if doble else "Tapa"
     num = 0
+    pas = receta["pasacables"]
+    y_pas = P - v - e - 15 - pas["diametro"] // 2                                     # R-36
+    x_pas = posiciones_pasacables(A, pas["cantidad"], pas["diametro"], xs)
     for i, x in enumerate(xs):
         x_oreja = x - OREJA if i == len(xs) - 1 else x + e
         for yc in (OREJA_AL_BORDE, P - OREJA_AL_BORDE):
+            # Si la plaquita quedaría debajo de un agujero de cables, se corre hacia adelante
+            if any(math.hypot(cx - max(x_oreja, min(cx, x_oreja + OREJA)),
+                              y_pas - max(yc - OREJA / 2, min(y_pas, yc + OREJA / 2))) < pas["diametro"] / 2
+                   for cx in x_pas):
+                yc = math.floor(y_pas - pas["diametro"] / 2 - OREJA / 2 - 5)
             num += 1
             piezas.append(Pieza(f"Oreja de fijación {num}", OREJA, OREJA, 3, MATERIAL_OREJA,
                                 (x_oreja, yc - OREJA // 2, z_marco - 3), (OREJA, OREJA, 3),
                                 notas="Agujero Ø7 al centro (R-34); la suelda el soldador"))
-            perfs.append(Perforacion(base_tapa, "cara de abajo", x_oreja + OREJA // 2, yc, 8,
-                                     "14 mm, NO pasante", "tuerca inserto M6 (R-34)"))
+            perfs.append(Perforacion(base_tapa, "cara de abajo", x_oreja + OREJA // 2, yc, AGUJERO_GUIA,
+                                     "25 mm, NO pasante" if doble else "12 mm, NO pasante",
+                                     "guía del tornillo (R-34)"))
 
-    pas = receta["pasacables"]
-    y_pas = P - v - e - 15 - pas["diametro"] // 2                                     # R-36
-    for x in posiciones_pasacables(A, pas["cantidad"], pas["diametro"], xs):
+    for x in x_pas:
         perfs.append(Perforacion("Tapa", "cara superior", x, y_pas, pas["diametro"],
                                  "pasante", "pasacables (R-36)"))
 
@@ -173,8 +183,8 @@ def despiece_escritorio_metal(receta):
                       "Brazo: travesaño de unión" if i == ultimo_b else
                       f"Brazo: travesaño intermedio {i}")
             tubo(nombre, entre_b, (x1 + e, y, z_sup), (entre_b, e, e), soldar)
-        tubo("Brazo: pata (lado silla)", alto_pata, (x1, y_f, ALTO_NIVELADOR), (e, e, alto_pata), soldar)
-        tubo("Brazo: pata (lado pared)", alto_pata, (x2, y_f, ALTO_NIVELADOR), (e, e, alto_pata), soldar)
+        tubo("Brazo: pata (lado silla)", alto_pata, (x1, y_f, BASE_TUBO), (e, e, alto_pata), soldar)
+        tubo("Brazo: pata (lado pared)", alto_pata, (x2, y_f, BASE_TUBO), (e, e, alto_pata), soldar)
         tubo("Brazo: barra baja de la punta", entre_b, (x1 + e, y_f, 250), (entre_b, e, e), soldar)
         tubo("Brazo: soporte de la repisa (lado silla)", 300, (x1, y_f + e, 250), (e, 300, e), soldar)
         tubo("Brazo: soporte de la repisa (lado pared)", 300, (x2, y_f + e, 250), (e, 300, e), soldar)
@@ -194,15 +204,16 @@ def despiece_escritorio_metal(receta):
                 piezas.append(Pieza(f"Oreja de fijación {num}", OREJA, OREJA, 3, MATERIAL_OREJA,
                                     (xc - OREJA // 2, y_oreja, z_marco - 3), (OREJA, OREJA, 3),
                                     notas="Agujero Ø7 al centro (R-34); la suelda el soldador"))
-                perfs.append(Perforacion(base_tapa_b, "cara de abajo", xc, y_oreja + OREJA // 2, 8,
-                                         "14 mm, NO pasante", "tuerca inserto M6 (R-34)"))
+                perfs.append(Perforacion(base_tapa_b, "cara de abajo", xc, y_oreja + OREJA // 2, AGUJERO_GUIA,
+                                         "25 mm, NO pasante" if doble else "12 mm, NO pasante",
+                                         "guía del tornillo (R-34)"))
         for ox in (x1 + e, x2 - 40):
             num += 1
             piezas.append(Pieza(f"Oreja de fijación {num}", OREJA, OREJA, 3, MATERIAL_OREJA,
                                 (ox, y_f + e + 110, 287), (40, 40, 3),
                                 notas="Agujero Ø7 al centro (R-34); la suelda el soldador"))
             perfs.append(Perforacion("Brazo: repisa", "cara de abajo", ox + 20, y_f + e + 110 + 20,
-                                     8, "14 mm, NO pasante", "tuerca inserto M6 (R-34)"))
+                                     AGUJERO_GUIA, "12 mm, NO pasante", "guía del tornillo (R-34)"))
 
         # 5. Pasacables del brazo
         if pas["cantidad"] > 0:
@@ -257,20 +268,30 @@ def despiece_escritorio_metal(receta):
                 f"marco soldado: {metros} m de tubo en cortes (R-32)"),
         Herraje("H-21", "Oreja de planchuela 40×40×3 mm con agujero Ø7", num, "unidades",
                 "soldadas al marco, sujetan la tapa desde abajo (R-34)"),
-        Herraje("H-22", "Tuerca inserto M6×13 para madera", num, "unidades",
-                "rosca de metal dentro de la tapa: se saca y se pone sin gastarse (R-34)"),
-        Herraje("H-23", "Tornillo M6×16 con arandela", num, "unidades",
-                "aprieta la tapa contra las orejas (R-34)"),
-        Herraje("H-24", "Pata regulable M8 + base con tuerca para soldar",
+        Herraje("H-22", "Arandela para tornillo de 5 mm", num, "unidades",
+                "una por plaquita (R-34)"),
+        Herraje("H-24", "Pata regulable M8",
                 4 + (2 if con_brazo else 0), "unidades",
                 "una por pata: que las cuatro apoyen (R-35)"),
-        Herraje("H-25", "Tapón plástico 40×40", 4 + (4 if con_brazo else 0), "unidades",
+        Herraje("H-25", "Tapón plástico 40×40, pared 2 mm", 4 + (4 if con_brazo else 0), "unidades",
                 "puntas abiertas de los largueros de arriba"),
-        Herraje("H-26", "Pintura para el marco (anticorrosivo + esmalte)", 1, "juego",
+        Herraje("H-26", "Pintura para el marco (anticorrosivo 2-3 manos + esmalte sintético 2 manos)", 1, "juego",
                 "que el acero no se oxide"),
         Herraje("H-27", "Mano de obra del soldador", 1, "trabajo",
                 "cortar, soldar, esmerilar (pedir precio)"),
+        Herraje("H-35", "Tapa de pata: planchuela 3 mm con tuerca M8 soldada por dentro",
+                4 + (2 if con_brazo else 0), "unidades", "cierra la pata y recibe la pata regulable"),
     ]
+    largos_36 = num - (2 if con_brazo else 0) if doble else 0
+    if largos_36:
+        herrajes.append(Herraje("H-23", "Tornillo para aglomerado 5×30 mm", largos_36, "unidades",
+                                "sujeta la tapa de 36 mm por las plaquitas (R-34)"))
+    if num - largos_36:
+        herrajes.append(Herraje("H-33", "Tornillo para aglomerado 5×16 mm", num - largos_36, "unidades",
+                                "sujeta las tablas de 18 mm por las plaquitas (R-34)"))
+    if con_brazo:
+        herrajes.append(Herraje("H-34", "Casquillo: tubito de acero, interior 9 mm, largo 40 mm", 4, "unidades",
+                                "soldado dentro de los tubos que atraviesan los pernos"))
     if doble:
         cant_h04 = math.ceil(A / 300) * math.ceil(P / 300)
         if con_brazo:
@@ -288,7 +309,7 @@ def despiece_escritorio_metal(receta):
                             math.ceil(perimetro * 1.1 / 1000 * 10) / 10, "metros",
                             "cantos de la tapa (R-11, +10%)"))
     if con_brazo:
-        herrajes.append(Herraje("H-28", "Perno M8×100 con 2 arandelas anchas y tuerca de seguridad",
+        herrajes.append(Herraje("H-28", "Perno M8×100 con 2 arandelas anchas y tuerca autofrenante",
                                 2, "unidades", "unen el brazo al escritorio; se sacan para mudarlo"))
     if con_bandeja:
         herrajes.extend([

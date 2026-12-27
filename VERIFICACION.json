@@ -10,31 +10,31 @@
   },
   "uniones": {
    "estado": "pendiente",
-   "evidencia": "Plaquita soldada: https://sawmillcreek.org/showthread.php?p=162721 | Fotos y enlaces: FOTOS_REALES.html",
+   "evidencia": "Plaquita soldada: https://sawmillcreek.org/showthread.php?p=162721 | Fotos y enlaces: FOTOS_REALES.html | Casquillo en pernos y soldadura: AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md",
    "quien": "",
    "fecha": "",
-   "falta": "fuente y foto real de: tubo con tubo soldado, perno por los dos tubos, tuerca en la tapa, pata regulable, bandeja"
+   "falta": "foto real de la pata con tuerca soldada, del casquillo y de la malla en tubo"
   },
   "herrajes": {
    "estado": "pendiente",
-   "evidencia": "",
+   "evidencia": "Tubos 40×40×2 y 80×40×2: catálogo Aceros Arequipa Bolivia 2023. AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md",
    "quien": "",
    "fecha": "",
-   "falta": "enlace o tienda para cada tornillo, tuerca, tapón y pata, y rehacer la cuenta de los largos; tapones de 40×40 para pared de 2 mm; base con rosca de las patas"
+   "falta": "tienda boliviana para tapones, pata regulable, arandelas y malla; precios de hoy"
   },
   "uso": {
    "estado": "pendiente",
    "evidencia": "CPU DeepCool CG530: 44 × 28,5 × 40 cm, según PB Tech, PCPartPicker y Elitehubs",
    "quien": "",
    "fecha": "",
-   "falta": "marca y modelo de los monitores y del NAS; que entren las rodillas y la silla con el estante"
+   "falta": "marca y modelo de los monitores y del NAS"
   },
   "resistencia": {
    "estado": "pendiente",
-   "evidencia": "",
+   "evidencia": "Calculado, no ensayado: uso normal 3 a 4 mm en 188 cm; persona de 80 kg al borde, 1 cm. AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md",
    "quien": "",
    "fecha": "",
-   "falta": "hoy es por regla práctica: escribir la cuenta con los pesos reales, incluida la CPU; mirar aparte la repisa (apoyos soldados por una sola punta) y el aplaste del tubo en los pernos"
+   "falta": "que el soldador lo vea al dar precio; no se calculó la repisa de pared"
   },
   "se_puede_armar": {
    "estado": "pendiente",
@@ -62,7 +62,7 @@
    "evidencia": "",
    "quien": "",
    "fecha": "",
-   "falta": "un soldador revisa la hoja y contesta PREGUNTAS_SOLDADOR.html (16 preguntas)"
+   "falta": "un soldador ve la hoja (sección «Cómo hacerlo») al dar su precio y dice si la haría así"
   },
   "retazo": {
    "estado": "pendiente",
@@ -80,14 +80,6 @@
   }
  },
  "dudas_estilo_x": [
-  "RESUELTO EN EL DIBUJO: estante de la CPU con marco propio y 2 patas cortas al piso; elevador con escuadras y travesaño; patas al mismo alto",
-  "Grueso del tubo 80×40 (2 mm) y del 20×20 (1,5 mm): supuestos, confirmar con el soldador. Hay alternativa con 40×40",
-  "Malla: no se sabe cuál se vende ni cómo la soldará; el tubo delgado se perfora fácil",
-  "Puntas de las X: se ajustan sobre el marco ya armado",
-  "Estante: la tabla se atornilla desde abajo, a unos 13 cm del piso (incómodo)",
-  "Repisa de pared: falta saber de qué es la pared; los 15 kg por escuadra son supuestos",
-  "LED: hasta 10 W por metro es supuesto. CPU: no se comprobó por dónde toma aire",
-  "Ninguna resistencia está calculada ni probada",
-  "Error viejo del escritorio recto de 200 cm (no el de Ronald): una plaquita invade 5 mm un pasacables"
+  "Contestadas por experto-fabricacion el 26-12-2026: AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md. Quedan: qué malla y grueso hay ese día, precio, de qué es la pared, prueba de la malla en un retazo. El estante sigue atornillándose desde abajo, a unos 13 cm del piso (incómodo)."
  ]
 }

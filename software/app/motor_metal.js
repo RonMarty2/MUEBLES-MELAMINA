@@ -6,6 +6,8 @@ const MotorMetal = (() => {
   const TUBO = 40, KG_POR_METRO_TUBO = 2.39, DENSIDAD_TABLERO = 680, VUELO_TAPA = 20;
   const LUZ_MAX_TAPA = 600, ALTO_NIVELADOR = 15, Z_TRAVESANO_BAJO = 100, Z_LARGUERO_BAJO = 250;
   const OREJA = 40, OREJA_AL_BORDE = 150, LARGO_BARRA = 6000, CORTE_SIERRA = 3;
+  // Cada pata termina en una tapa de planchuela de 3 mm con su tuerca: el tubo nace encima de ella
+  const TAPA_PATA = 3, BASE_TUBO = ALTO_NIVELADOR + TAPA_PATA, AGUJERO_GUIA = 3;
   const MATERIAL_TUBO = "Tubo de acero 40×40×2 mm", MATERIAL_OREJA = "Planchuela de acero 3 mm";
 
   const LIMITES = {
@@ -56,7 +58,7 @@ const MotorMetal = (() => {
     const doble = receta.tapa.tipo === "doble_18", t = doble ? 36 : 18;
     const zMarco = H - t, v = VUELO_TAPA, e = TUBO;
     const largo = A - 2 * v, entre = P - 2 * v - 2 * e;
-    const yTras = P - v - e, xDer = A - v - e, zSup = zMarco - e, altoPata = zSup - ALTO_NIVELADOR;
+    const yTras = P - v - e, xDer = A - v - e, zSup = zMarco - e, altoPata = zSup - BASE_TUBO;
     const piezas = [], perforaciones = [];
     const pieza = (nombre, l, a, esp, material, pos, dim) =>
       piezas.push({ nombre, largo: l, ancho: a, espesor: esp, material, pos, dim });
@@ -75,8 +77,8 @@ const MotorMetal = (() => {
       i === 0 ? "Travesaño superior (izq)" : i === ultimo ? "Travesaño superior (der)" : `Travesaño intermedio ${i}`,
       entre, [x, v + e, zSup], [e, entre, e]));
     for (const [lado, x] of [["izq", v], ["der", xDer]]) {
-      tubo(`Pata delantera (${lado})`, altoPata, [x, v, ALTO_NIVELADOR], [e, e, altoPata]);
-      tubo(`Pata trasera (${lado})`, altoPata, [x, yTras, ALTO_NIVELADOR], [e, e, altoPata]);
+      tubo(`Pata delantera (${lado})`, altoPata, [x, v, BASE_TUBO], [e, e, altoPata]);
+      tubo(`Pata trasera (${lado})`, altoPata, [x, yTras, BASE_TUBO], [e, e, altoPata]);
       tubo(`Travesaño inferior (${lado})`, entre, [x, v + e, Z_TRAVESANO_BAJO], [e, entre, e]);
     }
     tubo("Larguero inferior trasero", largo - 2 * e, [v + e, yTras, Z_LARGUERO_BAJO], [largo - 2 * e, e, e]);
@@ -93,16 +95,21 @@ const MotorMetal = (() => {
 
     const baseTapa = doble ? "Tapa capa inferior (oculta)" : "Tapa";
     let orejas = 0;
+    const pas = receta.pasacables, yPas = P - v - e - 15 - pas.diametro / 2;
+    const xPas = posicionesPasacables(A, pas.cantidad, pas.diametro, xs);
     xs.forEach((x, i) => {
       const xOreja = i === ultimo ? x - OREJA : x + e;
-      for (const yc of [OREJA_AL_BORDE, P - OREJA_AL_BORDE]) {
+      for (let yc of [OREJA_AL_BORDE, P - OREJA_AL_BORDE]) {
+        // Si la plaquita quedaría debajo de un agujero de cables, se corre hacia adelante
+        const tapa = xPas.some(cx => Math.hypot(cx - Math.max(xOreja, Math.min(cx, xOreja + OREJA)),
+          yPas - Math.max(yc - OREJA / 2, Math.min(yPas, yc + OREJA / 2))) < pas.diametro / 2);
+        if (tapa) yc = Math.floor(yPas - pas.diametro / 2 - OREJA / 2 - 5);
         pieza(`Oreja de fijación ${++orejas}`, OREJA, OREJA, 3, MATERIAL_OREJA,
               [xOreja, yc - OREJA / 2, zMarco - 3], [OREJA, OREJA, 3]);
-        perforaciones.push({ pieza: baseTapa, x: xOreja + OREJA / 2, y: yc, diametro: 8 });
+        perforaciones.push({ pieza: baseTapa, x: xOreja + OREJA / 2, y: yc, diametro: AGUJERO_GUIA });
       }
     });
-    const pas = receta.pasacables, yPas = P - v - e - 15 - pas.diametro / 2;
-    for (const x of posicionesPasacables(A, pas.cantidad, pas.diametro, xs))
+    for (const x of xPas)
       perforaciones.push({ pieza: "Tapa", x, y: yPas, diametro: pas.diametro });
 
     const brazoRec = receta.brazo || null;
@@ -130,8 +137,8 @@ const MotorMetal = (() => {
         i === 0 ? "Brazo: travesaño de la punta" :
         i === ultimoB ? "Brazo: travesaño de unión" : `Brazo: travesaño intermedio ${i}`,
         entreB, [x1 + e, y, zSup], [entreB, e, e]));
-      tubo("Brazo: pata (lado silla)", altoPata, [x1, yF, ALTO_NIVELADOR], [e, e, altoPata]);
-      tubo("Brazo: pata (lado pared)", altoPata, [x2, yF, ALTO_NIVELADOR], [e, e, altoPata]);
+      tubo("Brazo: pata (lado silla)", altoPata, [x1, yF, BASE_TUBO], [e, e, altoPata]);
+      tubo("Brazo: pata (lado pared)", altoPata, [x2, yF, BASE_TUBO], [e, e, altoPata]);
       tubo("Brazo: barra baja de la punta", entreB, [x1 + e, yF, 250], [entreB, e, e]);
       tubo("Brazo: soporte de la repisa (lado silla)", 300, [x1, yF + e, 250], [e, 300, e]);
       tubo("Brazo: soporte de la repisa (lado pared)", 300, [x2, yF + e, 250], [e, 300, e]);
@@ -149,13 +156,13 @@ const MotorMetal = (() => {
         for (const xc of [A - F + 150, A - 150]) {
           pieza(`Oreja de fijación ${++orejas}`, OREJA, OREJA, 3, MATERIAL_OREJA,
                 [xc - OREJA / 2, yOreja, zMarco - 3], [OREJA, OREJA, 3]);
-          perforaciones.push({ pieza: baseTapaB, x: xc, y: yOreja + OREJA / 2, diametro: 8 });
+          perforaciones.push({ pieza: baseTapaB, x: xc, y: yOreja + OREJA / 2, diametro: AGUJERO_GUIA });
         }
       });
       for (const ox of [x1 + e, x2 - 40]) {
         pieza(`Oreja de fijación ${++orejas}`, OREJA, OREJA, 3, MATERIAL_OREJA,
               [ox, yF + e + 110, 287], [40, 40, 3]);
-        perforaciones.push({ pieza: "Brazo: repisa", x: ox + 20, y: yF + e + 110 + 20, diametro: 8 });
+        perforaciones.push({ pieza: "Brazo: repisa", x: ox + 20, y: yF + e + 110 + 20, diametro: AGUJERO_GUIA });
       }
 
       // 5. Pasacables del brazo
@@ -209,8 +216,13 @@ const MotorMetal = (() => {
     if (brazoRec) libre.brazo = B - 2 * v - e - 300;
 
     // Cantidades para comprar: mismos códigos y cuentas que "herrajes" en Python.
-    const compras = { "H-20": barrasNecesarias(largos), "H-21": orejas, "H-22": orejas, "H-23": orejas,
-                      "H-24": brazoRec ? 6 : 4, "H-25": brazoRec ? 8 : 4, "H-26": 1, "H-27": 1 };
+    // Arandelas: una por plaquita. Tornillo largo donde la madera tiene 36 mm, corto en las tablas de 18
+    const patas = brazoRec ? 6 : 4, largos36 = doble ? orejas - (brazoRec ? 2 : 0) : 0;
+    const compras = { "H-20": barrasNecesarias(largos), "H-21": orejas, "H-22": orejas,
+                      "H-24": patas, "H-25": brazoRec ? 8 : 4, "H-26": 1, "H-27": 1, "H-35": patas };
+    if (largos36) compras["H-23"] = largos36;
+    if (orejas - largos36) compras["H-33"] = orejas - largos36;
+    if (brazoRec) compras["H-34"] = 4;
     const grilla = (a, b) => Math.ceil(a / 300) * Math.ceil(b / 300);
     if (doble) compras["H-04"] = grilla(A, P) + (brazoRec ? grilla(B, F) : 0);
     if (pas.cantidad) compras["H-06"] = pas.cantidad + (brazoRec ? 1 : 0);
@@ -235,6 +247,6 @@ const MotorMetal = (() => {
       espesorTapa: t,
     };
   }
-  return { despiece, LIMITES, ANCHO_MINIMO_CON_BRAZO, MATERIAL_TUBO, MATERIAL_OREJA, ALTO_NIVELADOR, TUBO };
+  return { despiece, LIMITES, ANCHO_MINIMO_CON_BRAZO, MATERIAL_TUBO, MATERIAL_OREJA, ALTO_NIVELADOR, TAPA_PATA, BASE_TUBO, TUBO };
 })();
 if (typeof module !== "undefined") module.exports = MotorMetal;

@@ -38,7 +38,7 @@ function diagonalEntra(g, c) {
   }
   return false;
 }
-const PROHIBIDO = /undefined|\bNaN\b|\bnull\b|\[object|brazo|grommet/i, EN_PASOS = /oreja|larguero|inserto/i;
+const PROHIBIDO = /undefined|\bNaN\b|\bnull\b|\[object|brazo|grommet/i, EN_PASOS = /oreja|larguero|inserto|allen|broca de 8 mm para madera|\bM6\b/i;
 const VOSEO = /(^|[^a-záéíóúñ])(vos|llevá|poné|apretá|meté|sacá|mirá|medí|usá|dejá|pegá|cortá|tenés|podés|querés|necesitás)(?![a-záéíóúñ])/i;
 function textos(v, out) {
   if (typeof v === "string") { if (!v.startsWith("<svg")) out.push(v); else ok(!/NaN|Infinity|undefined/.test(v), "SVG con coordenadas no válidas"); }
@@ -96,7 +96,7 @@ function revisar(etq, r, ex) {
   if (ex.estante) {
     const tubos = d.piezas.filter(p => p.material.startsWith("Tubo"));
     const cortas = tubos.filter(p => /^Estante: pata corta/.test(p.nombre));
-    ok(cortas.length === 2 && cortas.every(p => p.pos[2] === 15), `${etq}: el estante no tiene 2 patas cortas al piso`);
+    ok(cortas.length === 2 && cortas.every(p => p.pos[2] === MotorMetal.BASE_TUBO), `${etq}: el estante no tiene 2 patas cortas al piso`);
     const soldadas = tubos.filter(p => /^Estante: barra de (adelante|atrás)/.test(p.nombre));
     ok(soldadas.every(b => tubos.some(p => /(Pata|pata de)/.test(p.nombre) && !/^Estante/.test(p.nombre) && seTocan(b, p))), `${etq}: el marco del estante no toca las patas`);
     const u = EstiloX.piezas(r, base, ex);
@@ -104,7 +104,8 @@ function revisar(etq, r, ex) {
   }
   // Todas las patas apoyan al mismo alto y el total sigue en 75 cm
   d.piezas.filter(p => !p.diagonal && p.material.startsWith("Tubo") && /[Pp]ata/.test(p.nombre))
-    .forEach(p => ok(p.pos[2] === MotorMetal.ALTO_NIVELADOR, `${etq}: «${p.nombre}» empieza a ${p.pos[2]} mm del piso`));
+    .forEach(p => ok(p.pos[2] === MotorMetal.BASE_TUBO, `${etq}: «${p.nombre}» empieza a ${p.pos[2]} mm del piso`));
+  ok(MotorMetal.BASE_TUBO === 18 && MotorMetal.BASE_TUBO === MotorMetal.ALTO_NIVELADOR + MotorMetal.TAPA_PATA, `${etq}: la pata no suma 18 mm`);
   ok(Math.max(...d.piezas.filter(p => /^Melamina/.test(p.material) && !p.extra).map(p => p.pos[2] + p.dim[2])) === 750, `${etq}: la tapa no queda a 75 cm`);
 
   // 3. Compradas = en la hoja
@@ -156,11 +157,22 @@ function revisar(etq, r, ex) {
   todos.forEach(p => Object.entries(p.usa).forEach(([c, n]) => { usa[c] = (usa[c] || 0) + n; }));
   Object.keys({ ...d.compras, ...usa }).forEach(c => ok(Math.abs((usa[c] || 0) - (d.compras[c] || 0)) < 1e-9, `${etq}: los pasos usan ${usa[c]} de ${c} y se compran ${d.compras[c]}`));
   ok(new Set(todos.map(p => p.id)).size === todos.length, `${etq}: pasos repetidos`);
+  // Herrajes: ningún tornillo asoma (largo − 3 de plaquita − 1 de arandela < espesor de la tabla)
+  const LARGOS = { "H-23": 30, "H-33": 16 };
+  d.perforaciones.filter(h => h.diametro === 3).forEach(h => {
+    const tabla = d.piezas.find(p => p.nombre === h.pieza);
+    const espesor = /^Tapa/.test(h.pieza) || /^Brazo: tapa/.test(h.pieza) ? d.espesorTapa : tabla.dim[2];
+    ok((espesor >= 36 ? LARGOS["H-23"] : LARGOS["H-33"]) - 3 - 1 < espesor, `${etq}: un tornillo asoma en ${h.pieza}`);
+  });
+  ok((d.compras["H-23"] || 0) + (d.compras["H-33"] || 0) === d.compras["H-21"] && d.compras["H-22"] === d.compras["H-21"], `${etq}: tornillos o arandelas no calzan con las plaquitas`);
+  ok((d.compras["H-34"] || 0) === (r.brazo ? 4 : 0), `${etq}: casquillos ${d.compras["H-34"]}`);
+  ok(d.compras["H-35"] === d.compras["H-24"], `${etq}: tapas de pata ${d.compras["H-35"]} y patas ${d.compras["H-24"]}`);
   const ids = todos.map(p => p.id);
-  [["estante", ["estante", "tuercas-estante"]], ["elevador", ["armar-elevador", "elevador"]], ["led", ["led"]], ["repisaPared", ["repisa-pared"]], ["estiloX", ["malla"]]]
+  [["estante", ["estante", "guias-estante"]], ["elevador", ["armar-elevador", "elevador"]], ["led", ["led"]], ["repisaPared", ["repisa-pared"]], ["estiloX", ["malla"]]]
     .forEach(([k, l]) => l.forEach(id => ok(ids.includes(id) === Boolean(ex[k]), `${etq}: paso ${id} mal puesto`)));
   textos(P, []).forEach(t => ok(!EN_PASOS.test(t), `${etq}: en los pasos «${t.slice(0, 80)}»`));
   textos([P, H], []).forEach(t => {
+    ok(!/inserto|allen|broca de 8 mm para madera|\bM6\b/i.test(t), `${etq}: herraje viejo «${t.slice(0, 80)}»`);
     ok(!PROHIBIDO.test(t), `${etq}: texto no permitido «${t.slice(0, 80)}»`);
     ok(!VOSEO.test(t), `${etq}: voseo «${t.slice(0, 80)}»`);
   });

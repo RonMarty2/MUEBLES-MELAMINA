@@ -10,7 +10,7 @@
 const EstiloX = (() => {
   "use strict";
   const CPU = { ancho: 285, fondo: 440, alto: 399 };
-  const VUELO = 20, TUBO = 40, ANCHA = 80, FINA = 20, ALTO_PIE = 15, PLANCHA = 3;
+  const VUELO = 20, TUBO = 40, ANCHA = 80, FINA = 20, ALTO_PIE = 18, ALTO_REGULABLE = 15, PLANCHA = 3;
   const ESTANTE = { fondo: 500, z: 140, espesor: 18, hasta: 400 };
   const ELEVADOR = { alto: 120, fondo: 250, largoMax: 1500, espesor: 18, travesano: 60, escuadra: 25 };
   const REPISA = { largo: 1200, fondo: 200, sobreLaTapa: 720 };
@@ -80,8 +80,8 @@ const EstiloX = (() => {
         n(pre + "pata de atrás", "metal", [VUELO, yAtras, ALTO_PIE], [TUBO, ancha, altoPata], m);
         n(pre + "barra de arriba", "metal", [VUELO, yAdel, zMarco - ancha], [TUBO, P - 2 * VUELO, ancha], m);
         n(pre + "barra baja", "metal", [VUELO, yAdel + ancha, ALTO_PIE], [TUBO, entre, ancha], m);
-        n(`Pata regulable (costado ${lado}, adelante)`, "goma", [VUELO + 4, yAdel + 4, 0], [32, 32, ALTO_PIE], m);
-        n(`Pata regulable (costado ${lado}, atrás)`, "goma", [VUELO + 4, yAtras + 4, 0], [32, 32, ALTO_PIE], m);
+        n(`Pata regulable (costado ${lado}, adelante)`, "goma", [VUELO + 4, yAdel + 4, 0], [32, 32, ALTO_REGULABLE], m);
+        n(`Pata regulable (costado ${lado}, atrás)`, "goma", [VUELO + 4, yAtras + 4, 0], [32, 32, ALTO_REGULABLE], m);
         const x = lado === "der" ? A - VUELO - FINA / 2 : VUELO + FINA / 2;
         diagonales(pre, (u, z) => [x, u, z], yAdel + ancha, yAtras, ALTO_PIE + ancha, zMarco - ancha, m);
       }
@@ -103,8 +103,8 @@ const EstiloX = (() => {
         nueva("Brazo: pata de la punta (der)", "metal", [xb - ancha, yF, ALTO_PIE], [ancha, TUBO, altoPata], m);
         nueva("Brazo: barra ancha de arriba", "metal", [xa, yF, zMarco - ancha], [xb - xa, TUBO, ancha], m);
         nueva("Brazo: barra ancha baja", "metal", [xa + ancha, yF, ALTO_PIE], [dentro, TUBO, ancha], m);
-        nueva("Pata regulable (punta, izquierda)", "goma", [xa + 4, yF + 4, 0], [32, 32, ALTO_PIE], m);
-        nueva("Pata regulable (punta, derecha)", "goma", [xb - 36, yF + 4, 0], [32, 32, ALTO_PIE], m);
+        nueva("Pata regulable (punta, izquierda)", "goma", [xa + 4, yF + 4, 0], [32, 32, ALTO_REGULABLE], m);
+        nueva("Pata regulable (punta, derecha)", "goma", [xb - 36, yF + 4, 0], [32, 32, ALTO_REGULABLE], m);
         const y = yF + FINA / 2;
         diagonales("Brazo: ", (u, z) => [u, y, z], xa + ancha, xb - ancha, ALTO_PIE + ancha, zMarco - ancha, m);
       }
@@ -149,7 +149,7 @@ const EstiloX = (() => {
       if (ex.estiloX) n("Estante: barra de afuera", "metal", [x0, yDel + TUBO, z], [TUBO, largoY, TUBO]);
       for (const [sitio, y] of [["adelante", yIni], ["atrás", yFin - TUBO]]) {
         n(`Estante: pata corta de ${sitio}`, "metal", [x1 - TUBO, y, ALTO_PIE], [TUBO, TUBO, z - ALTO_PIE]);
-        n(`Pata regulable (estante, ${sitio})`, "goma", [x1 - TUBO + 4, y + 4, 0], [32, 32, ALTO_PIE]);
+        n(`Pata regulable (estante, ${sitio})`, "goma", [x1 - TUBO + 4, y + 4, 0], [32, 32, ALTO_REGULABLE]);
       }
       // 4 plaquitas como las de la tapa: la tabla se atornilla desde abajo.
       let num = d.piezas.filter(p => /^Oreja/.test(p.nombre)).length;

@@ -26,19 +26,19 @@ const RECETAS = {
 
 const FRASES_UNIR = [
   "Entre dos, acerquen la parte corta hasta que los tubos se toquen.",
-  "Pon una arandela en el perno y mételo por los dos agujeros.",
-  "Del otro lado, pon la otra arandela y la tuerca.",
-  "Gira la tuerca con los dedos, hasta que toque. Todavía sin llave.",
+  "Pon una arandela ancha en el perno y mételo por los dos casquillos.",
+  "Del otro lado, pon la otra arandela ancha y la tuerca autofrenante.",
+  "Gira la tuerca con los dedos hasta que se ponga dura. Todavía sin llave.",
   "Haz lo mismo con el otro perno.",
   "Así queda: los dos tubos pegados, sin hueco.",
 ];
 
 const frasesTapa = n => [
   "Entre dos, levanten la tapa y apóyenla sobre el marco.",
-  "Mírala desde abajo y muévela hasta ver la tuerca dorada en el agujero.",
-  "Desde abajo, mete un tornillo con su arandela y gíralo con los dedos.",
+  "Mírala desde abajo y muévela hasta ver la guía en el agujero de la plaquita.",
+  "Desde abajo, mete un tornillo con su arandela y gíralo con el destornillador.",
   `Haz lo mismo con los otros ${n}, sin apretar ninguno todavía.`,
-  "Cuando ya entraron todos, aprieta cada uno con la llave.",
+  "Cuando ya entraron todos, aprieta cada uno hasta que la arandela quede firme.",
   "Así queda: la tapa firme, con 2 cm de borde alrededor.",
 ];
 
@@ -87,7 +87,7 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
   chk(g.tapa.pantallas.length === 6, `${nombre}: tapa debe tener 6 pantallas`);
 
   const baseTapa = receta.tapa.tipo === "doble_18" ? "Tapa capa inferior (oculta)" : "Tapa";
-  const esperadas = d.perforaciones.filter(p => p.pieza === baseTapa && p.diametro === 8).length;
+  const esperadas = d.perforaciones.filter(p => p.pieza === baseTapa && p.diametro === 3).length;
   chk(g.tapa.plaquitas.length === esperadas, `${nombre}/tapa: plaquitas ${g.tapa.plaquitas.length} != ${esperadas}`);
   chk(g.tapa.nOtros === esperadas - 1, `${nombre}/tapa: N=${g.tapa.nOtros} != ${esperadas - 1}`);
 
@@ -98,12 +98,15 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
 
   g.tapa.plaquitas.forEach((pl, i) => {
     const ctx = `${nombre}/tapa/pl${i}`;
-    chk(cerca(pl.tuercaLaton.zInicio, pl.plaquita.zFin, 0.5), `${ctx}: tuerca de latón no queda al ras de abajo de la tapa`);
+    chk(cerca(pl.guia.zInicio, pl.plaquita.zFin, 0.5), `${ctx}: la guía no empieza en la cara de abajo de la tapa`);
+    chk(cerca(pl.guia.diametro, 3, 0.1), `${ctx}: la guía no es de 3 mm`);
     chk(cerca(pl.arandela.zFin, pl.plaquita.zInicio, 0.5), `${ctx}: arandela no toca la plaquita`);
     chk(cerca(pl.tornillo.cabezaZFin, pl.arandela.zInicio, 0.5), `${ctx}: cabeza del tornillo no toca la arandela`);
-    chk(cerca(pl.tornillo.vastagoZFin - pl.tornillo.vastagoZInicio, 16, 0.1), `${ctx}: largo del tornillo no es 16 mm`);
-    chk(pl.tornillo.vastagoZFin > pl.tuercaLaton.zInicio, `${ctx}: tornillo no entra en la tuerca de latón`);
-    chk(pl.tornillo.vastagoZFin <= pl.tuercaLaton.zFin, `${ctx}: tornillo atraviesa el fondo de la tuerca de latón`);
+    const largo = d.espesorTapa === 36 ? 30 : 16;
+    chk(cerca(pl.tornillo.vastagoZFin - pl.tornillo.vastagoZInicio, largo, 0.1), `${ctx}: largo del tornillo no es ${largo} mm`);
+    chk(pl.tornillo.vastagoZFin > pl.guia.zInicio && pl.tornillo.vastagoZFin >= pl.guia.zFin, `${ctx}: tornillo no entra en toda la guía`);
+    chk(pl.tornillo.vastagoZFin - pl.guia.zFin <= 1.5, `${ctx}: tornillo pasa demasiado de la guía`);
+    chk(pl.tornillo.vastagoZFin < pl.plaquita.zFin + d.espesorTapa, `${ctx}: tornillo asoma arriba de la tapa`);
   });
 }
 
@@ -188,6 +191,13 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
   chk(puntas.map(q => punto(q.pos)).sort().join("|") === Armado.tapones(d).map(punto).sort().join("|"),
     `${nombre}/tapones: las puntas no son las que dice armado.js`);
   chk(puntas[g.tapones.foco].tubo === "Larguero superior delantero", `${nombre}/tapones: el primer plano no está en la barra de adelante`);
+}
+
+// Sin herraje viejo en las frases ni en las etiquetas
+for (const [nombre, receta] of Object.entries(RECETAS)) {
+  const g = Pasos3D.guion(MotorMetal.despiece(receta), receta);
+  [g.tapa, g.unir].filter(Boolean).forEach(x => x.pantallas.forEach(p =>
+    chk(!/inserto|allen|broca de 8|\bM6\b|dorada/i.test([p.frase].concat(p.etiquetas).join(" ")), `${nombre}: herraje viejo en «${p.frase}»`)));
 }
 
 // Medidas que mandan las reglas del proyecto

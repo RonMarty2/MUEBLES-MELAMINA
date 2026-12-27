@@ -16,16 +16,18 @@ const Pasos3D = (() => {
     arandelaM8Esp: 2,
     tuercaM8AF: 13,
     tuercaM8Alt: 6.5,
-    tornilloDia: 6,
-    tornilloLargo: 16,
+    casquilloInt: 9,
+    casquilloExt: 13,
+    tornilloDia: 5,           // para aglomerado
+    tornilloLargo: 30,        // tapa de 36 mm
+    tornilloLargoDelgado: 16, // tablas de 18 mm
     tornilloCabezaDia: 10,
-    tornilloCabezaAlt: 6,
-    tornilloAllenAF: 5,
-    arandelaM6Ext: 18,
-    arandelaM6Int: 6.4,
-    arandelaM6Esp: 1.5,
-    latonDia: 10,
-    latonLargo: 13,
+    tornilloCabezaAlt: 3.5,
+    arandelaTornilloExt: 15,
+    arandelaTornilloInt: 5.3,
+    arandelaTornilloEsp: 1,
+    guiaDia: 3,
+    tapaPata: 3,
     corrimientoTapa: 30,
     vueloTapa: 20,
     acercamientoBrazo: 450,
@@ -399,15 +401,15 @@ const Pasos3D = (() => {
           },
           {
             id: "perno",
-            frase: "Pon una arandela en el perno y mételo por los dos agujeros.",
+            frase: "Pon una arandela ancha en el perno y mételo por los dos casquillos.",
             duracion: 6.0,
             primerPlano: true,
             vueltas: 0,
-            etiquetas: ["perno", "arandela", "tubo de la parte corta", "tubo del escritorio"],
+            etiquetas: ["perno", "arandela", "casquillo", "tubo de la parte corta", "tubo del escritorio"],
           },
           {
             id: "tuerca-poner",
-            frase: "Del otro lado, pon la otra arandela y la tuerca.",
+            frase: "Del otro lado, pon la otra arandela ancha y la tuerca autofrenante.",
             duracion: 5.0,
             primerPlano: true,
             vueltas: 0,
@@ -415,7 +417,7 @@ const Pasos3D = (() => {
           },
           {
             id: "tuerca-girar",
-            frase: "Gira la tuerca con los dedos, hasta que toque. Todavía sin llave.",
+            frase: "Gira la tuerca con los dedos hasta que se ponga dura. Todavía sin llave.",
             duracion: 6.5,
             primerPlano: true,
             vueltas: 5,
@@ -443,15 +445,16 @@ const Pasos3D = (() => {
 
     // --- Paso TAPA ---
     const baseTapa = receta.tapa && receta.tapa.tipo === "doble_18" ? "Tapa capa inferior (oculta)" : "Tapa";
-    const perfsPlaquitas = (d.perforaciones || []).filter(p => p.pieza === baseTapa && p.diametro === 8);
+    const perfsPlaquitas = (d.perforaciones || []).filter(p => p.pieza === baseTapa && p.diametro === 3);
+    const largoT = espTapa >= 36 ? MEDIDAS.tornilloLargo : MEDIDAS.tornilloLargoDelgado;
     const plaquitas = perfsPlaquitas.map((p, idx) => {
       const zPlaqTop = zMarco;
       const zPlaqBot = zMarco - MEDIDAS.orejaEsp;
       const zArandelaTop = zPlaqBot;
-      const zArandelaBot = zArandelaTop - MEDIDAS.arandelaM6Esp;
+      const zArandelaBot = zArandelaTop - MEDIDAS.arandelaTornilloEsp;
       const zCabTop = zArandelaBot;
       const zCabBot = zCabTop - MEDIDAS.tornilloCabezaAlt;
-      const zPunta = zCabTop + MEDIDAS.tornilloLargo;
+      const zPunta = zCabTop + largoT;
       const tuboIzq = d.piezas.some(t => esTuboDe(t) && !t.diagonal && /^(Travesaño|Costado|Brazo: (travesaño|barra ancha))/.test(t.nombre) &&
         Math.abs(t.pos[0] + t.dim[0] - (p.x - 20)) < 0.6 && t.pos[2] + t.dim[2] > zMarco - 1);
       return {
@@ -461,17 +464,16 @@ const Pasos3D = (() => {
         y: p.y,
         zMarco,
         plaquita: { zInicio: zPlaqBot, zFin: zPlaqTop, espesor: MEDIDAS.orejaEsp },
-        tuercaLaton: {
+        guia: {
           zInicio: zMarco,
-          zFin: zMarco + MEDIDAS.latonLargo,
-          diametro: MEDIDAS.latonDia,
-          largo: MEDIDAS.latonLargo,
+          zFin: zMarco + (espTapa >= 36 ? 25 : 12),
+          diametro: MEDIDAS.guiaDia,
         },
         arandela: {
           zInicio: zArandelaBot,
           zFin: zArandelaTop,
-          espesor: MEDIDAS.arandelaM6Esp,
-          diametro: MEDIDAS.arandelaM6Ext,
+          espesor: MEDIDAS.arandelaTornilloEsp,
+          diametro: MEDIDAS.arandelaTornilloExt,
         },
         tornillo: {
           cabezaZInicio: zCabBot,
@@ -480,9 +482,8 @@ const Pasos3D = (() => {
           cabezaAlt: MEDIDAS.tornilloCabezaAlt,
           vastagoZInicio: zCabTop,
           vastagoZFin: zPunta,
-          largo: MEDIDAS.tornilloLargo,
+          largo: largoT,
           diametro: MEDIDAS.tornilloDia,
-          allenAF: MEDIDAS.tornilloAllenAF,
         },
       };
     });
@@ -506,15 +507,15 @@ const Pasos3D = (() => {
         },
         {
           id: "alinear",
-          frase: "Mírala desde abajo y muévela hasta ver la tuerca dorada en el agujero.",
+          frase: "Mírala desde abajo y muévela hasta ver la guía en el agujero de la plaquita.",
           duracion: 5.5,
           primerPlano: true,
           vueltas: 0,
-          etiquetas: ["tuerca", "plaquita", "tapa"],
+          etiquetas: ["guía", "plaquita", "tapa"],
         },
         {
           id: "primer-tornillo",
-          frase: "Desde abajo, mete un tornillo con su arandela y gíralo con los dedos.",
+          frase: "Desde abajo, mete un tornillo con su arandela y gíralo con el destornillador.",
           duracion: 6.0,
           primerPlano: true,
           vueltas: 3,
@@ -530,11 +531,11 @@ const Pasos3D = (() => {
         },
         {
           id: "apretar",
-          frase: "Cuando ya entraron todos, aprieta cada uno con la llave.",
+          frase: "Cuando ya entraron todos, aprieta cada uno hasta que la arandela quede firme.",
           duracion: 6.5,
           primerPlano: true,
           vueltas: 4,
-          etiquetas: ["llave", "tornillo", "arandela", "plaquita"],
+          etiquetas: ["destornillador", "tornillo", "arandela", "plaquita"],
         },
         {
           id: "listo",
@@ -687,54 +688,86 @@ const Pasos3D = (() => {
     return m;
   }
 
-  function crearTornilloM6(matCabeza, matRosca, matHueco) {
+  // Tornillo para aglomerado: cabeza de estrella en y ≤ 0, rosca marcada y punta hacia +Y
+  function crearTornilloAglomerado(largoMm, mat, matHueco) {
     const grupo = new THREE.Group();
     const rCab = MEDIDAS.tornilloCabezaDia / 2000;
     const hCab = MEDIDAS.tornilloCabezaAlt / 1000;
     const rVast = MEDIDAS.tornilloDia / 2000;
-    const largo = MEDIDAS.tornilloLargo / 1000;
-    const afAllen = MEDIDAS.tornilloAllenAF / 1000;
+    const largo = largoMm / 1000, punta = 0.005;
+    const poner = geom => {
+      const m = new THREE.Mesh(geom, mat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      grupo.add(m);
+    };
 
-    const gCab = new THREE.CylinderGeometry(rCab, rCab, hCab, 24);
+    const gCab = new THREE.CylinderGeometry(rCab, rCab * 0.85, hCab, 24);
     gCab.translate(0, -hCab / 2, 0);
-    const mCab = new THREE.Mesh(gCab, matCabeza);
-    mCab.castShadow = true;
-    mCab.receiveShadow = true;
-    grupo.add(mCab);
+    poner(gCab);
+    const gAlma = new THREE.CylinderGeometry(rVast * 0.65, rVast * 0.65, largo - punta, 14);
+    gAlma.translate(0, (largo - punta) / 2, 0);
+    poner(gAlma);
+    const gPunta = new THREE.ConeGeometry(rVast * 0.65, punta, 14);
+    gPunta.translate(0, largo - punta / 2, 0);
+    poner(gPunta);
+    // Rosca: un hilo en espiral que se afina en la punta
+    const paso = 0.0022, desde = 0.001, hasta = largo - 0.0015, n = Math.ceil((hasta - desde) / paso * 12);
+    const hilo = Array.from({ length: n + 1 }, (_, i) => {
+      const y = lerp(desde, hasta, i / n), a = -(y / paso) * Math.PI * 2;
+      const r = rVast * 0.9 * Math.min(1, (largo - y) / punta);
+      return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    });
+    poner(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hilo), n, 0.00038, 5, false));
 
-    const gHueco = new THREE.ExtrudeGeometry(crearHexShape(afAllen, 0), { depth: 0.001, bevelEnabled: false });
-    gHueco.rotateX(Math.PI / 2);
-    gHueco.translate(0, -hCab + 0.0002, 0);
-    grupo.add(new THREE.Mesh(gHueco, matHueco));
-
-    const gVast = new THREE.CylinderGeometry(rVast, rVast, largo, 18);
-    gVast.translate(0, largo / 2, 0);
-    const mVast = new THREE.Mesh(gVast, matRosca);
-    mVast.castShadow = true;
-    mVast.receiveShadow = true;
-    grupo.add(mVast);
+    [0, Math.PI / 2].forEach(giro => {
+      const ranura = new THREE.Mesh(new THREE.BoxGeometry(rCab * 1.3, 0.0006, rCab * 0.3), matHueco);
+      ranura.position.y = -hCab - 0.0001;
+      ranura.rotation.y = giro;
+      grupo.add(ranura);
+    });
     return grupo;
   }
 
-  function crearLlaveHex(afM, largoLargoM, largoCortoM, mat) {
+  // Destornillador de estrella: la punta en y = 0 y el mango hacia abajo
+  function crearDestornillador(matMetalHerr, matMango, matRaya) {
     const grupo = new THREE.Group();
-    const r = (afM / 2) / Math.cos(Math.PI / 6);
-    const gCorto = new THREE.CylinderGeometry(r, r, largoCortoM, 6);
-    gCorto.translate(0, largoCortoM / 2, 0);
-    const mCorto = new THREE.Mesh(gCorto, mat);
-    mCorto.castShadow = true;
-    grupo.add(mCorto);
+    const vara = 0.045, mango = 0.07;
+    const poner = (geom, mat, y) => {
+      const m = new THREE.Mesh(geom, mat);
+      m.position.y = y;
+      m.castShadow = true;
+      grupo.add(m);
+      return m;
+    };
+    poner(new THREE.CylinderGeometry(0.0028, 0.0028, vara, 14), matMetalHerr, -vara / 2);
+    poner(new THREE.CylinderGeometry(0.0105, 0.0105, mango, 8), matMango, -vara - mango / 2);
+    poner(new THREE.CylinderGeometry(0.006, 0.0105, 0.007, 8), matMango, -vara + 0.0035);
+    // Una raya en el mango para que se vea que gira
+    poner(new THREE.BoxGeometry(0.0025, mango * 0.8, 0.0025), matRaya, -vara - mango / 2).position.x = 0.0098;
+    return grupo;
+  }
 
-    const gLargo = new THREE.CylinderGeometry(r, r, largoLargoM, 6);
-    gLargo.rotateZ(Math.PI / 2);
-    gLargo.translate(largoLargoM / 2, -r * 0.6, 0);
-    const mLargo = new THREE.Mesh(gLargo, mat);
-    mLargo.castShadow = true;
-    grupo.add(mLargo);
-
-    const gCodo = new THREE.SphereGeometry(r * 1.05, 8, 8);
-    gCodo.translate(0, -r * 0.6, 0);
-    grupo.add(new THREE.Mesh(gCodo, mat));
+  // Casquillo dentro del tubo, abierto por la mitad como el tubo: queda su media caña, a lo largo de Z
+  function crearCasquillo(largoM, mat, matCanto) {
+    const grupo = new THREE.Group();
+    const rExt = MEDIDAS.casquilloExt / 2000, rInt = MEDIDAS.casquilloInt / 2000;
+    [rExt, rInt].forEach(r => {
+      const g = new THREE.CylinderGeometry(r, r, largoM, 24, 1, true, -Math.PI / 2, Math.PI);
+      g.rotateX(Math.PI / 2);
+      grupo.add(new THREE.Mesh(g, mat));
+    });
+    [-1, 1].forEach(lado => {
+      const canto = new THREE.Mesh(new THREE.BoxGeometry(rExt - rInt, 0.0004, largoM), matCanto);
+      canto.position.x = lado * (rExt + rInt) / 2;
+      grupo.add(canto);
+    });
+    [-1, 1].forEach(punta => {
+      const aro = new THREE.Mesh(new THREE.RingGeometry(rInt, rExt, 24, 1, Math.PI, Math.PI), matCanto);
+      aro.position.z = punta * largoM / 2;
+      grupo.add(aro);
+    });
+    grupo.traverse(o => { if (o.isMesh) o.material.side = THREE.DoubleSide; });
     return grupo;
   }
 
@@ -1439,15 +1472,15 @@ const Pasos3D = (() => {
     const matTapa = new THREE.MeshStandardMaterial({ map: texTapa, roughness: infoTapa.veta ? 0.58 : 0.45, metalness: 0.02 });
     const matGalv = new THREE.MeshStandardMaterial({ color: colorLineal("#bcc6cc"), roughness: 0.26, metalness: 0.86 });
     const texRoscaM8 = crearTexturaRosca(48, recursos);
-    const texRoscaM6 = crearTexturaRosca(18, recursos);
     const matRoscaM8 = new THREE.MeshStandardMaterial({ map: texRoscaM8, bumpMap: texRoscaM8, bumpScale: 0.0018, roughness: 0.30, metalness: 0.84 });
-    const matRoscaM6 = new THREE.MeshStandardMaterial({ map: texRoscaM6, bumpMap: texRoscaM6, bumpScale: 0.0014, roughness: 0.30, metalness: 0.84 });
-    const matLaton = new THREE.MeshStandardMaterial({ color: colorLineal("#e0b23f"), roughness: 0.34, metalness: 0.7, emissive: colorLineal("#8a6414"), emissiveIntensity: 0.55, side: THREE.DoubleSide });
-    const matLatonDentro = new THREE.MeshStandardMaterial({ color: colorLineal("#8c6a1c"), roughness: 0.5, metalness: 0.6, emissive: colorLineal("#4a3608"), emissiveIntensity: 0.5, side: THREE.DoubleSide });
     const matCorte = new THREE.MeshStandardMaterial({ color: colorLineal("#c9d2d8"), roughness: 0.4, metalness: 0.5, emissive: colorLineal("#596066"), emissiveIntensity: 0.4 });
     const matHueco = new THREE.MeshStandardMaterial({ color: colorLineal("#181c1f"), roughness: 0.9, metalness: 0.2 });
     const matLlave = new THREE.MeshStandardMaterial({ color: colorLineal("#4a545b"), roughness: 0.28, metalness: 0.9 });
     const matFlecha = new THREE.MeshStandardMaterial({ color: colorLineal("#e06d1b"), emissive: colorLineal("#9d450c"), emissiveIntensity: 0.5, roughness: 0.4 });
+    const matMango = new THREE.MeshStandardMaterial({ color: colorLineal("#c4472f"), roughness: 0.5, metalness: 0.05 });
+    const matViruta = new THREE.MeshStandardMaterial({ color: colorLineal("#d9bd93"), roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+    const matCasquillo = new THREE.MeshStandardMaterial({ color: colorLineal("#5b8fc4"), roughness: 0.45, metalness: 0.45, emissive: colorLineal("#1d3f63"), emissiveIntensity: 0.35 });
+    const matAnillo = new THREE.MeshStandardMaterial({ color: colorLineal("#2f6fb2"), roughness: 0.55, metalness: 0.1 });
     const matMarcaMini = new THREE.MeshBasicMaterial({ color: colorLineal("#e06d1b"), depthTest: false, transparent: true });
 
     const grupoEscritorio = new THREE.Group();
@@ -1473,6 +1506,15 @@ const Pasos3D = (() => {
       m.receiveShadow = true;
       destino.add(m);
       return m;
+    };
+
+    // Pata regulable (hasta 15 mm) y tapa de planchuela de 3 mm: van pegadas a su tubo y se mueven con él
+    const ponerPie = tubo => {
+      const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.015, 16), matGoma);
+      pie.position.set(0, 0.0075 - tubo.position.y, 0);
+      const tapa = new THREE.Mesh(new THREE.BoxGeometry(0.04, MEDIDAS.tapaPata / 1000, 0.04), matMetal);
+      tapa.position.set(0, 0.015 + MEDIDAS.tapaPata / 2000 - tubo.position.y, 0);
+      tubo.add(pie, tapa);
     };
 
     const deMarco = id === "marco" || id === "tapones";
@@ -1525,10 +1567,8 @@ const Pasos3D = (() => {
       if (movil) moviles.push({ mesh, base: mesh.position.clone() });
       if (esOreja) orejas.push({ mesh, p });
       if (p.nombre === "Brazo: travesaño de unión" || p.nombre === "Larguero superior delantero") tubosUnion.push({ mesh, p });
-      if (p.nombre.startsWith("Pata") || p.nombre.startsWith("Brazo: pata")) {
-        const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.015, 16), matGoma);
-        pie.position.set(cx, 0.0075, cz);
-        destino.add(pie);
+      if (p.nombre.startsWith("Pata") || p.nombre.startsWith("Brazo: pata") || p.nombre.startsWith("Estante: pata corta")) {
+        ponerPie(mesh);
       }
     });
 
@@ -1550,6 +1590,10 @@ const Pasos3D = (() => {
       const ar1 = new THREE.Mesh(gArM8, matGalv);
       const ar2 = new THREE.Mesh(gArM8, matGalv);
       const tuerca = crearTuercaM8(matGalv);
+      // El anillo de plástico que la frena
+      const anillo = new THREE.Mesh(new THREE.TorusGeometry(0.0052, 0.0009, 8, 24), matAnillo);
+      anillo.position.z = MEDIDAS.tuercaM8Alt / 1000 + 0.0004;
+      tuerca.add(anillo);
       ar1.castShadow = true; ar2.castShadow = true;
       [perno, ar1, ar2, tuerca].forEach(o => { o.rotation.y = Math.PI; });
       grupoHerrajes.add(perno, ar1, ar2, tuerca);
@@ -1567,11 +1611,11 @@ const Pasos3D = (() => {
       return c;
     };
 
-    const gArM6 = crearArandelaGeom(MEDIDAS.arandelaM6Ext / 2000, MEDIDAS.arandelaM6Int / 2000, MEDIDAS.arandelaM6Esp / 1000);
-    gArM6.rotateX(-Math.PI / 2);
-    const crearConjuntoTornillo = () => {
-      const tornillo = crearTornilloM6(matGalv, matRoscaM6, matHueco);
-      const arandela = new THREE.Mesh(gArM6, matGalv);
+    const gArTor = crearArandelaGeom(MEDIDAS.arandelaTornilloExt / 2000, MEDIDAS.arandelaTornilloInt / 2000, MEDIDAS.arandelaTornilloEsp / 1000);
+    gArTor.rotateX(-Math.PI / 2);
+    const crearConjuntoTornillo = largoMm => {
+      const tornillo = crearTornilloAglomerado(largoMm, matGalv, matHueco);
+      const arandela = new THREE.Mesh(gArTor, matGalv);
       arandela.castShadow = true;
       grupoHerrajes.add(tornillo, arandela);
       return { tornillo, arandela };
@@ -1601,10 +1645,13 @@ const Pasos3D = (() => {
         const ini = p.pos[0], fin = p.pos[0] + p.dim[0];
         const x0 = Math.max(ini, u0.x - 45), x1 = Math.min(fin, u0.x + 45);
         const yc = (P / 2 - (p.pos[1] + p.dim[1] / 2)) / 1000, zc = (p.pos[2] + p.dim[2] / 2) / 1000;
-        const corte = crearTuboCortado((x1 - x0) / 1000, 0.04, 0.04, MEDIDAS.paredTubo / 1000, 0.0046,
+        const corte = crearTuboCortado((x1 - x0) / 1000, 0.04, 0.04, MEDIDAS.paredTubo / 1000, MEDIDAS.casquilloExt / 2000,
           (u0.x - (x0 + x1) / 2) / 1000, matMetal, matInteriorTubo, matCorte);
         corte.position.set(((x0 + x1) / 2 - A / 2) / 1000, zc, yc);
         grupoCorte.add(corte);
+        const casquillo = crearCasquillo(p.dim[1] / 1000, matCasquillo, matCorte);
+        casquillo.position.set((u0.x - A / 2) / 1000, zc, yc);
+        grupoCorte.add(casquillo);
         [[ini, x0, 1], [x1, fin, -1]].forEach(([a, b, hacia]) => {
           const l = (b - a) / 1000;
           if (l <= 0.0005) return;
@@ -1640,39 +1687,33 @@ const Pasos3D = (() => {
         const rep = malla(new THREE.BoxGeometry(rdx / 1000, rdz / 1000, rdy / 1000), matTapa, grupoBrazo);
         rep.position.set((rx + rdx / 2 - A / 2) / 1000, (rz + rdz / 2) / 1000, (P / 2 - (ry + rdy / 2)) / 1000);
         d.perforaciones.filter(p => p.pieza === "Brazo: repisa").forEach(p => {
-          const c = crearConjuntoTornillo();
-          const y = (rz - MEDIDAS.orejaEsp - MEDIDAS.arandelaM6Esp) / 1000;
+          const c = crearConjuntoTornillo(MEDIDAS.tornilloLargoDelgado);
+          const y = (rz - MEDIDAS.orejaEsp - MEDIDAS.arandelaTornilloEsp) / 1000;
           [c.tornillo, c.arandela].forEach(o => o.position.set((p.x - A / 2) / 1000, y, (P / 2 - p.y) / 1000));
         });
       }
 
-      // Tuerca de latón: asoma apenas bajo la tapa; se ve el aro y la pared de adentro, dorados
-      const rL = MEDIDAS.latonDia / 2000, rI = MEDIDAS.tornilloDia / 2000, hL = MEDIDAS.latonLargo / 1000;
-      const aro = new THREE.RingGeometry(rI, rL, 28);
-      aro.rotateX(Math.PI / 2);
-      aro.translate(0, -0.0004, 0);
-      const fondoL = new THREE.CircleGeometry(rI, 24);
-      fondoL.rotateX(Math.PI / 2);
-      fondoL.translate(0, -0.00025, 0);
-      const hiloL = new THREE.TorusGeometry(rI * 0.68, 0.00028, 6, 24);
-      hiloL.rotateX(Math.PI / 2);
-      hiloL.translate(0, -0.0004, 0);
-      const bordeL = new THREE.CylinderGeometry(rL, rL, 0.0006, 28, 1, true);
-      bordeL.translate(0, -0.0001, 0);
+      // La guía de 3 mm: un punto oscuro con su borde de madera recién agujereada, apenas bajo la tapa
+      const rG = MEDIDAS.guiaDia / 2000;
+      const hoyoG = new THREE.CircleGeometry(rG, 20);
+      hoyoG.rotateX(Math.PI / 2);
+      hoyoG.translate(0, -0.0002, 0);
+      const viruta = new THREE.RingGeometry(rG, rG * 1.6, 24);
+      viruta.rotateX(Math.PI / 2);
+      viruta.translate(0, -0.00025, 0);
 
       const tornillos = infoPaso.plaquitas.map(pl => {
         const p3 = a3D(pl.x, pl.y, pl.zMarco);
-        const laton = new THREE.Group();
-        laton.add(new THREE.Mesh(aro, matLaton), new THREE.Mesh(bordeL, matLaton),
-          new THREE.Mesh(fondoL, matLatonDentro), new THREE.Mesh(hiloL, matLaton));
-        // La tapa no tiene el hueco calado: la tuerca se dibuja apenas por debajo de su cara
-        laton.position.set(p3.x, p3.y - 0.0001, p3.z);
-        grupoTapa.add(laton);
-        return Object.assign({ pl, p3, laton }, crearConjuntoTornillo());
+        const guia = new THREE.Group();
+        guia.add(new THREE.Mesh(hoyoG, matHueco), new THREE.Mesh(viruta, matViruta));
+        // La tapa no tiene el hueco calado: la guía se dibuja apenas por debajo de su cara
+        guia.position.set(p3.x, p3.y - 0.0001, p3.z);
+        grupoTapa.add(guia);
+        return Object.assign({ pl, p3, guia }, crearConjuntoTornillo(pl.tornillo.largo));
       });
 
-      const llave = crearLlaveHex(MEDIDAS.tornilloAllenAF / 1000, 0.075, 0.038, matLlave);
-      grupoHerrajes.add(llave);
+      const destornillador = crearDestornillador(matLlave, matMango, matHueco);
+      grupoHerrajes.add(destornillador);
       const flecha = crearFlechaCurva(0.018, matFlecha);
       flecha.rotation.x = GIRO.tornillo.flechaRotX;
       grupoHerrajes.add(flecha);
@@ -1683,7 +1724,7 @@ const Pasos3D = (() => {
       const resto = infoPaso.plaquitas.map((_, i) => i).filter(i => i !== focoIdx);
       const xDe = i => infoPaso.plaquitas[i].x, atras = i => infoPaso.plaquitas[i].y > P / 2;
       resto.sort((a, b) => atras(a) - atras(b) || (atras(a) ? xDe(b) - xDe(a) : xDe(a) - xDe(b)));
-      objetosTapa = { tornillos, llave, flecha, focoIdx, resto, posFoco: tornillos[focoIdx].p3.clone() };
+      objetosTapa = { tornillos, destornillador, flecha, focoIdx, resto, posFoco: tornillos[focoIdx].p3.clone() };
     }
 
     if (deExtra) {
@@ -1843,6 +1884,7 @@ const Pasos3D = (() => {
           etiquetasActuales = [
             { texto: "perno", pos: V(posU0.x, posU0.y + 0.004, zActual - 0.07) },
             { texto: "arandela", pos: V(posU0.x, posU0.y + 0.012, c0.ar1.position.z - 0.001) },
+            { texto: "casquillo", pos: V(posU0.x - 0.0055 * s, posU0.y - 0.001, (zc + zBrazoExt) / 2) },
             { texto: "tubo de la parte corta", pos: V(posU0.x + 0.034 * s, posU0.y, zBrazoExt - 0.001) },
             { texto: "tubo del escritorio", pos: V(posU0.x + 0.034 * s, posU0.y, zEscInt + 0.001) },
           ];
@@ -1947,18 +1989,20 @@ const Pasos3D = (() => {
         puntoAccion.set(0, 0.4, 0);
       } else {
         // Paso TAPA
-        const { tornillos, llave, flecha, focoIdx, resto, posFoco } = objetosTapa;
+        const { tornillos, destornillador, flecha, focoIdx, resto, posFoco } = objetosTapa;
         const foco = tornillos[focoIdx];
         const yPlaqBot = foco.p3.y - MEDIDAS.orejaEsp / 1000;
-        const yTorFin = yPlaqBot - MEDIDAS.arandelaM6Esp / 1000;
+        const yTorFin = yPlaqBot - MEDIDAS.arandelaTornilloEsp / 1000;
+        const hCabeza = MEDIDAS.tornilloCabezaAlt / 1000;
         const lejos = foco.pl.lejos;   // hacia el lado donde la plaquita no tiene tubo
         const poner = (tr, y) => {
           tr.tornillo.position.set(tr.p3.x, y, tr.p3.z);
+          // La arandela viaja con la cabeza hasta apoyar en la plaquita
           tr.arandela.position.set(tr.p3.x, y, tr.p3.z);
         };
 
         grupoTapa.position.set(0, 0, 0);
-        llave.visible = pIdx === 4;
+        destornillador.visible = false;
         flecha.visible = pIdx === 2 || pIdx === 4;
         puntoAccion.copy(posFoco);
 
@@ -1979,9 +2023,9 @@ const Pasos3D = (() => {
           grupoTapa.position.x = lerp(MEDIDAS.corrimientoTapa / 1000, 0, eT);
           camPosBase.set(posFoco.x + 0.024 * lejos, yPlaqBot - 0.07, posFoco.z + 0.036);
           camLookBase.set(posFoco.x, yPlaqBot, posFoco.z);
-          marcarPiezas(t < 0.97 ? foco.laton : null);
+          marcarPiezas(t < 0.97 ? foco.guia : null);
           etiquetasActuales = [
-            { texto: "tuerca", pos: V(posFoco.x + grupoTapa.position.x + 0.0028, posFoco.y - 0.0006, posFoco.z) },
+            { texto: "guía", pos: V(posFoco.x + grupoTapa.position.x + 0.0018, posFoco.y - 0.0006, posFoco.z) },
             { texto: "plaquita", pos: V(posFoco.x - 0.004 * lejos, yPlaqBot, posFoco.z - 0.016) },
             { texto: "tapa", pos: V(posFoco.x + 0.032 * lejos, posFoco.y, posFoco.z - 0.012) },
           ];
@@ -1989,24 +2033,29 @@ const Pasos3D = (() => {
           if (corrida > 0.002 && corrida < 0.024) etiquetasActuales.shift();
           zonasActuales = [{ pos: V(posFoco.x, yPlaqBot, posFoco.z), r: 0.012 }, { pos: V(posFoco.x + grupoTapa.position.x, posFoco.y, posFoco.z), r: 0.008 }];
         } else if (pIdx === 2) {
+          // Sube hasta que la punta toca la guía y desde ahí entra vuelta por vuelta
           const nVueltas = 3;
           const tEntra = ease(clamp01(t / 0.28));
           const tGira = clamp01((t - 0.28) / 0.72);
           const slot = tGira * nVueltas;
           const idxV = Math.min(nVueltas - 1, Math.floor(slot));
           const vueltas = idxV + ease(clamp01((slot - idxV) / 0.75));
-          const y = lerp(yPlaqBot - 0.04, yTorFin - 0.008, tEntra) + (vueltas / nVueltas) * 0.0055;
+          const yToca = foco.p3.y - foco.pl.tornillo.largo / 1000;
+          const y = lerp(yToca - 0.025, yToca, tEntra) + (vueltas / nVueltas) * (yTorFin - 0.0025 - yToca);
           poner(foco, y);
           foco.tornillo.rotation.y = GIRO.tornillo.signo * vueltas * Math.PI * 2;
+          destornillador.visible = true;
+          destornillador.position.set(posFoco.x, y - hCabeza, posFoco.z);
+          destornillador.rotation.y = foco.tornillo.rotation.y;
           marcarPiezas(foco.tornillo, foco.arandela);
-          flecha.position.set(posFoco.x, y - 0.011, posFoco.z);
+          flecha.position.set(posFoco.x, y - 0.014, posFoco.z);
           flecha.visible = t >= 0.28;
           if (t >= 0.28) contar(`Vuelta ${idxV + 1}`);
-          camPosBase.set(posFoco.x + 0.065 * lejos, yPlaqBot - 0.08, posFoco.z + 0.08);
-          camLookBase.set(posFoco.x, yPlaqBot - 0.012, posFoco.z);
+          camPosBase.set(posFoco.x + 0.085 * lejos, yPlaqBot - 0.095, posFoco.z + 0.105);
+          camLookBase.set(posFoco.x, yPlaqBot - 0.022, posFoco.z);
           etiquetasActuales = [
-            { texto: "tornillo", pos: V(posFoco.x + 0.005 * lejos, y - 0.004, posFoco.z) },
-            { texto: "arandela", pos: V(posFoco.x - 0.0085 * lejos, y + 0.0007, posFoco.z) },
+            { texto: "tornillo", pos: V(posFoco.x + 0.0025 * lejos, Math.min(y + 0.006, yPlaqBot - 0.004), posFoco.z) },
+            { texto: "arandela", pos: V(posFoco.x - 0.007 * lejos, y + 0.0005, posFoco.z) },
             { texto: "plaquita", pos: V(posFoco.x + 0.004 * lejos, yPlaqBot, posFoco.z - 0.016) },
           ];
           zonasActuales = [{ pos: V(posFoco.x, y - 0.006, posFoco.z), r: 0.022 }, { pos: V(posFoco.x, yPlaqBot, posFoco.z), r: 0.014 }];
@@ -2036,46 +2085,42 @@ const Pasos3D = (() => {
           puntoAccion.copy(tCam < 0.5 ? (k === 0 ? posFoco : tornillos[resto[k - 1]].p3) : tr.p3);
           contar(`${k + 2} de ${n + 1}`);
         } else if (pIdx === 4) {
-          // Apriete con llave hexagonal en L: cuarto de vuelta a cuarto de vuelta
+          // Apriete con el destornillador: cuarto de vuelta a cuarto de vuelta
           const nGolpes = 4;
           const slot = t * nGolpes;
           const idxG = Math.min(nGolpes - 1, Math.floor(slot));
           const fG = t >= 1 ? 0.72 : slot - idxG;
-          let bajaLlave = 0;
-          let giroLlave = 0;
+          let bajaHerr = 0;
+          let giroHerr = 0;
           if (fG < 0.2) {
-            bajaLlave = lerp(0.014, 0, ease(fG / 0.2));
+            bajaHerr = lerp(0.014, 0, ease(fG / 0.2));
           } else if (fG < 0.72) {
-            giroLlave = lerp(0, Math.PI / 2, ease((fG - 0.2) / 0.52));
+            giroHerr = lerp(0, Math.PI / 2, ease((fG - 0.2) / 0.52));
           } else {
-            bajaLlave = lerp(0, 0.014, ease((fG - 0.72) / 0.28));
-            giroLlave = Math.PI / 2;
+            bajaHerr = lerp(0, 0.014, ease((fG - 0.72) / 0.28));
+            giroHerr = Math.PI / 2;
           }
           const avance = (idxG + clamp01((fG - 0.2) / 0.52)) / nGolpes;
           const y = lerp(yTorFin - 0.0025, yTorFin, avance);
           poner(foco, y);
-          foco.tornillo.rotation.y = GIRO.tornillo.signo * (idxG * Math.PI / 2 + giroLlave);
-          const yCodo = y - MEDIDAS.tornilloCabezaAlt / 1000 + 0.003 - 0.038 - bajaLlave;
-          llave.position.set(posFoco.x, yCodo, posFoco.z);
-          // El brazo largo barre del lado libre, por debajo del tubo
-          const inicio = lejos > 0 ? -Math.PI / 4 : Math.PI * 3 / 4;
-          llave.rotation.y = inicio + GIRO.tornillo.signo * giroLlave;
-          marcarPiezas(llave);
-          flecha.position.set(posFoco.x, y - 0.012, posFoco.z);
+          foco.tornillo.rotation.y = GIRO.tornillo.signo * (idxG * Math.PI / 2 + giroHerr);
+          const yPunta = y - hCabeza - bajaHerr;
+          destornillador.visible = true;
+          destornillador.position.set(posFoco.x, yPunta, posFoco.z);
+          destornillador.rotation.y = GIRO.tornillo.signo * giroHerr;
+          marcarPiezas(destornillador);
+          flecha.position.set(posFoco.x, y - 0.014, posFoco.z);
           contar(`Apriete ${idxG + 1}`);
           camPosBase.set(posFoco.x + 0.09 * lejos, yPlaqBot - 0.125, posFoco.z + 0.135);
-          camLookBase.set(posFoco.x + 0.012 * lejos, yPlaqBot - 0.022, posFoco.z);
-          const brazo = V(0.055, 0, 0).applyAxisAngle(V(0, 1, 0), llave.rotation.y);
+          camLookBase.set(posFoco.x + 0.006 * lejos, yPlaqBot - 0.03, posFoco.z);
           etiquetasActuales = [
-            { texto: "llave", pos: V(posFoco.x + brazo.x, yCodo - 0.002, posFoco.z + brazo.z) },
-            { texto: "tornillo", pos: V(posFoco.x - 0.005 * lejos, y - 0.004, posFoco.z) },
-            { texto: "arandela", pos: V(posFoco.x + 0.0088 * lejos, y + 0.0007, posFoco.z) },
+            { texto: "destornillador", pos: V(posFoco.x + 0.0105 * lejos, yPunta - 0.06, posFoco.z) },
+            { texto: "tornillo", pos: V(posFoco.x - 0.004 * lejos, y - 0.002, posFoco.z) },
+            { texto: "arandela", pos: V(posFoco.x + 0.0072 * lejos, y + 0.0005, posFoco.z) },
             { texto: "plaquita", pos: V(posFoco.x + 0.004 * lejos, yPlaqBot, posFoco.z - 0.016) },
           ];
           zonasActuales = [{ pos: V(posFoco.x, y - 0.006, posFoco.z), r: 0.023 }];
-          [0.15, 0.55].forEach(k => zonasActuales.push({ pos: V(posFoco.x, lerp(yCodo, y, k), posFoco.z), r: 0.006 }));
-          [0.15, 0.4, 0.65, 0.9].forEach(k => zonasActuales.push(
-            { pos: V(posFoco.x + brazo.x * k / 0.73, yCodo, posFoco.z + brazo.z * k / 0.73), r: 0.006 }));
+          [0.02, 0.05, 0.08, 0.11].forEach(k => zonasActuales.push({ pos: V(posFoco.x, yPunta - k, posFoco.z), r: 0.01 }));
         } else {
           const ang = lerp(-0.75, -0.2, eT) * lado;
           const g = encuadrar(cajaMueble(0, altoM), [Math.sin(ang), 0.5, Math.cos(ang)]);

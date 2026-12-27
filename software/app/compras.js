@@ -313,7 +313,9 @@ const Compras = (() => {
     const izq = m + fc * 1.6 + 40, abajo = m + fc * 1.8 + 40;
     const cajaX1 = Math.max(x1 + m, ...puestas.map(q => q[0] + fs)), cajaY0 = Math.min(-y1 - m, ...puestas.map(q => q[1] - fs));
     const cajaY1 = Math.max(-y0 + abajo, ...puestas.map(q => q[1] + fs));
-    return svg([x0 - izq, cajaY0, cajaX1 - x0 + izq, cajaY1 - cajaY0], g, vista.titulo);
+    // Un marco angosto no se estira a todo el ancho: se le da aire a los lados para que sus letras midan como las demás
+    const anchoVb = cajaX1 - x0 + izq, aire = Math.max(0, 2000 - anchoVb) / 2;
+    return svg([x0 - izq - aire, cajaY0, anchoVb + aire * 2, cajaY1 - cajaY0], g, vista.titulo);
   }
 
   // Medidas de un marco (solo tubos y plaquitas de esa parte)
@@ -325,7 +327,7 @@ const Compras = (() => {
     // Cada barra acostada que no es del marco de arriba, con la altura de su cara de abajo medida desde la punta
     // de abajo de la pata (el tubo nace sobre la pata regulable)
     const bajos = piezas.filter(p => esTubo(p) && !p.diagonal && p.pos[2] < 500 && p.dim[2] <= Math.max(p.dim[0], p.dim[1]))
-      .map(p => ({ nombre: p.nombre, alto: Math.round(p.pos[2] - motor().ALTO_NIVELADOR) }));
+      .map(p => ({ nombre: p.nombre, alto: Math.round(p.pos[2] - motor().BASE_TUBO) }));
     const trav = piezas.filter(p => esTubo(p) && /travesaño|^Costado .*barra de arriba|barra ancha de arriba/i.test(p.nombre) && !/inferior/i.test(p.nombre));
     const ejeX = trav.every(p => p.dim[1] > p.dim[0]);      // los travesaños corren hacia el fondo: se separan de lado a lado
     const vals = [...new Set(trav.map(p => Math.round(ejeX ? p.pos[0] : p.pos[1])))].sort((a, b) => a - b);
@@ -488,10 +490,9 @@ const Compras = (() => {
 
     // ----- 2. Ferretería -----
     const herr = [
-      { id: "her-llave-m6", nombre: "Llave para el tornillo M6", cantidad: 1, unidad: "llave", paraQue: "Para apretar los tornillos que sujetan la tapa.", comoPedirlo: "Lleva un tornillo a la ferretería para que sea la medida justa.", dibujo: ICONOS.llave, codigo: null, piezas: [] },
-      { id: "her-taladro", nombre: "Taladro", cantidad: 1, unidad: "taladro", paraQue: "Para hacer los agujeros chicos de la tapa, donde entran las tuercas.", comoPedirlo: "No hace falta comprarlo: mejor si alguien te lo presta.", dibujo: ICONOS.taladro, codigo: null, piezas: [] },
-      { id: "her-llave-inserto", nombre: "Llave para la tuerca de inserto (hexagonal, tipo Allen)", cantidad: 1, unidad: "llave", paraQue: "Para enroscar en la madera las tuercas que van dentro de la tapa.", comoPedirlo: "Pide que en la ferretería la prueben con la tuerca: tiene que entrar justa.", dibujo: ICONOS.allen, codigo: null, piezas: [] },
-      { id: "her-broca-8", nombre: "Broca de 8 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para hacer los agujeros chicos de la tapa, donde entran las tuercas. Se hacen después, con el marco puesto, no en la maderera.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.broca, codigo: null, piezas: [] },
+      { id: "her-destornillador", nombre: "Destornillador de estrella (o punta para taladro)", cantidad: 1, unidad: "destornillador", paraQue: "Para apretar los tornillos que sujetan la tapa y las tablas.", comoPedirlo: "Pide un destornillador de estrella (PH2); lleva un tornillo para probar que calce.", dibujo: ICONOS.llave, codigo: null, piezas: [] },
+      { id: "her-taladro", nombre: "Taladro", cantidad: 1, unidad: "taladro", paraQue: "Para hacer los agujeros guía de la madera, donde entran los tornillos.", comoPedirlo: "No hace falta comprarlo: mejor si alguien te lo presta.", dibujo: ICONOS.taladro, codigo: null, piezas: [] },
+      { id: "her-broca-3", nombre: "Broca de 3 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para hacer la guía (un agujero fino) antes de meter cada tornillo de la tapa, así la madera no se raja. Se hacen después, con el marco puesto, no en la maderera.", comoPedirlo: "Pide una broca fina de 3 mm para madera. Si alguien te la presta, mejor.", dibujo: ICONOS.broca, codigo: null, piezas: [] },
       { id: "her-lija", nombre: "Lija fina para metal", cantidad: 1, unidad: "hoja", paraQue: "Para pasar por el metal antes de pintar.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.lija, codigo: null, piezas: [] },
       { id: "her-brocha", nombre: "Brocha", cantidad: 1, unidad: "brocha", paraQue: "Para pintar el marco.", comoPedirlo: "Pide una brocha para esmalte, de unos 5 cm de ancho.", dibujo: ICONOS.brocha, codigo: null, piezas: [] },
       { id: "her-diluyente", nombre: "Diluyente para pintura (aguarrás)", cantidad: 1, unidad: "frasco", paraQue: "Para lavar la brocha entre una capa de pintura y la otra. Si se seca, ya no sirve.", comoPedirlo: "Muestra tu lata de pintura y pide el diluyente que le corresponde.", dibujo: ICONOS.cola, codigo: null, piezas: [] },
@@ -509,11 +510,11 @@ const Compras = (() => {
     const patasMain = d.patas ? d.patas.marco : d.piezas.filter(p => /^Pata /.test(p.nombre)).length;
     const patasCorta = d.patas ? d.patas.corta : d.piezas.filter(p => /^Brazo: pata/.test(p.nombre)).length;
     const extrasFerre = sinNulos([
-      R("T-25", { id: "fer-tapon-ancho", nombre: "Tapón plástico de 80 × 40 mm", unidad: "tapones",
+      R("T-25", { id: "fer-tapon-ancho", nombre: "Tapón plástico para tubo de 80 × 40, pared 2 mm", unidad: "tapones",
         paraQue: "Van en las dos puntas de la barra de arriba de cada marco de los costados.",
-        comoPedirlo: "Pide tapones para tubo rectangular de 80 × 40 mm. Si usas el tubo de 40 × 40, no hacen falta: son más tapones de 40 × 40.", dibujo: ICONOS.tapon, piezas: [] }),
-      R("T-22", { id: "fer-tapon-chico", nombre: "Tapón plástico de 20 × 20 mm", unidad: "tapones",
-        paraQue: "Van en las puntas abiertas de las barras delgadas.", comoPedirlo: "Pide tapones para tubo cuadrado de 20 × 20 mm.", dibujo: ICONOS.tapon, piezas: [] }),
+        comoPedirlo: "Pide «80 × 40, pared 2». Si usas el tubo de 40 × 40, no hacen falta: son más tapones de 40 × 40.", dibujo: ICONOS.tapon, piezas: [] }),
+      R("T-22", { id: "fer-tapon-chico", nombre: "Tapón plástico para tubo de 20 × 20, pared 1,6 mm", unidad: "tapones",
+        paraQue: "Van en las puntas abiertas de las barras delgadas.", comoPedirlo: "Pide «20 × 20, pared 1,6».", dibujo: ICONOS.tapon, piezas: [] }),
       R("E-01", { id: "fer-escuadrita", nombre: "Escuadra chica de metal de 25 × 25 mm", unidad: "escuadras",
         paraQue: "Sujetan las tablas del elevador de monitores entre sí. Ningún tornillo atraviesa la cara que se ve.",
         comoPedirlo: "Pide escuadras chicas con 2 agujeros por lado.", dibujo: ICONOS.plaquita, piezas: de(/^Elevador: escuadra/) }),
@@ -526,11 +527,11 @@ const Compras = (() => {
         paraQue: "Sostienen la repisa de pared.", comoPedirlo: "Pide escuadras para repisa que aguanten unos 15 kg cada una (supuesto).", dibujo: ICONOS.plaquita, piezas: de(/^Repisa de pared: escuadra/) }),
       R("R-02", { id: "fer-tornillo-escuadra", nombre: "Tornillo para madera de 4 × 16 mm", unidad: "tornillos",
         paraQue: "Unen la repisa a sus escuadras desde abajo, sin atravesarla.", comoPedirlo: "Pide de 16 mm, no más largos.", dibujo: ICONOS.tornillo, piezas: [] }),
-      R("R-03", { id: "fer-tarugo", nombre: "Tarugo (taco) de 8 mm con su tornillo", unidad: "juegos",
-        paraQue: "Sujetan las escuadras a la pared.", comoPedirlo: "Primero mira de qué es tu pared (ladrillo, cemento o panel de yeso): para panel de yeso se usa otro taco.", dibujo: ICONOS.tornillo, piezas: [] }),
+      R("R-03", { id: "fer-tarugo", nombre: "Tarugo (taco) de 8 × 40 mm con su tornillo", unidad: "juegos",
+        paraQue: "Sujetan las escuadras a la pared.", comoPedirlo: "Primero mira de qué es tu pared (ladrillo, cemento, placa de yeso o adobe): para placa de yeso se usa taco mariposa, y en adobe no conviene colgarla.", dibujo: ICONOS.tornillo, piezas: [] }),
       R("L-01", { id: "fer-led", nombre: "Tira de luz LED de 12 voltios, luz cálida", unidad: "metros",
         paraQue: "Alumbra suave la pared de atrás.", comoPedirlo: "Se corta solo en las marcas de la tira. Pide que sea de no más de 10 vatios por metro.", dibujo: ICONOS.regleta, piezas: de(/^Luz LED/) }),
-      d.led ? R("L-02", { id: "fer-led-fuente", nombre: `Fuente de 12 voltios y ${coma(d.led.amperios)} amperios, con interruptor`, unidad: "fuente",
+      d.led ? R("L-02", { id: "fer-led-fuente", nombre: `Fuente de 12 V y ${coma(d.led.amperios)} A, con interruptor`, unidad: "fuente",
         paraQue: "Da corriente a la tira de luz; se enchufa en la regleta.", comoPedirlo: "Muestra la tira y pide la fuente y el conector que le corresponden.", dibujo: ICONOS.regleta, piezas: [] }) : null,
     ]);
     const ferreteria = {
@@ -539,24 +540,27 @@ const Compras = (() => {
       frase: "Quiero estos herrajes para un escritorio de metal, con las cantidades de esta hoja.",
       grupos: [
         { renglones: sinNulos([
-          R("H-22", { id: "fer-tuerca", nombre: "Tuerca de inserto M6 para madera", unidad: "tuercas",
-            paraQue: "Se mete en la tapa, desde abajo, en un agujero de 8 mm. Ahí se atornilla la plaquita que sujeta la tapa.",
-            comoPedirlo: "Pide tuercas de inserto para madera, rosca M6 de 13 mm.", dibujo: ICONOS.tuerca, piezas: [] }),
-          R("H-23", { id: "fer-tornillo-m6", nombre: "Tornillo M6 × 16 con arandela", unidad: "tornillos",
-            paraQue: "Entra por la plaquita del marco y se enrosca en la tuerca de la tapa. Así la tapa queda sujeta.",
-            comoPedirlo: "Pide tornillos M6 de 16 mm con arandela.", dibujo: ICONOS.tornillo, piezas: [] }),
-          R("H-24", { id: "fer-pata", nombre: "Pata regulable M8 con base", unidad: "patas",
-            paraQue: `Son las patas que se ajustan para que el escritorio no baile. Van una en la punta de abajo de cada pata del marco: ${patasMain} del escritorio${cortaSi ? ` y ${patasCorta} de la parte corta` : ""}.`,
-            comoPedirlo: "Llévaselo al soldador: la base con tuerca se suelda al tubo.", dibujo: ICONOS.pata, piezas: [] }),
-          R("H-25", { id: "fer-tapon", nombre: "Tapón plástico de 40 × 40 mm", unidad: "tapones",
+          R("H-22", { id: "fer-arandela", nombre: "Arandela para tornillo de 5 mm", unidad: "arandelas",
+            paraQue: "Va una en cada tornillo, debajo de la cabeza: reparte la fuerza contra la plaquita de metal para que no se hunda.",
+            comoPedirlo: "Pide arandelas planas para tornillo de 5 mm (una por cada plaquita).", dibujo: ICONOS.tuerca, piezas: [] }),
+          R("H-23", { id: "fer-tornillo-30", nombre: "Tornillo para aglomerado de 5 × 30 mm", unidad: "tornillos",
+            paraQue: "Entra desde abajo por la plaquita y la arandela, y sujeta la tapa doble de 36 mm (entra 26 mm en la madera, no atraviesa la tapa).",
+            comoPedirlo: "Pide tornillos para aglomerado de 5 × 30 mm, cabeza de estrella.", dibujo: ICONOS.tornillo, piezas: [] }),
+          R("H-33", { id: "fer-tornillo-16", nombre: "Tornillo para aglomerado de 5 × 16 mm", unidad: "tornillos",
+            paraQue: "Entra desde abajo por la plaquita y la arandela, y sujeta las tablas de 18 mm (entra 12 mm en la madera, no asoma arriba).",
+            comoPedirlo: "Pide tornillos para aglomerado de 5 × 16 mm, cabeza de estrella.", dibujo: ICONOS.tornillo, piezas: [] }),
+          R("H-24", { id: "fer-pata", nombre: "Pata regulable M8", unidad: "patas",
+            paraQue: `Son las patas que se ajustan para que el escritorio no baile. Se enroscan en la tuerca M8 de la tapa de pata: ${patasMain} del escritorio${cortaSi ? ` y ${patasCorta} de la parte corta` : ""}.`,
+            comoPedirlo: "Pide patas regulables con rosca M8 (el soldador ya suelda la tuerca en la tapa de cada pata).", dibujo: ICONOS.pata, piezas: [] }),
+          R("H-25", { id: "fer-tapon", nombre: "Tapón plástico para tubo de 40 × 40, pared 2 mm", unidad: "tapones",
             paraQue: `Van en las puntas abiertas de las barras${cortaSi ? ", también en los soportes de la repisa" : ""}${d.extras && d.extras.estante ? " y en el marco del estante" : ""}, para que no entre polvo ni humedad.`,
-            comoPedirlo: "Pide tapones para tubo cuadrado de 40 × 40 mm.", dibujo: ICONOS.tapon, piezas: [] }),
+            comoPedirlo: "Pide por la medida de afuera y la pared del tubo: «40 × 40, pared 2».", dibujo: ICONOS.tapon, piezas: [] }),
           R("H-26", { id: "fer-pintura", nombre: `Pintura para metal: anticorrosiva y de esmalte, color ${metal}`, unidad: "juego",
             paraQue: `Pinta el marco y las patas. La pintura anticorrosiva protege el metal y el esmalte le da color: ${metal}.`,
-            comoPedirlo: "Pide una base anticorrosiva y un esmalte del mismo color.", dibujo: ICONOS.pintura, piezas: [] }),
-          cortaSi ? R("H-28", { id: "fer-perno", nombre: "Perno M8 × 100 con 2 arandelas anchas y tuerca de seguridad", unidad: "pernos",
-            paraQue: "Une la parte corta con el escritorio. Entra por el agujero de cada tubo. La tuerca de seguridad no se afloja sola.",
-            comoPedirlo: "Pide pernos M8 de 100 mm con arandelas anchas y tuerca de seguridad.", dibujo: ICONOS.perno, piezas: [] }) : null,
+            comoPedirlo: "Pide pintura anticorrosiva (alcanza para 2 o 3 manos) y esmalte sintético del color (para 2 manos).", dibujo: ICONOS.pintura, piezas: [] }),
+          cortaSi ? R("H-28", { id: "fer-perno", nombre: "Perno M8 × 100 con 2 arandelas anchas y tuerca autofrenante", unidad: "pernos",
+            paraQue: "Une la parte corta con el escritorio. Entra por el casquillo de cada tubo. La tuerca autofrenante (con un anillo de plástico) no se afloja sola.",
+            comoPedirlo: "Pide pernos M8 de 100 mm con arandelas anchas y tuerca autofrenante.", dibujo: ICONOS.perno, piezas: [] }) : null,
           R("H-06", { id: "fer-tapa-cables", nombre: "Tapa plástica para el agujero de los cables", unidad: "tapas",
             paraQue: "Es un aro con tapita: cubre el borde del agujero y la tapita deja pasar los cables. Va en el agujero de la tapa.",
             comoPedirlo: `Pide el tamaño del agujero: un aro con tapita para ${cmCm(receta.pasacables.diametro)} de diámetro.`, dibujo: ICONOS.tapon, piezas: [] }),
@@ -577,20 +581,26 @@ const Compras = (() => {
     };
 
     // ----- 3. Soldador -----
+    const porSeccion = {};
+    d.piezas.filter(p => esTubo(p) && !p.diagonal && /[Pp]ata/.test(p.nombre)).forEach(p => {
+      const s = p.dim.filter((_, i) => i !== 2).sort((a, b) => b - a).join(" × ");
+      porSeccion[s] = (porSeccion[s] || 0) + 1;
+    });
+    const medidasPata = Object.entries(porSeccion).map(([s, n]) => `${n} de ${s} mm`).join(" y ");
     const sold = sinNulos([
       R("H-20", { id: "sol-barras", nombre: "Barra de tubo de acero de 40 × 40 × 2 mm, de 6 metros", unidad: "barras",
         paraQue: `Con estas barras salen todos los tubos de 40 × 40 de la tabla de tubos. En total son ${coma(d.tubos ? d.tubos["40x40"].metros : d.metrosTubo)} metros de tubo, con los cortes ya contados.`,
-        comoPedirlo: "Pide barras enteras de 6 metros. El soldador las corta en los largos de la tabla.", dibujo: ICONOS.barra,
+        comoPedirlo: "Pide «tubo negro estructural» de 40 × 40 × 2 mm, barras enteras de 6 metros.", dibujo: ICONOS.barra,
         piezas: [] }),
       conX ? R("T-80", { id: "sol-barras-anchas", nombre: "Barra de tubo de acero de 80 × 40 × 2 mm, de 6 metros", unidad: "barras",
         paraQue: `Para los marcos de los costados, con la cara de 8 cm a la vista. Son ${coma(d.tubos["80x40"].metros)} metros.`,
-        comoPedirlo: "La pared de 2 mm está por confirmar con el soldador. Si no se consigue este tubo, usa la lista «Si no hay tubo de 80 × 40».", dibujo: ICONOS.barra, piezas: [] }) : null,
-      conX ? R("T-20", { id: "sol-barras-finas", nombre: "Barra de tubo de acero de 20 × 20 × 1,5 mm, de 6 metros", unidad: "barras",
+        comoPedirlo: "Pide «tubo negro estructural» de 80 × 40 × 2 mm. Si no hay, usa la lista «Si no hay tubo de 80 × 40».", dibujo: ICONOS.barra, piezas: [] }) : null,
+      conX ? R("T-20", { id: "sol-barras-finas", nombre: "Barra de tubo de acero de 20 × 20 × 1,6 mm, de 6 metros", unidad: "barras",
         paraQue: `Para las X y el marco de la malla. Son ${coma(d.tubos["20x20"].metros)} metros.`,
-        comoPedirlo: "El grueso de 1,5 mm está por confirmar con el soldador.", dibujo: ICONOS.barra, piezas: [] }) : null,
+        comoPedirlo: "Pide «tubo negro estructural» de 20 × 20 × 1,6 mm.", dibujo: ICONOS.barra, piezas: [] }) : null,
       R("M-01", { id: "sol-malla", nombre: d.malla ? `Malla de metal con rombos: una tira de al menos ${cmTxt(d.malla.largo)} × ${cmTxt(d.malla.alto)} cm` : "", unidad: "metros de largo",
         paraQue: d.malla ? `Tapa los cables por detrás. Se corta en ${d.malla.partes.length} partes de ${cmTxt(d.malla.partes[0].largo)} × ${cmTxt(d.malla.partes[0].alto)} cm (déjale 1 cm más por lado para soldarla).` : "",
-        comoPedirlo: "Pide malla expandida (de rombos) delgada. Que el soldador confirme cuál consigue.", dibujo: ICONOS.aglomerado, piezas: de(/^Malla de rombos/) }),
+        comoPedirlo: "Pide malla expandida (de rombos): usa la que haya de unos 1,5 mm de grueso.", dibujo: ICONOS.aglomerado, piezas: de(/^Malla de rombos/) }),
       R("P-01", { id: "sol-pestanas", nombre: "Pestaña de planchuela de 40 × 3 mm con un agujero de 5 mm", unidad: "pestañas",
         paraQue: "Se sueldan al marco de la malla: por ellas se atornilla al escritorio.",
         comoPedirlo: "Las hace el soldador con la misma planchuela de las plaquitas.", dibujo: ICONOS.plaquita, piezas: de(/^Malla: pestaña/) }),
@@ -598,6 +608,12 @@ const Compras = (() => {
         paraQue: "Se suelda al marco. Por su agujero entra el tornillo que sujeta la tapa.",
         comoPedirlo: "Pide plaquitas ya cortadas y con el agujero hecho; el soldador las suelda.", dibujo: ICONOS.plaquita,
         piezas: orejas.map(p => p.nombre) }),
+      R("H-34", { id: "sol-casquillos", nombre: "Casquillo: tubito de acero de 9 mm por dentro y 40 mm de largo", unidad: "casquillos",
+        paraQue: "Van soldados dentro de los tubos, donde pasan los pernos: así el perno aprieta sin aplastar el tubo.",
+        comoPedirlo: "Los corta el soldador de un tubo o caño que tenga 9 mm por dentro.", dibujo: ICONOS.soldadura, piezas: [] }),
+      R("H-35", { id: "sol-tapas-pata", nombre: "Tapa de pata: planchuela de 3 mm con tuerca M8 soldada por dentro", unidad: "tapas",
+        paraQue: `Cierra la punta de abajo de cada pata y recibe la pata regulable. ${medidasPata}.`,
+        comoPedirlo: "Las hace el soldador: planchuela del tamaño del tubo, agujero al centro y la tuerca soldada por la cara de adentro.", dibujo: ICONOS.plaquita, piezas: [] }),
       R("H-27", { id: "sol-trabajo", nombre: "Trabajo de soldadura y armado del marco", unidad: "trabajo",
         paraQue: "Cortar, soldar, lijar y dejar el marco a escuadra (con los ángulos rectos). Se dice que está a escuadra cuando las esquinas son de 90 grados.",
         comoPedirlo: "Pregunta cuánto cobra por el trabajo completo con esta hoja. Pon el precio en la línea.", dibujo: ICONOS.soldadura,
@@ -668,7 +684,7 @@ const Compras = (() => {
       return {
         titulo,
         medidas: [
-          `Ancho ${mmTxt(m.ancho)}, fondo ${mmTxt(m.fondo)}, alto ${mmTxt(m.alto)}. El alto es sin la pata regulable: se mide desde la punta de abajo del tubo de la pata.`,
+          `Ancho ${mmTxt(m.ancho)}, fondo ${mmTxt(m.fondo)}, alto ${mmTxt(m.alto)}. El alto es sin la pata regulable: se mide desde la punta de abajo del tubo de la pata, sin su tapa de planchuela.`,
           ...bajasTxt(m.bajos),
           huecosTxt(m.huecos),
         ],
@@ -700,8 +716,12 @@ const Compras = (() => {
       d.extras && d.extras.estante ? "La cara de arriba de las barras del estante, donde apoya la tabla." : null,
       marcoMalla.length ? "La cara de atrás de la barra baja y de las patas, donde se apoyan las pestañas de la malla." : null,
     ]);
+    const estanteAlto = () => {
+      const b = d.piezas.find(p => p.nombre === "Estante: barra de adelante");
+      return Math.round(b.pos[2] + b.dim[2] - motor().BASE_TUBO);
+    };
     const estanteTxt = d.extras && d.extras.estante ? [
-      "El estante tiene marco propio: la barra de adelante y la de atrás se sueldan a las dos patas del costado, con la cara de arriba a 13 cm del piso sin la pata regulable.",
+      `El estante tiene marco propio: la barra de adelante y la de atrás se sueldan a las dos patas del costado, con la cara de arriba a ${cmTxt(estanteAlto())} cm de la punta de abajo de la pata.`,
       "El lado de adentro apoya en 2 patas cortas, con su base para pata regulable, igual que las otras.",
       `Sus 4 plaquitas van al ras de arriba: 2 en ${conX ? "la barra de afuera" : "la barra baja del costado"} y 2 en la barra de adentro, mirándose.`,
     ] : [];
@@ -735,6 +755,18 @@ const Compras = (() => {
           cabeza: ["Tubo", "Cuántos", "Dónde van"],
           filas: tubos(d).map(g => [`${g.letra}: ${mmTxt(g.largo)}${conX ? `, de ${g.tipo.replace("x", " × ")}` : ""}`, String(g.cantidad), g.donde.join("; ")]) },
         { tipo: "lista", id: "cortes-tubo", titulo: "Cómo se cortan", items: notasCorte },
+        { tipo: "lista", id: "como", titulo: "Cómo hacerlo", items: sinNulos([
+          "Soldadura: MIG con alambre de 0,8 (" + (conX ? "tubo de 1,6 mm: 70 a 90 A; " : "") + "tubo de 2 mm: 90 a 110 A), o electrodo 6013 (de 2,0 mm a 55-70 A; de 2,5 mm a 70-90 A).",
+          "Arma cada marco plano sobre una superficie pareja y puntea TODO antes de soldar corrido.",
+          "Mide las dos diagonales: pueden diferir hasta 3 mm.",
+          "Suelda cordones cortos, alternando esquinas, para que no se tuerza. Vuelve a medir las diagonales.",
+          "Rellena las canaletas entre tubos y rebaja con el disco solo el cordón, no la pared del tubo.",
+          conX ? "X: preséntalas sobre el marco ya soldado, córtalas largas y ajústalas una por una." : null,
+          marcoMalla.length ? "Malla: usa la que haya de unos 1,5 mm. Puntos en el nudo del rombo cada 10 a 15 cm, con el arco hacia el tubo. Prueba antes en un retazo." : null,
+          cortaSi ? "Casquillos: agujerea los dos tubos de cada unión al diámetro de afuera del casquillo, pásalo de lado a lado (40 mm) y suéldalo en las dos caras, al ras." : null,
+          `Patas: suelda la tuerca M8 por dentro de cada tapa de planchuela y la tapa en la punta de abajo del tubo. El tubo de la pata ya viene 3 mm más corto en la tabla. Van ${medidasPata}.`,
+          "Si harías algo distinto, dímelo antes de empezar.",
+        ]) },
         { tipo: "marcos", id: "marcos", titulo: "Dibujos del marco", marcos },
         estanteTxt.length ? { tipo: "lista", id: "estante", titulo: "Marco del estante de la CPU", items: estanteTxt } : null,
         { tipo: "lista", id: "lijar", titulo: "Dónde lijar plano", items: lijar },
@@ -749,11 +781,11 @@ const Compras = (() => {
           medidas: [`Largo ${mmTxt(bandeja.dim[0])}. Desde adelante hacia atrás: labio de 40 hacia arriba, fondo de 150, pared de 80 hacia arriba, pestaña de 40 hacia atrás. En total son 310 mm de chapa.`,
             "La pestaña se atornilla debajo del tubo largo de arriba de atrás, con 4 tornillos (los de la ferretería)."],
           svg: svgBandeja() } : null,
-        { tipo: "lista", id: "base", titulo: "Bases de las patas",
-          items: [`Base con tuerca M8 soldada en la punta de abajo de cada pata (${patasMain + patasCorta} en total). El color para pintar es el del metal elegido: ${metal}.`] },
+        { tipo: "lista", id: "base", titulo: "Tapas de las patas",
+          items: [`Tapa de planchuela de 3 mm con tuerca M8 soldada por dentro en la punta de abajo de cada pata (${patasMain + patasCorta} en total). El color para pintar es el del metal elegido: ${metal}.`] },
         { tipo: "lista", id: "comprobar", titulo: "Antes de pagar, comprueba", items: sinNulos([
           "Las patas apoyan todas a la vez en piso parejo.",
-          "Las dos diagonales de arriba miden igual (diferencia de hasta 2 mm).",
+          "Las dos diagonales de arriba miden igual (diferencia de hasta 3 mm).",
           "La tapa apoya pareja sobre las plaquitas.",
           cortaSi ? "Los dos pernos entran sin forzar." : null,
         ]) },

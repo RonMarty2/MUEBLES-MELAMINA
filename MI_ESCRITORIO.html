@@ -763,7 +763,7 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
   .armado-figura figcaption { font-size: 10pt; }
   .armado-figura svg { max-height: 58mm; }
   /* dibujos altos: sin esto su letra sale muy chica en papel */
-  .paso-armado[data-id="tuercas-corta"] .armado-figura:first-child svg, .paso-armado[data-id="tuercas-repisa"] .armado-figura svg { max-height: 80mm; }
+  .paso-armado[data-id="guias-corta"] .armado-figura:first-child svg, .paso-armado[data-id="guias-repisa"] .armado-figura svg { max-height: 80mm; }
   .armado-seccion h3 { margin: 1.5mm 0 .5mm; font-size: 11.5pt; break-after: avoid; }
   .armado-seccion li { margin-bottom: .4mm; break-inside: avoid; }
   .armado-textos > .armado-seccion:first-child ul:not(.armado-revision) { columns: 2; column-gap: 8mm; }
@@ -1001,6 +1001,7 @@ fieldset.muestras-grupo:last-child { margin-bottom: 0; }
           <p class="aviso-tope" id="aviso-huecos" hidden></p>
         </section>
         <p class="intro">Las patas y el marco son de acero soldado: por eso no baila. La tapa, que es la tabla de arriba, va atornillada y se saca para mudarlo.</p>
+        <p class="intro">Aguanta el uso normal. No te sientes ni te pares en el borde: con una persona de 80 kg apoyada al centro del borde, la tapa se doblaría cerca de 1 cm.</p>
 
         <section class="seccion" aria-label="Forma">
           <fieldset class="muestras-grupo">
@@ -1116,6 +1117,8 @@ const MotorMetal = (() => {
   const TUBO = 40, KG_POR_METRO_TUBO = 2.39, DENSIDAD_TABLERO = 680, VUELO_TAPA = 20;
   const LUZ_MAX_TAPA = 600, ALTO_NIVELADOR = 15, Z_TRAVESANO_BAJO = 100, Z_LARGUERO_BAJO = 250;
   const OREJA = 40, OREJA_AL_BORDE = 150, LARGO_BARRA = 6000, CORTE_SIERRA = 3;
+  // Cada pata termina en una tapa de planchuela de 3 mm con su tuerca: el tubo nace encima de ella
+  const TAPA_PATA = 3, BASE_TUBO = ALTO_NIVELADOR + TAPA_PATA, AGUJERO_GUIA = 3;
   const MATERIAL_TUBO = "Tubo de acero 40×40×2 mm", MATERIAL_OREJA = "Planchuela de acero 3 mm";
 
   const LIMITES = {
@@ -1166,7 +1169,7 @@ const MotorMetal = (() => {
     const doble = receta.tapa.tipo === "doble_18", t = doble ? 36 : 18;
     const zMarco = H - t, v = VUELO_TAPA, e = TUBO;
     const largo = A - 2 * v, entre = P - 2 * v - 2 * e;
-    const yTras = P - v - e, xDer = A - v - e, zSup = zMarco - e, altoPata = zSup - ALTO_NIVELADOR;
+    const yTras = P - v - e, xDer = A - v - e, zSup = zMarco - e, altoPata = zSup - BASE_TUBO;
     const piezas = [], perforaciones = [];
     const pieza = (nombre, l, a, esp, material, pos, dim) =>
       piezas.push({ nombre, largo: l, ancho: a, espesor: esp, material, pos, dim });
@@ -1185,8 +1188,8 @@ const MotorMetal = (() => {
       i === 0 ? "Travesaño superior (izq)" : i === ultimo ? "Travesaño superior (der)" : `Travesaño intermedio ${i}`,
       entre, [x, v + e, zSup], [e, entre, e]));
     for (const [lado, x] of [["izq", v], ["der", xDer]]) {
-      tubo(`Pata delantera (${lado})`, altoPata, [x, v, ALTO_NIVELADOR], [e, e, altoPata]);
-      tubo(`Pata trasera (${lado})`, altoPata, [x, yTras, ALTO_NIVELADOR], [e, e, altoPata]);
+      tubo(`Pata delantera (${lado})`, altoPata, [x, v, BASE_TUBO], [e, e, altoPata]);
+      tubo(`Pata trasera (${lado})`, altoPata, [x, yTras, BASE_TUBO], [e, e, altoPata]);
       tubo(`Travesaño inferior (${lado})`, entre, [x, v + e, Z_TRAVESANO_BAJO], [e, entre, e]);
     }
     tubo("Larguero inferior trasero", largo - 2 * e, [v + e, yTras, Z_LARGUERO_BAJO], [largo - 2 * e, e, e]);
@@ -1203,16 +1206,21 @@ const MotorMetal = (() => {
 
     const baseTapa = doble ? "Tapa capa inferior (oculta)" : "Tapa";
     let orejas = 0;
+    const pas = receta.pasacables, yPas = P - v - e - 15 - pas.diametro / 2;
+    const xPas = posicionesPasacables(A, pas.cantidad, pas.diametro, xs);
     xs.forEach((x, i) => {
       const xOreja = i === ultimo ? x - OREJA : x + e;
-      for (const yc of [OREJA_AL_BORDE, P - OREJA_AL_BORDE]) {
+      for (let yc of [OREJA_AL_BORDE, P - OREJA_AL_BORDE]) {
+        // Si la plaquita quedaría debajo de un agujero de cables, se corre hacia adelante
+        const tapa = xPas.some(cx => Math.hypot(cx - Math.max(xOreja, Math.min(cx, xOreja + OREJA)),
+          yPas - Math.max(yc - OREJA / 2, Math.min(yPas, yc + OREJA / 2))) < pas.diametro / 2);
+        if (tapa) yc = Math.floor(yPas - pas.diametro / 2 - OREJA / 2 - 5);
         pieza(`Oreja de fijación ${++orejas}`, OREJA, OREJA, 3, MATERIAL_OREJA,
               [xOreja, yc - OREJA / 2, zMarco - 3], [OREJA, OREJA, 3]);
-        perforaciones.push({ pieza: baseTapa, x: xOreja + OREJA / 2, y: yc, diametro: 8 });
+        perforaciones.push({ pieza: baseTapa, x: xOreja + OREJA / 2, y: yc, diametro: AGUJERO_GUIA });
       }
     });
-    const pas = receta.pasacables, yPas = P - v - e - 15 - pas.diametro / 2;
-    for (const x of posicionesPasacables(A, pas.cantidad, pas.diametro, xs))
+    for (const x of xPas)
       perforaciones.push({ pieza: "Tapa", x, y: yPas, diametro: pas.diametro });
 
     const brazoRec = receta.brazo || null;
@@ -1240,8 +1248,8 @@ const MotorMetal = (() => {
         i === 0 ? "Brazo: travesaño de la punta" :
         i === ultimoB ? "Brazo: travesaño de unión" : `Brazo: travesaño intermedio ${i}`,
         entreB, [x1 + e, y, zSup], [entreB, e, e]));
-      tubo("Brazo: pata (lado silla)", altoPata, [x1, yF, ALTO_NIVELADOR], [e, e, altoPata]);
-      tubo("Brazo: pata (lado pared)", altoPata, [x2, yF, ALTO_NIVELADOR], [e, e, altoPata]);
+      tubo("Brazo: pata (lado silla)", altoPata, [x1, yF, BASE_TUBO], [e, e, altoPata]);
+      tubo("Brazo: pata (lado pared)", altoPata, [x2, yF, BASE_TUBO], [e, e, altoPata]);
       tubo("Brazo: barra baja de la punta", entreB, [x1 + e, yF, 250], [entreB, e, e]);
       tubo("Brazo: soporte de la repisa (lado silla)", 300, [x1, yF + e, 250], [e, 300, e]);
       tubo("Brazo: soporte de la repisa (lado pared)", 300, [x2, yF + e, 250], [e, 300, e]);
@@ -1259,13 +1267,13 @@ const MotorMetal = (() => {
         for (const xc of [A - F + 150, A - 150]) {
           pieza(`Oreja de fijación ${++orejas}`, OREJA, OREJA, 3, MATERIAL_OREJA,
                 [xc - OREJA / 2, yOreja, zMarco - 3], [OREJA, OREJA, 3]);
-          perforaciones.push({ pieza: baseTapaB, x: xc, y: yOreja + OREJA / 2, diametro: 8 });
+          perforaciones.push({ pieza: baseTapaB, x: xc, y: yOreja + OREJA / 2, diametro: AGUJERO_GUIA });
         }
       });
       for (const ox of [x1 + e, x2 - 40]) {
         pieza(`Oreja de fijación ${++orejas}`, OREJA, OREJA, 3, MATERIAL_OREJA,
               [ox, yF + e + 110, 287], [40, 40, 3]);
-        perforaciones.push({ pieza: "Brazo: repisa", x: ox + 20, y: yF + e + 110 + 20, diametro: 8 });
+        perforaciones.push({ pieza: "Brazo: repisa", x: ox + 20, y: yF + e + 110 + 20, diametro: AGUJERO_GUIA });
       }
 
       // 5. Pasacables del brazo
@@ -1319,8 +1327,13 @@ const MotorMetal = (() => {
     if (brazoRec) libre.brazo = B - 2 * v - e - 300;
 
     // Cantidades para comprar: mismos códigos y cuentas que "herrajes" en Python.
-    const compras = { "H-20": barrasNecesarias(largos), "H-21": orejas, "H-22": orejas, "H-23": orejas,
-                      "H-24": brazoRec ? 6 : 4, "H-25": brazoRec ? 8 : 4, "H-26": 1, "H-27": 1 };
+    // Arandelas: una por plaquita. Tornillo largo donde la madera tiene 36 mm, corto en las tablas de 18
+    const patas = brazoRec ? 6 : 4, largos36 = doble ? orejas - (brazoRec ? 2 : 0) : 0;
+    const compras = { "H-20": barrasNecesarias(largos), "H-21": orejas, "H-22": orejas,
+                      "H-24": patas, "H-25": brazoRec ? 8 : 4, "H-26": 1, "H-27": 1, "H-35": patas };
+    if (largos36) compras["H-23"] = largos36;
+    if (orejas - largos36) compras["H-33"] = orejas - largos36;
+    if (brazoRec) compras["H-34"] = 4;
     const grilla = (a, b) => Math.ceil(a / 300) * Math.ceil(b / 300);
     if (doble) compras["H-04"] = grilla(A, P) + (brazoRec ? grilla(B, F) : 0);
     if (pas.cantidad) compras["H-06"] = pas.cantidad + (brazoRec ? 1 : 0);
@@ -1345,7 +1358,7 @@ const MotorMetal = (() => {
       espesorTapa: t,
     };
   }
-  return { despiece, LIMITES, ANCHO_MINIMO_CON_BRAZO, MATERIAL_TUBO, MATERIAL_OREJA, ALTO_NIVELADOR, TUBO };
+  return { despiece, LIMITES, ANCHO_MINIMO_CON_BRAZO, MATERIAL_TUBO, MATERIAL_OREJA, ALTO_NIVELADOR, TAPA_PATA, BASE_TUBO, TUBO };
 })();
 if (typeof module !== "undefined") module.exports = MotorMetal;
 
@@ -1361,7 +1374,7 @@ if (typeof module !== "undefined") module.exports = MotorMetal;
 const EstiloX = (() => {
   "use strict";
   const CPU = { ancho: 285, fondo: 440, alto: 399 };
-  const VUELO = 20, TUBO = 40, ANCHA = 80, FINA = 20, ALTO_PIE = 15, PLANCHA = 3;
+  const VUELO = 20, TUBO = 40, ANCHA = 80, FINA = 20, ALTO_PIE = 18, ALTO_REGULABLE = 15, PLANCHA = 3;
   const ESTANTE = { fondo: 500, z: 140, espesor: 18, hasta: 400 };
   const ELEVADOR = { alto: 120, fondo: 250, largoMax: 1500, espesor: 18, travesano: 60, escuadra: 25 };
   const REPISA = { largo: 1200, fondo: 200, sobreLaTapa: 720 };
@@ -1431,8 +1444,8 @@ const EstiloX = (() => {
         n(pre + "pata de atrás", "metal", [VUELO, yAtras, ALTO_PIE], [TUBO, ancha, altoPata], m);
         n(pre + "barra de arriba", "metal", [VUELO, yAdel, zMarco - ancha], [TUBO, P - 2 * VUELO, ancha], m);
         n(pre + "barra baja", "metal", [VUELO, yAdel + ancha, ALTO_PIE], [TUBO, entre, ancha], m);
-        n(`Pata regulable (costado ${lado}, adelante)`, "goma", [VUELO + 4, yAdel + 4, 0], [32, 32, ALTO_PIE], m);
-        n(`Pata regulable (costado ${lado}, atrás)`, "goma", [VUELO + 4, yAtras + 4, 0], [32, 32, ALTO_PIE], m);
+        n(`Pata regulable (costado ${lado}, adelante)`, "goma", [VUELO + 4, yAdel + 4, 0], [32, 32, ALTO_REGULABLE], m);
+        n(`Pata regulable (costado ${lado}, atrás)`, "goma", [VUELO + 4, yAtras + 4, 0], [32, 32, ALTO_REGULABLE], m);
         const x = lado === "der" ? A - VUELO - FINA / 2 : VUELO + FINA / 2;
         diagonales(pre, (u, z) => [x, u, z], yAdel + ancha, yAtras, ALTO_PIE + ancha, zMarco - ancha, m);
       }
@@ -1454,8 +1467,8 @@ const EstiloX = (() => {
         nueva("Brazo: pata de la punta (der)", "metal", [xb - ancha, yF, ALTO_PIE], [ancha, TUBO, altoPata], m);
         nueva("Brazo: barra ancha de arriba", "metal", [xa, yF, zMarco - ancha], [xb - xa, TUBO, ancha], m);
         nueva("Brazo: barra ancha baja", "metal", [xa + ancha, yF, ALTO_PIE], [dentro, TUBO, ancha], m);
-        nueva("Pata regulable (punta, izquierda)", "goma", [xa + 4, yF + 4, 0], [32, 32, ALTO_PIE], m);
-        nueva("Pata regulable (punta, derecha)", "goma", [xb - 36, yF + 4, 0], [32, 32, ALTO_PIE], m);
+        nueva("Pata regulable (punta, izquierda)", "goma", [xa + 4, yF + 4, 0], [32, 32, ALTO_REGULABLE], m);
+        nueva("Pata regulable (punta, derecha)", "goma", [xb - 36, yF + 4, 0], [32, 32, ALTO_REGULABLE], m);
         const y = yF + FINA / 2;
         diagonales("Brazo: ", (u, z) => [u, y, z], xa + ancha, xb - ancha, ALTO_PIE + ancha, zMarco - ancha, m);
       }
@@ -1500,7 +1513,7 @@ const EstiloX = (() => {
       if (ex.estiloX) n("Estante: barra de afuera", "metal", [x0, yDel + TUBO, z], [TUBO, largoY, TUBO]);
       for (const [sitio, y] of [["adelante", yIni], ["atrás", yFin - TUBO]]) {
         n(`Estante: pata corta de ${sitio}`, "metal", [x1 - TUBO, y, ALTO_PIE], [TUBO, TUBO, z - ALTO_PIE]);
-        n(`Pata regulable (estante, ${sitio})`, "goma", [x1 - TUBO + 4, y + 4, 0], [32, 32, ALTO_PIE]);
+        n(`Pata regulable (estante, ${sitio})`, "goma", [x1 - TUBO + 4, y + 4, 0], [32, 32, ALTO_REGULABLE]);
       }
       // 4 plaquitas como las de la tapa: la tabla se atornilla desde abajo.
       let num = d.piezas.filter(p => /^Oreja/.test(p.nombre)).length;
@@ -1616,7 +1629,7 @@ const Fabricacion = (() => {
   const TUBOS = {
     "40x40": { material: "Tubo de acero 40×40×2 mm", nombre: "40 × 40 × 2 mm", kg: 2.39, codigo: "H-20" },
     "80x40": { material: "Tubo de acero 80×40×2 mm", nombre: "80 × 40 × 2 mm", kg: 3.6, codigo: "T-80" },
-    "20x20": { material: "Tubo de acero 20×20×1,5 mm", nombre: "20 × 20 × 1,5 mm", kg: 0.87, codigo: "T-20" },
+    "20x20": { material: "Tubo de acero 20×20×1,6 mm", nombre: "20 × 20 × 1,6 mm", kg: 0.92, codigo: "T-20" },
   };
   const BARRA = 6000, SIERRA = 3;
   const esTubo = p => p.material.startsWith("Tubo");
@@ -1741,8 +1754,10 @@ const Fabricacion = (() => {
 
     const c = d.compras;
     Object.entries(d.tubos).forEach(([k, t]) => { c[TUBOS[k].codigo] = t.barras; });
-    c["H-21"] = c["H-22"] = c["H-23"] = planchas.length;
-    c["H-24"] = patas.length;
+    c["H-21"] = c["H-22"] = planchas.length;
+    const cortos = planchas.length - (c["H-23"] || 0);
+    if (cortos) c["H-33"] = cortos;
+    c["H-24"] = c["H-35"] = patas.length;
     c["H-25"] = d.puntas.filter(q => q.tipo === "40x40").length;
     const anchos = d.puntas.filter(q => q.tipo === "80x40").length;
     if (anchos) c["T-25"] = anchos;
@@ -1752,7 +1767,7 @@ const Fabricacion = (() => {
     const tabla = d.piezas.find(p => p.nombre === "Estante de la CPU");
     if (tabla) {
       planchas.filter(p => p.estante).forEach(p =>
-        d.perforaciones.push({ pieza: tabla.nombre, x: p.pos[0] + 20, y: p.pos[1] + 20, diametro: 8 }));
+        d.perforaciones.push({ pieza: tabla.nombre, x: p.pos[0] + 20, y: p.pos[1] + 20, diametro: 3 }));
     }
     const tablasExtra = d.piezas.filter(p => p.extra && /^Melamina/.test(p.material));
     if (tablasExtra.length) {
@@ -1782,7 +1797,7 @@ const Fabricacion = (() => {
     const led = d.piezas.find(p => p.material === "Tira LED");
     if (led) {
       const metros = Math.ceil(led.largo / 100) / 10;
-      d.led = { metros, amperios: Math.ceil(metros * 10 * 1.2 / 12 * 2) / 2 };
+      d.led = { metros, amperios: 2 };   // 12 V, hasta 10 W por metro y 1,5 m: fuente de 2 A
       c["L-01"] = metros; c["L-02"] = 1;
     }
     return d;
@@ -2123,7 +2138,9 @@ const Compras = (() => {
     const izq = m + fc * 1.6 + 40, abajo = m + fc * 1.8 + 40;
     const cajaX1 = Math.max(x1 + m, ...puestas.map(q => q[0] + fs)), cajaY0 = Math.min(-y1 - m, ...puestas.map(q => q[1] - fs));
     const cajaY1 = Math.max(-y0 + abajo, ...puestas.map(q => q[1] + fs));
-    return svg([x0 - izq, cajaY0, cajaX1 - x0 + izq, cajaY1 - cajaY0], g, vista.titulo);
+    // Un marco angosto no se estira a todo el ancho: se le da aire a los lados para que sus letras midan como las demás
+    const anchoVb = cajaX1 - x0 + izq, aire = Math.max(0, 2000 - anchoVb) / 2;
+    return svg([x0 - izq - aire, cajaY0, anchoVb + aire * 2, cajaY1 - cajaY0], g, vista.titulo);
   }
 
   // Medidas de un marco (solo tubos y plaquitas de esa parte)
@@ -2135,7 +2152,7 @@ const Compras = (() => {
     // Cada barra acostada que no es del marco de arriba, con la altura de su cara de abajo medida desde la punta
     // de abajo de la pata (el tubo nace sobre la pata regulable)
     const bajos = piezas.filter(p => esTubo(p) && !p.diagonal && p.pos[2] < 500 && p.dim[2] <= Math.max(p.dim[0], p.dim[1]))
-      .map(p => ({ nombre: p.nombre, alto: Math.round(p.pos[2] - motor().ALTO_NIVELADOR) }));
+      .map(p => ({ nombre: p.nombre, alto: Math.round(p.pos[2] - motor().BASE_TUBO) }));
     const trav = piezas.filter(p => esTubo(p) && /travesaño|^Costado .*barra de arriba|barra ancha de arriba/i.test(p.nombre) && !/inferior/i.test(p.nombre));
     const ejeX = trav.every(p => p.dim[1] > p.dim[0]);      // los travesaños corren hacia el fondo: se separan de lado a lado
     const vals = [...new Set(trav.map(p => Math.round(ejeX ? p.pos[0] : p.pos[1])))].sort((a, b) => a - b);
@@ -2298,10 +2315,9 @@ const Compras = (() => {
 
     // ----- 2. Ferretería -----
     const herr = [
-      { id: "her-llave-m6", nombre: "Llave para el tornillo M6", cantidad: 1, unidad: "llave", paraQue: "Para apretar los tornillos que sujetan la tapa.", comoPedirlo: "Lleva un tornillo a la ferretería para que sea la medida justa.", dibujo: ICONOS.llave, codigo: null, piezas: [] },
-      { id: "her-taladro", nombre: "Taladro", cantidad: 1, unidad: "taladro", paraQue: "Para hacer los agujeros chicos de la tapa, donde entran las tuercas.", comoPedirlo: "No hace falta comprarlo: mejor si alguien te lo presta.", dibujo: ICONOS.taladro, codigo: null, piezas: [] },
-      { id: "her-llave-inserto", nombre: "Llave para la tuerca de inserto (hexagonal, tipo Allen)", cantidad: 1, unidad: "llave", paraQue: "Para enroscar en la madera las tuercas que van dentro de la tapa.", comoPedirlo: "Pide que en la ferretería la prueben con la tuerca: tiene que entrar justa.", dibujo: ICONOS.allen, codigo: null, piezas: [] },
-      { id: "her-broca-8", nombre: "Broca de 8 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para hacer los agujeros chicos de la tapa, donde entran las tuercas. Se hacen después, con el marco puesto, no en la maderera.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.broca, codigo: null, piezas: [] },
+      { id: "her-destornillador", nombre: "Destornillador de estrella (o punta para taladro)", cantidad: 1, unidad: "destornillador", paraQue: "Para apretar los tornillos que sujetan la tapa y las tablas.", comoPedirlo: "Pide un destornillador de estrella (PH2); lleva un tornillo para probar que calce.", dibujo: ICONOS.llave, codigo: null, piezas: [] },
+      { id: "her-taladro", nombre: "Taladro", cantidad: 1, unidad: "taladro", paraQue: "Para hacer los agujeros guía de la madera, donde entran los tornillos.", comoPedirlo: "No hace falta comprarlo: mejor si alguien te lo presta.", dibujo: ICONOS.taladro, codigo: null, piezas: [] },
+      { id: "her-broca-3", nombre: "Broca de 3 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para hacer la guía (un agujero fino) antes de meter cada tornillo de la tapa, así la madera no se raja. Se hacen después, con el marco puesto, no en la maderera.", comoPedirlo: "Pide una broca fina de 3 mm para madera. Si alguien te la presta, mejor.", dibujo: ICONOS.broca, codigo: null, piezas: [] },
       { id: "her-lija", nombre: "Lija fina para metal", cantidad: 1, unidad: "hoja", paraQue: "Para pasar por el metal antes de pintar.", comoPedirlo: "Si alguien te la presta, mejor.", dibujo: ICONOS.lija, codigo: null, piezas: [] },
       { id: "her-brocha", nombre: "Brocha", cantidad: 1, unidad: "brocha", paraQue: "Para pintar el marco.", comoPedirlo: "Pide una brocha para esmalte, de unos 5 cm de ancho.", dibujo: ICONOS.brocha, codigo: null, piezas: [] },
       { id: "her-diluyente", nombre: "Diluyente para pintura (aguarrás)", cantidad: 1, unidad: "frasco", paraQue: "Para lavar la brocha entre una capa de pintura y la otra. Si se seca, ya no sirve.", comoPedirlo: "Muestra tu lata de pintura y pide el diluyente que le corresponde.", dibujo: ICONOS.cola, codigo: null, piezas: [] },
@@ -2319,11 +2335,11 @@ const Compras = (() => {
     const patasMain = d.patas ? d.patas.marco : d.piezas.filter(p => /^Pata /.test(p.nombre)).length;
     const patasCorta = d.patas ? d.patas.corta : d.piezas.filter(p => /^Brazo: pata/.test(p.nombre)).length;
     const extrasFerre = sinNulos([
-      R("T-25", { id: "fer-tapon-ancho", nombre: "Tapón plástico de 80 × 40 mm", unidad: "tapones",
+      R("T-25", { id: "fer-tapon-ancho", nombre: "Tapón plástico para tubo de 80 × 40, pared 2 mm", unidad: "tapones",
         paraQue: "Van en las dos puntas de la barra de arriba de cada marco de los costados.",
-        comoPedirlo: "Pide tapones para tubo rectangular de 80 × 40 mm. Si usas el tubo de 40 × 40, no hacen falta: son más tapones de 40 × 40.", dibujo: ICONOS.tapon, piezas: [] }),
-      R("T-22", { id: "fer-tapon-chico", nombre: "Tapón plástico de 20 × 20 mm", unidad: "tapones",
-        paraQue: "Van en las puntas abiertas de las barras delgadas.", comoPedirlo: "Pide tapones para tubo cuadrado de 20 × 20 mm.", dibujo: ICONOS.tapon, piezas: [] }),
+        comoPedirlo: "Pide «80 × 40, pared 2». Si usas el tubo de 40 × 40, no hacen falta: son más tapones de 40 × 40.", dibujo: ICONOS.tapon, piezas: [] }),
+      R("T-22", { id: "fer-tapon-chico", nombre: "Tapón plástico para tubo de 20 × 20, pared 1,6 mm", unidad: "tapones",
+        paraQue: "Van en las puntas abiertas de las barras delgadas.", comoPedirlo: "Pide «20 × 20, pared 1,6».", dibujo: ICONOS.tapon, piezas: [] }),
       R("E-01", { id: "fer-escuadrita", nombre: "Escuadra chica de metal de 25 × 25 mm", unidad: "escuadras",
         paraQue: "Sujetan las tablas del elevador de monitores entre sí. Ningún tornillo atraviesa la cara que se ve.",
         comoPedirlo: "Pide escuadras chicas con 2 agujeros por lado.", dibujo: ICONOS.plaquita, piezas: de(/^Elevador: escuadra/) }),
@@ -2336,11 +2352,11 @@ const Compras = (() => {
         paraQue: "Sostienen la repisa de pared.", comoPedirlo: "Pide escuadras para repisa que aguanten unos 15 kg cada una (supuesto).", dibujo: ICONOS.plaquita, piezas: de(/^Repisa de pared: escuadra/) }),
       R("R-02", { id: "fer-tornillo-escuadra", nombre: "Tornillo para madera de 4 × 16 mm", unidad: "tornillos",
         paraQue: "Unen la repisa a sus escuadras desde abajo, sin atravesarla.", comoPedirlo: "Pide de 16 mm, no más largos.", dibujo: ICONOS.tornillo, piezas: [] }),
-      R("R-03", { id: "fer-tarugo", nombre: "Tarugo (taco) de 8 mm con su tornillo", unidad: "juegos",
-        paraQue: "Sujetan las escuadras a la pared.", comoPedirlo: "Primero mira de qué es tu pared (ladrillo, cemento o panel de yeso): para panel de yeso se usa otro taco.", dibujo: ICONOS.tornillo, piezas: [] }),
+      R("R-03", { id: "fer-tarugo", nombre: "Tarugo (taco) de 8 × 40 mm con su tornillo", unidad: "juegos",
+        paraQue: "Sujetan las escuadras a la pared.", comoPedirlo: "Primero mira de qué es tu pared (ladrillo, cemento, placa de yeso o adobe): para placa de yeso se usa taco mariposa, y en adobe no conviene colgarla.", dibujo: ICONOS.tornillo, piezas: [] }),
       R("L-01", { id: "fer-led", nombre: "Tira de luz LED de 12 voltios, luz cálida", unidad: "metros",
         paraQue: "Alumbra suave la pared de atrás.", comoPedirlo: "Se corta solo en las marcas de la tira. Pide que sea de no más de 10 vatios por metro.", dibujo: ICONOS.regleta, piezas: de(/^Luz LED/) }),
-      d.led ? R("L-02", { id: "fer-led-fuente", nombre: `Fuente de 12 voltios y ${coma(d.led.amperios)} amperios, con interruptor`, unidad: "fuente",
+      d.led ? R("L-02", { id: "fer-led-fuente", nombre: `Fuente de 12 V y ${coma(d.led.amperios)} A, con interruptor`, unidad: "fuente",
         paraQue: "Da corriente a la tira de luz; se enchufa en la regleta.", comoPedirlo: "Muestra la tira y pide la fuente y el conector que le corresponden.", dibujo: ICONOS.regleta, piezas: [] }) : null,
     ]);
     const ferreteria = {
@@ -2349,24 +2365,27 @@ const Compras = (() => {
       frase: "Quiero estos herrajes para un escritorio de metal, con las cantidades de esta hoja.",
       grupos: [
         { renglones: sinNulos([
-          R("H-22", { id: "fer-tuerca", nombre: "Tuerca de inserto M6 para madera", unidad: "tuercas",
-            paraQue: "Se mete en la tapa, desde abajo, en un agujero de 8 mm. Ahí se atornilla la plaquita que sujeta la tapa.",
-            comoPedirlo: "Pide tuercas de inserto para madera, rosca M6 de 13 mm.", dibujo: ICONOS.tuerca, piezas: [] }),
-          R("H-23", { id: "fer-tornillo-m6", nombre: "Tornillo M6 × 16 con arandela", unidad: "tornillos",
-            paraQue: "Entra por la plaquita del marco y se enrosca en la tuerca de la tapa. Así la tapa queda sujeta.",
-            comoPedirlo: "Pide tornillos M6 de 16 mm con arandela.", dibujo: ICONOS.tornillo, piezas: [] }),
-          R("H-24", { id: "fer-pata", nombre: "Pata regulable M8 con base", unidad: "patas",
-            paraQue: `Son las patas que se ajustan para que el escritorio no baile. Van una en la punta de abajo de cada pata del marco: ${patasMain} del escritorio${cortaSi ? ` y ${patasCorta} de la parte corta` : ""}.`,
-            comoPedirlo: "Llévaselo al soldador: la base con tuerca se suelda al tubo.", dibujo: ICONOS.pata, piezas: [] }),
-          R("H-25", { id: "fer-tapon", nombre: "Tapón plástico de 40 × 40 mm", unidad: "tapones",
+          R("H-22", { id: "fer-arandela", nombre: "Arandela para tornillo de 5 mm", unidad: "arandelas",
+            paraQue: "Va una en cada tornillo, debajo de la cabeza: reparte la fuerza contra la plaquita de metal para que no se hunda.",
+            comoPedirlo: "Pide arandelas planas para tornillo de 5 mm (una por cada plaquita).", dibujo: ICONOS.tuerca, piezas: [] }),
+          R("H-23", { id: "fer-tornillo-30", nombre: "Tornillo para aglomerado de 5 × 30 mm", unidad: "tornillos",
+            paraQue: "Entra desde abajo por la plaquita y la arandela, y sujeta la tapa doble de 36 mm (entra 26 mm en la madera, no atraviesa la tapa).",
+            comoPedirlo: "Pide tornillos para aglomerado de 5 × 30 mm, cabeza de estrella.", dibujo: ICONOS.tornillo, piezas: [] }),
+          R("H-33", { id: "fer-tornillo-16", nombre: "Tornillo para aglomerado de 5 × 16 mm", unidad: "tornillos",
+            paraQue: "Entra desde abajo por la plaquita y la arandela, y sujeta las tablas de 18 mm (entra 12 mm en la madera, no asoma arriba).",
+            comoPedirlo: "Pide tornillos para aglomerado de 5 × 16 mm, cabeza de estrella.", dibujo: ICONOS.tornillo, piezas: [] }),
+          R("H-24", { id: "fer-pata", nombre: "Pata regulable M8", unidad: "patas",
+            paraQue: `Son las patas que se ajustan para que el escritorio no baile. Se enroscan en la tuerca M8 de la tapa de pata: ${patasMain} del escritorio${cortaSi ? ` y ${patasCorta} de la parte corta` : ""}.`,
+            comoPedirlo: "Pide patas regulables con rosca M8 (el soldador ya suelda la tuerca en la tapa de cada pata).", dibujo: ICONOS.pata, piezas: [] }),
+          R("H-25", { id: "fer-tapon", nombre: "Tapón plástico para tubo de 40 × 40, pared 2 mm", unidad: "tapones",
             paraQue: `Van en las puntas abiertas de las barras${cortaSi ? ", también en los soportes de la repisa" : ""}${d.extras && d.extras.estante ? " y en el marco del estante" : ""}, para que no entre polvo ni humedad.`,
-            comoPedirlo: "Pide tapones para tubo cuadrado de 40 × 40 mm.", dibujo: ICONOS.tapon, piezas: [] }),
+            comoPedirlo: "Pide por la medida de afuera y la pared del tubo: «40 × 40, pared 2».", dibujo: ICONOS.tapon, piezas: [] }),
           R("H-26", { id: "fer-pintura", nombre: `Pintura para metal: anticorrosiva y de esmalte, color ${metal}`, unidad: "juego",
             paraQue: `Pinta el marco y las patas. La pintura anticorrosiva protege el metal y el esmalte le da color: ${metal}.`,
-            comoPedirlo: "Pide una base anticorrosiva y un esmalte del mismo color.", dibujo: ICONOS.pintura, piezas: [] }),
-          cortaSi ? R("H-28", { id: "fer-perno", nombre: "Perno M8 × 100 con 2 arandelas anchas y tuerca de seguridad", unidad: "pernos",
-            paraQue: "Une la parte corta con el escritorio. Entra por el agujero de cada tubo. La tuerca de seguridad no se afloja sola.",
-            comoPedirlo: "Pide pernos M8 de 100 mm con arandelas anchas y tuerca de seguridad.", dibujo: ICONOS.perno, piezas: [] }) : null,
+            comoPedirlo: "Pide pintura anticorrosiva (alcanza para 2 o 3 manos) y esmalte sintético del color (para 2 manos).", dibujo: ICONOS.pintura, piezas: [] }),
+          cortaSi ? R("H-28", { id: "fer-perno", nombre: "Perno M8 × 100 con 2 arandelas anchas y tuerca autofrenante", unidad: "pernos",
+            paraQue: "Une la parte corta con el escritorio. Entra por el casquillo de cada tubo. La tuerca autofrenante (con un anillo de plástico) no se afloja sola.",
+            comoPedirlo: "Pide pernos M8 de 100 mm con arandelas anchas y tuerca autofrenante.", dibujo: ICONOS.perno, piezas: [] }) : null,
           R("H-06", { id: "fer-tapa-cables", nombre: "Tapa plástica para el agujero de los cables", unidad: "tapas",
             paraQue: "Es un aro con tapita: cubre el borde del agujero y la tapita deja pasar los cables. Va en el agujero de la tapa.",
             comoPedirlo: `Pide el tamaño del agujero: un aro con tapita para ${cmCm(receta.pasacables.diametro)} de diámetro.`, dibujo: ICONOS.tapon, piezas: [] }),
@@ -2387,20 +2406,26 @@ const Compras = (() => {
     };
 
     // ----- 3. Soldador -----
+    const porSeccion = {};
+    d.piezas.filter(p => esTubo(p) && !p.diagonal && /[Pp]ata/.test(p.nombre)).forEach(p => {
+      const s = p.dim.filter((_, i) => i !== 2).sort((a, b) => b - a).join(" × ");
+      porSeccion[s] = (porSeccion[s] || 0) + 1;
+    });
+    const medidasPata = Object.entries(porSeccion).map(([s, n]) => `${n} de ${s} mm`).join(" y ");
     const sold = sinNulos([
       R("H-20", { id: "sol-barras", nombre: "Barra de tubo de acero de 40 × 40 × 2 mm, de 6 metros", unidad: "barras",
         paraQue: `Con estas barras salen todos los tubos de 40 × 40 de la tabla de tubos. En total son ${coma(d.tubos ? d.tubos["40x40"].metros : d.metrosTubo)} metros de tubo, con los cortes ya contados.`,
-        comoPedirlo: "Pide barras enteras de 6 metros. El soldador las corta en los largos de la tabla.", dibujo: ICONOS.barra,
+        comoPedirlo: "Pide «tubo negro estructural» de 40 × 40 × 2 mm, barras enteras de 6 metros.", dibujo: ICONOS.barra,
         piezas: [] }),
       conX ? R("T-80", { id: "sol-barras-anchas", nombre: "Barra de tubo de acero de 80 × 40 × 2 mm, de 6 metros", unidad: "barras",
         paraQue: `Para los marcos de los costados, con la cara de 8 cm a la vista. Son ${coma(d.tubos["80x40"].metros)} metros.`,
-        comoPedirlo: "La pared de 2 mm está por confirmar con el soldador. Si no se consigue este tubo, usa la lista «Si no hay tubo de 80 × 40».", dibujo: ICONOS.barra, piezas: [] }) : null,
-      conX ? R("T-20", { id: "sol-barras-finas", nombre: "Barra de tubo de acero de 20 × 20 × 1,5 mm, de 6 metros", unidad: "barras",
+        comoPedirlo: "Pide «tubo negro estructural» de 80 × 40 × 2 mm. Si no hay, usa la lista «Si no hay tubo de 80 × 40».", dibujo: ICONOS.barra, piezas: [] }) : null,
+      conX ? R("T-20", { id: "sol-barras-finas", nombre: "Barra de tubo de acero de 20 × 20 × 1,6 mm, de 6 metros", unidad: "barras",
         paraQue: `Para las X y el marco de la malla. Son ${coma(d.tubos["20x20"].metros)} metros.`,
-        comoPedirlo: "El grueso de 1,5 mm está por confirmar con el soldador.", dibujo: ICONOS.barra, piezas: [] }) : null,
+        comoPedirlo: "Pide «tubo negro estructural» de 20 × 20 × 1,6 mm.", dibujo: ICONOS.barra, piezas: [] }) : null,
       R("M-01", { id: "sol-malla", nombre: d.malla ? `Malla de metal con rombos: una tira de al menos ${cmTxt(d.malla.largo)} × ${cmTxt(d.malla.alto)} cm` : "", unidad: "metros de largo",
         paraQue: d.malla ? `Tapa los cables por detrás. Se corta en ${d.malla.partes.length} partes de ${cmTxt(d.malla.partes[0].largo)} × ${cmTxt(d.malla.partes[0].alto)} cm (déjale 1 cm más por lado para soldarla).` : "",
-        comoPedirlo: "Pide malla expandida (de rombos) delgada. Que el soldador confirme cuál consigue.", dibujo: ICONOS.aglomerado, piezas: de(/^Malla de rombos/) }),
+        comoPedirlo: "Pide malla expandida (de rombos): usa la que haya de unos 1,5 mm de grueso.", dibujo: ICONOS.aglomerado, piezas: de(/^Malla de rombos/) }),
       R("P-01", { id: "sol-pestanas", nombre: "Pestaña de planchuela de 40 × 3 mm con un agujero de 5 mm", unidad: "pestañas",
         paraQue: "Se sueldan al marco de la malla: por ellas se atornilla al escritorio.",
         comoPedirlo: "Las hace el soldador con la misma planchuela de las plaquitas.", dibujo: ICONOS.plaquita, piezas: de(/^Malla: pestaña/) }),
@@ -2408,6 +2433,12 @@ const Compras = (() => {
         paraQue: "Se suelda al marco. Por su agujero entra el tornillo que sujeta la tapa.",
         comoPedirlo: "Pide plaquitas ya cortadas y con el agujero hecho; el soldador las suelda.", dibujo: ICONOS.plaquita,
         piezas: orejas.map(p => p.nombre) }),
+      R("H-34", { id: "sol-casquillos", nombre: "Casquillo: tubito de acero de 9 mm por dentro y 40 mm de largo", unidad: "casquillos",
+        paraQue: "Van soldados dentro de los tubos, donde pasan los pernos: así el perno aprieta sin aplastar el tubo.",
+        comoPedirlo: "Los corta el soldador de un tubo o caño que tenga 9 mm por dentro.", dibujo: ICONOS.soldadura, piezas: [] }),
+      R("H-35", { id: "sol-tapas-pata", nombre: "Tapa de pata: planchuela de 3 mm con tuerca M8 soldada por dentro", unidad: "tapas",
+        paraQue: `Cierra la punta de abajo de cada pata y recibe la pata regulable. ${medidasPata}.`,
+        comoPedirlo: "Las hace el soldador: planchuela del tamaño del tubo, agujero al centro y la tuerca soldada por la cara de adentro.", dibujo: ICONOS.plaquita, piezas: [] }),
       R("H-27", { id: "sol-trabajo", nombre: "Trabajo de soldadura y armado del marco", unidad: "trabajo",
         paraQue: "Cortar, soldar, lijar y dejar el marco a escuadra (con los ángulos rectos). Se dice que está a escuadra cuando las esquinas son de 90 grados.",
         comoPedirlo: "Pregunta cuánto cobra por el trabajo completo con esta hoja. Pon el precio en la línea.", dibujo: ICONOS.soldadura,
@@ -2478,7 +2509,7 @@ const Compras = (() => {
       return {
         titulo,
         medidas: [
-          `Ancho ${mmTxt(m.ancho)}, fondo ${mmTxt(m.fondo)}, alto ${mmTxt(m.alto)}. El alto es sin la pata regulable: se mide desde la punta de abajo del tubo de la pata.`,
+          `Ancho ${mmTxt(m.ancho)}, fondo ${mmTxt(m.fondo)}, alto ${mmTxt(m.alto)}. El alto es sin la pata regulable: se mide desde la punta de abajo del tubo de la pata, sin su tapa de planchuela.`,
           ...bajasTxt(m.bajos),
           huecosTxt(m.huecos),
         ],
@@ -2510,8 +2541,12 @@ const Compras = (() => {
       d.extras && d.extras.estante ? "La cara de arriba de las barras del estante, donde apoya la tabla." : null,
       marcoMalla.length ? "La cara de atrás de la barra baja y de las patas, donde se apoyan las pestañas de la malla." : null,
     ]);
+    const estanteAlto = () => {
+      const b = d.piezas.find(p => p.nombre === "Estante: barra de adelante");
+      return Math.round(b.pos[2] + b.dim[2] - motor().BASE_TUBO);
+    };
     const estanteTxt = d.extras && d.extras.estante ? [
-      "El estante tiene marco propio: la barra de adelante y la de atrás se sueldan a las dos patas del costado, con la cara de arriba a 13 cm del piso sin la pata regulable.",
+      `El estante tiene marco propio: la barra de adelante y la de atrás se sueldan a las dos patas del costado, con la cara de arriba a ${cmTxt(estanteAlto())} cm de la punta de abajo de la pata.`,
       "El lado de adentro apoya en 2 patas cortas, con su base para pata regulable, igual que las otras.",
       `Sus 4 plaquitas van al ras de arriba: 2 en ${conX ? "la barra de afuera" : "la barra baja del costado"} y 2 en la barra de adentro, mirándose.`,
     ] : [];
@@ -2545,6 +2580,18 @@ const Compras = (() => {
           cabeza: ["Tubo", "Cuántos", "Dónde van"],
           filas: tubos(d).map(g => [`${g.letra}: ${mmTxt(g.largo)}${conX ? `, de ${g.tipo.replace("x", " × ")}` : ""}`, String(g.cantidad), g.donde.join("; ")]) },
         { tipo: "lista", id: "cortes-tubo", titulo: "Cómo se cortan", items: notasCorte },
+        { tipo: "lista", id: "como", titulo: "Cómo hacerlo", items: sinNulos([
+          "Soldadura: MIG con alambre de 0,8 (" + (conX ? "tubo de 1,6 mm: 70 a 90 A; " : "") + "tubo de 2 mm: 90 a 110 A), o electrodo 6013 (de 2,0 mm a 55-70 A; de 2,5 mm a 70-90 A).",
+          "Arma cada marco plano sobre una superficie pareja y puntea TODO antes de soldar corrido.",
+          "Mide las dos diagonales: pueden diferir hasta 3 mm.",
+          "Suelda cordones cortos, alternando esquinas, para que no se tuerza. Vuelve a medir las diagonales.",
+          "Rellena las canaletas entre tubos y rebaja con el disco solo el cordón, no la pared del tubo.",
+          conX ? "X: preséntalas sobre el marco ya soldado, córtalas largas y ajústalas una por una." : null,
+          marcoMalla.length ? "Malla: usa la que haya de unos 1,5 mm. Puntos en el nudo del rombo cada 10 a 15 cm, con el arco hacia el tubo. Prueba antes en un retazo." : null,
+          cortaSi ? "Casquillos: agujerea los dos tubos de cada unión al diámetro de afuera del casquillo, pásalo de lado a lado (40 mm) y suéldalo en las dos caras, al ras." : null,
+          `Patas: suelda la tuerca M8 por dentro de cada tapa de planchuela y la tapa en la punta de abajo del tubo. El tubo de la pata ya viene 3 mm más corto en la tabla. Van ${medidasPata}.`,
+          "Si harías algo distinto, dímelo antes de empezar.",
+        ]) },
         { tipo: "marcos", id: "marcos", titulo: "Dibujos del marco", marcos },
         estanteTxt.length ? { tipo: "lista", id: "estante", titulo: "Marco del estante de la CPU", items: estanteTxt } : null,
         { tipo: "lista", id: "lijar", titulo: "Dónde lijar plano", items: lijar },
@@ -2559,11 +2606,11 @@ const Compras = (() => {
           medidas: [`Largo ${mmTxt(bandeja.dim[0])}. Desde adelante hacia atrás: labio de 40 hacia arriba, fondo de 150, pared de 80 hacia arriba, pestaña de 40 hacia atrás. En total son 310 mm de chapa.`,
             "La pestaña se atornilla debajo del tubo largo de arriba de atrás, con 4 tornillos (los de la ferretería)."],
           svg: svgBandeja() } : null,
-        { tipo: "lista", id: "base", titulo: "Bases de las patas",
-          items: [`Base con tuerca M8 soldada en la punta de abajo de cada pata (${patasMain + patasCorta} en total). El color para pintar es el del metal elegido: ${metal}.`] },
+        { tipo: "lista", id: "base", titulo: "Tapas de las patas",
+          items: [`Tapa de planchuela de 3 mm con tuerca M8 soldada por dentro en la punta de abajo de cada pata (${patasMain + patasCorta} en total). El color para pintar es el del metal elegido: ${metal}.`] },
         { tipo: "lista", id: "comprobar", titulo: "Antes de pagar, comprueba", items: sinNulos([
           "Las patas apoyan todas a la vez en piso parejo.",
-          "Las dos diagonales de arriba miden igual (diferencia de hasta 2 mm).",
+          "Las dos diagonales de arriba miden igual (diferencia de hasta 3 mm).",
           "La tapa apoya pareja sobre las plaquitas.",
           cortaSi ? "Los dos pernos entran sin forzar." : null,
         ]) },
@@ -2753,7 +2800,11 @@ const Armado = (() => {
   const fab = () => (typeof Fabricacion !== "undefined" ? Fabricacion : require("./fabricacion.js"));
 
   // Datos de los herrajes y herramientas (no salen del despiece)
-  const HONDO_TUERCA = 14, BROCA_AGRANDAR = 10, LARGO_PERNO = 100, LLAVE = 13, CABLE_M = 3, TOLERANCIA = 2;
+  const BROCA_AGRANDAR = 10, LARGO_PERNO = 100, LLAVE = 13, CABLE_M = 3, TOLERANCIA = 3;
+  const PLAQUITA = 3, ARANDELA = 1;                        // mm que el tornillo atraviesa antes de la madera
+  const hondoGuia = esp => (esp >= 36 ? 25 : 12);
+  const largoTornillo = esp => (esp >= 36 ? 30 : 16);
+  const codTornillo = esp => (esp >= 36 ? "H-23" : "H-33");
 
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const coma = x => String(x).replace(".", ",");
@@ -3002,74 +3053,81 @@ const Armado = (() => {
   const forma = (clase, ...p) => `<polygon class="${clase}" points="${p.map(num).join(" ")}"/>`;
   const txt = (x, y, t, ancla) => `<text class="det-txt" x="${num(x)}" y="${num(y)}" font-size="14" text-anchor="${ancla || "start"}">${esc(t)}</text>`;
 
-  function detalleTuerca(espesorTapa) {
-    const queda = espesorTapa - HONDO_TUERCA;
-    const e = 4, t = espesorTapa * e, y = 70, hondo = HONDO_TUERCA * e, ancho = 8 * e;
+  function detalleGuia(espesor) {
+    const hg = hondoGuia(espesor), queda = espesor - hg;
+    const e = 4, t = espesor * e, y = 70, hondo = hg * e, ancho = 3 * e;
     const x = 110, bx = 245, punta = y + hondo;      // la broca se dibuja metida la misma medida
-    let dientes = "";
-    for (let k = 8; k < hondo - 6; k += 10) {
-      dientes += linea(x - ancho / 2, y + k, x - ancho / 2 + 7, y + k + 4) + linea(x + ancho / 2, y + k, x + ancho / 2 - 7, y + k + 4);
-    }
-    return hoja(360, y + t + 56, "Corte de la tapa con la tuerca y la broca marcada con cinta",
+    return hoja(360, y + t + 56, "Corte de la tabla con la guía de 3 mm y la broca marcada con cinta",
       rect(20, y, 180, t, "iso-arriba") +
-      rect(x - ancho / 2, y, ancho, hondo, "iso-costado") + rect(x - ancho / 4, y, ancho / 2, hondo, "iso-arriba") + dientes +
-      linea(x, y - 2, x, y - 24) + txt(x, y - 30, "tuerca al ras", "middle") +
-      txt(x, y + t + 24, "tabla boca abajo", "middle") + txt(x, y + t + 44, queda < 8 ? `debajo quedan solo ${queda} mm` : "el agujero no la atraviesa", "middle") +
-      rect(bx - ancho / 2, 20, ancho, punta - 34, "iso-frente") +
-      forma("iso-frente", bx - ancho / 2, punta - 14, bx + ancho / 2, punta - 14, bx, punta) +
-      linea(bx - 16, 40, bx + 16, 56) + linea(bx - 16, 56, bx + 16, 72) +
-      rect(bx - ancho / 2 - 4, y - 16, ancho + 8, 16, "iso-costado") +
-      linea(x + ancho / 2 + 4, y, bx - ancho, y) +
+      rect(x - ancho / 2, y, ancho, hondo, "iso-costado") +
+      linea(x, y - 2, x, y - 24) + txt(x, y - 30, "guía de 3 mm", "middle") +
+      txt(x, y + t + 24, "tabla boca abajo", "middle") + txt(x, y + t + 44, `debajo quedan ${queda} mm`, "middle") +
+      rect(bx - ancho / 2, 20, ancho, punta - 26, "iso-frente") +
+      forma("iso-frente", bx - ancho / 2, punta - 6, bx + ancho / 2, punta - 6, bx, punta) +
+      linea(bx - 6, 30, bx + 6, 42) + linea(bx - 6, 42, bx + 6, 54) +
+      rect(bx - ancho / 2 - 6, y - 16, ancho + 12, 16, "iso-costado") +
+      linea(x + ancho / 2 + 4, y, bx - ancho - 6, y) +
       txt(bx + 28, 34, "broca") + txt(bx + 28, y - 4, "cinta:") + txt(bx + 28, y + 13, "hasta aquí") +
-      linea(bx + 24, y, bx + 24, punta) + linea(bx + 18, y, bx + 30, y) + linea(bx + 4, punta, bx + 30, punta) +
-      txt(bx + 30, punta - 16, `${cmTxt(HONDO_TUERCA)} cm`));
+      linea(bx + 24, y + 18, bx + 24, punta) + linea(bx + 18, punta, bx + 30, punta) + linea(bx + 4, punta, bx + 18, punta) +
+      txt(bx + 30, punta - 8, `${cmTxt(hg)} cm`));
   }
 
-  function detalleTapa(nombre = "tapa") {
-    const e = 4, y = 50, t = 18 * e, p = 3 * e, yP = y + t, tubo = 40 * e, xT = 30, xP = xT + tubo, x = xP + 20 * e;
-    const hondo = HONDO_TUERCA * e, yArandela = yP + p, yCabeza = yArandela + 6;
-    return hoja(360, yP + tubo + 24, "Corte de la tapa, la tuerca, la plaquita y el tornillo desde abajo",
+  function detalleTapa(nombre = "tapa", espesor = 36) {
+    const e = 4, y = 50, t = espesor * e, p = PLAQUITA * e, yP = y + t, tubo = 40 * e, xT = 30, xP = xT + tubo, x = xP + 20 * e;
+    const entra = largoTornillo(espesor) - PLAQUITA - ARANDELA;
+    const yArandela = yP + p, yCabeza = yArandela + ARANDELA * e, punta = yP - entra * e;
+    let rosca = "";
+    for (let k = punta + 14; k < yP - 3; k += 9) rosca += linea(x - 12, k + 4, x + 12, k - 4);
+    return hoja(360, yP + tubo + 24, "Corte de la tabla, la plaquita, la arandela y el tornillo para aglomerado desde abajo",
       rect(20, y, 320, t, "iso-arriba") +
-      rect(x - 16, yP - hondo, 32, hondo, "iso-costado") +
       rect(xT, yP, tubo, tubo, "iso-frente") + rect(xT + 8, yP + 8, tubo - 16, tubo - 16, "iso-arriba") +
       rect(xP, yP, x - 14 - xP, p, "iso-costado") + rect(x + 14, yP, xP + tubo - x - 14, p, "iso-costado") +
-      rect(x - 24, yArandela, 48, 6, "iso-frente") +
-      rect(x - 10, yArandela - 16 * e + 6, 20, 16 * e - 6, "iso-frente") +
-      rect(x - 22, yCabeza, 44, 18, "iso-costado") +
-      linea(x, yCabeza + 62, x, yCabeza + 26) + linea(x - 7, yCabeza + 36, x, yCabeza + 26, x + 7, yCabeza + 36) +
-      txt(24, 30, nombre) + txt(354, 30, "tuerca", "end") + linea(302, 30, x + 12, yP - hondo + 8) +
+      forma("iso-frente", x, punta, x + 8, punta + 14, x + 8, yArandela, x - 8, yArandela, x - 8, punta + 14) + rosca +
+      rect(x - 24, yArandela, 48, ARANDELA * e, "iso-frente") +
+      rect(x - 20, yCabeza, 40, 16, "iso-costado") + linea(x - 6, yCabeza + 8, x + 6, yCabeza + 8) + linea(x, yCabeza + 3, x, yCabeza + 13) +
+      linea(x - 30, punta, x - 30, yP) + linea(x - 36, punta, x - 24, punta) + linea(x - 36, yP, x - 24, yP) +
+      txt(x - 40, yP - entra * e / 2 + 5, `entra ${entra} mm`, "end") +
+      linea(x, yCabeza + 62, x, yCabeza + 24) + linea(x - 7, yCabeza + 34, x, yCabeza + 24, x + 7, yCabeza + 34) +
+      txt(24, 30, nombre) +
       txt(xT + tubo / 2, yP + tubo / 2 + 5, "tubo", "middle") +
-      txt(354, yP + 42, "plaquita", "end") + linea(332, yP + 28, xP + tubo - 8, yP + p) +
-      txt(354, yP + 70, "arandela", "end") + linea(304, yP + 56, x + 24, yArandela + 3) +
+      txt(354, yP + 46, "plaquita", "end") + linea(332, yP + 32, xP + tubo - 8, yP + p) +
+      txt(354, yP + 72, "arandela", "end") + linea(304, yP + 58, x + 24, yArandela + 3) +
       txt(354, yP + tubo - 42, "tornillo:", "end") + txt(354, yP + tubo - 22, "entra desde abajo", "end"));
   }
 
   function detallePerno() {
     const e = 2.6, t = 40 * e, y = 70, x1 = 180 - t, x2 = 180, yc = y + t / 2, inicio = x1 - 4;
     const tubo = x => rect(x, y, t, t, "iso-frente") + rect(x + 6, y + 6, t - 12, t - 12, "iso-arriba");
-    return hoja(360, y + t + 70, "Corte de los dos tubos unidos con el perno",
-      tubo(x1) + tubo(x2) +
-      rect(inicio, yc - 8, LARGO_PERNO * e, 16, "iso-costado") +
+    // El casquillo cortado se raya, como en un plano, para no confundirlo con el perno
+    const rayas = (x, yR) => Array.from({ length: Math.floor((t - 8) / 9) + 1 }, (_, i) => linea(x + i * 9, yR + 8, x + i * 9 + 8, yR)).join("");
+    const casquillo = x => [yc - 16, yc + 8].map(yR => rect(x, yR, t, 8, "iso-costado") + rayas(x, yR)).join("");
+    return hoja(360, y + t + 94, "Corte de los dos tubos unidos con el perno y un casquillo dentro de cada uno",
+      tubo(x1) + tubo(x2) + casquillo(x1) + casquillo(x2) +
+      rect(inicio, yc - 8, LARGO_PERNO * e, 16, "iso-frente") +
       rect(x1 - 6, yc - 22, 6, 44, "iso-frente") + rect(x1 - 20, yc - 18, 14, 36, "iso-costado") +
       rect(x2 + t, yc - 22, 6, 44, "iso-frente") + rect(x2 + t + 6, yc - 18, 18, 36, "iso-costado") +
       txt(8, 22, "tubo del escritorio") + linea(70, 28, x1 + 30, y) +
       txt(352, 46, "tubo de la parte corta", "end") + linea(300, 52, x2 + t - 30, y) +
-      txt(180, y + t + 30, "perno", "middle") + linea(180, y + t + 16, 180, yc + 8) +
-      txt(8, y + t + 56, "arandela") + linea(36, y + t + 42, x1 - 3, yc + 22) +
-      txt(352, y + t + 56, "tuerca", "end") + linea(326, y + t + 42, x2 + t + 15, yc + 18));
+      txt(180, y + t + 28, "perno", "middle") + linea(180, y + t + 14, 180, yc + 8) +
+      txt(8, y + t + 54, "arandela ancha") + linea(46, y + t + 40, x1 - 3, yc + 22) +
+      txt(352, y + t + 54, "tuerca autofrenante", "end") + linea(326, y + t + 40, x2 + t + 15, yc + 18) +
+      txt(180, y + t + 82, "casquillo dentro del tubo", "middle") + linea(226, y + t + 68, x2 + t / 2 + 6, yc + 16));
   }
 
   function detallePata() {
     const alto = motor().ALTO_NIVELADOR * 6, t = 120, x = 90, cx = x + t / 2;
-    const yB = 150, piso = yB + alto, yDisco = piso - 22;
+    const yB = 150, piso = yB + alto, yDisco = piso - 22, yTapa = yB - motor().TAPA_PATA * 4;
     let rosca = "";
-    for (let y = yB + 8; y < yDisco; y += 8) rosca += linea(cx - 12, y + 3, cx + 12, y - 3);
-    return hoja(360, piso + 40, "Punta de abajo de la pata con la pata regulable",
-      rect(x, 30, t, yB - 42, "iso-frente") + rect(x, yB - 12, t, 12, "iso-costado") +
-      rect(cx - 12, yB, 24, yDisco - yB, "iso-arriba") + rosca +
+    for (let y = yTapa - 4; y < yDisco - 4; y += 8) rosca += linea(cx - 12, y + 3, cx + 12, y - 3);
+    return hoja(360, piso + 40, "Punta de abajo de la pata con su tapa, la tuerca soldada y la pata regulable",
+      rect(x, 30, t, yTapa - 30, "iso-frente") + rect(x, yTapa, t, yB - yTapa, "iso-costado") +
+      rect(cx - 12, yTapa - 14, 24, yDisco - yTapa + 14, "iso-arriba") + rosca +
+      rect(cx - 30, yTapa - 14, 18, 14, "iso-costado") + rect(cx + 12, yTapa - 14, 18, 14, "iso-costado") +
       rect(cx - 36, yDisco, 72, 22, "iso-costado") +
       linea(20, piso, 340, piso) + txt(cx, piso + 28, "piso", "middle") +
       txt(cx, 20, "tubo de la pata", "middle") +
+      txt(272, 92, "tuerca") + txt(272, 110, "soldada") + linea(268, 100, cx + 26, yTapa - 9) +
+      txt(272, 140, "tapa 3 mm") + linea(268, 137, x + t - 8, yTapa + 6) +
       linea(x + t + 6, yB, 270, yB) + linea(258, yB, 258, piso) +
       linea(252, yB + 9, 258, yB, 264, yB + 9) + linea(252, piso - 9, 258, piso, 264, piso - 9) +
       txt(272, yB + alto / 2 + 5, `${cmTxt(motor().ALTO_NIVELADOR)} cm`) +
@@ -3136,8 +3194,8 @@ const Armado = (() => {
     const bandeja = d.piezas.filter(p => /^Bandeja/.test(p.nombre));
     const marco = tubos.concat(plaquitas, bandeja).filter(p => !deCorta(p));
     const marcoCorto = tubos.concat(plaquitas).filter(deCorta);
-    const tuercas = d.perforaciones.filter(h => h.diametro === 8);
-    const enTablas = l => tuercas.filter(h => l.some(p => p.nombre === h.pieza));
+    const guias = d.perforaciones.filter(h => h.diametro === 3);
+    const enTablas = l => guias.filter(h => l.some(p => p.nombre === h.pieza));
     return {
       corta, tubos, plaquitas, tablas, repisa, tapa, tapaCorta, bandeja, marco, marcoCorto,
       hTapa: enTablas(tapa), hCorta: enTablas(tapaCorta), hRepisa: enTablas(repisa),
@@ -3165,7 +3223,7 @@ const Armado = (() => {
     const patasMarco = q.patas.filter(p => !/^Brazo/.test(p.nombre));
     const vuelo = Math.min(...patasMarco.map(p => p.pos[0])) - tablaV.pos[0];
     const zMarco = tablaV.pos[2] + tablaV.dim[2] - d.espesorTapa;
-    const hondo = cmTxt(HONDO_TUERCA), nivel = cmTxt(motor().ALTO_NIVELADOR);
+    const hondo = cmTxt(hondoGuia(d.espesorTapa)), nivel = cmTxt(motor().ALTO_NIVELADOR);
     const broca = q.hTapa[0].diametro;
 
     const hoyos = q.cables.map(h => ({ x: h.x, y: h.y, r: h.diametro / 2, en: nombres(q.tapa.concat(q.tapaCorta).filter(p => h.x > p.pos[0] && h.x < p.pos[0] + p.dim[0] && h.y > p.pos[1] && h.y < p.pos[1] + p.dim[1])) }));
@@ -3265,7 +3323,7 @@ const Armado = (() => {
         `Cuenta las plaquitas (cuadraditos de metal con un agujero): son ${H["H-21"]}.`,
         "Pasa la mano con cuidado por las soldaduras: deben estar lisas.",
         conBandeja && `La bandeja de los cables viene atornillada debajo de la barra de atrás con ${tornillosBandeja} tornillos.`,
-        "Debajo de cada pata hay una base con rosca, donde entra la pata regulable.",
+        "Debajo de cada pata hay una tapa de metal con una tuerca soldada: ahí entra la pata regulable.",
         L && "La parte corta tiene solo 2 patas y no se para sola: que alguien la sostenga.",
       ],
       queda: `No baila, las dos diagonales iguales (hasta ${TOLERANCIA} mm), nada filoso.`,
@@ -3279,15 +3337,16 @@ const Armado = (() => {
     // P4
     if (L) preparar.push(paso({
       id: "prueba-union", titulo: "Prueba que las dos partes se unan", ayuda: true,
-      agarra: [ag("Los dos marcos"), ag("Pernos largos (tornillos que atraviesan los dos tubos)", H["H-28"]), ag("Sus arandelas y tuercas")],
+      agarra: [ag("Los dos marcos"), ag("Pernos largos (tornillos que atraviesan los dos tubos)", H["H-28"]), ag("Sus arandelas anchas y tuercas autofrenantes")],
       donde: `La punta de la parte corta que no tiene patas se pega a la barra de adelante del escritorio, del lado ${ladoTxt}.`,
       como: ["Una persona sostiene la parte corta pegada al escritorio, a la misma altura.",
         "La otra pasa cada perno por los dos tubos, con la mano.",
+        "Mira dentro de cada agujero: hay un casquillo (tubito soldado) que no deja que el tubo se aplaste al apretar.",
         "Mira que arriba los dos marcos queden a la misma altura.",
         "Saca los pernos y guárdalos."],
       queda: "Los pernos entran sin golpearlos.",
       mal: [si("un perno no entra", `que el soldador agrande ese agujero a ${BROCA_AGRANDAR} mm; no lo fuerces a golpes.`)],
-      piezas: nombres(marcos),
+      piezas: nombres(marcos), usa: { "H-34": H["H-34"] },
       dibujos: [dib("Dónde van los pernos", dibujo(marcos, { resaltar: nombres(q.marcoCorto), guia: true, puntos: puntosUnion(), etiqueta: "Los dos marcos juntos, con la parte corta resaltada" })),
         dib("El perno por dentro", detallePerno())],
     }));
@@ -3297,20 +3356,20 @@ const Armado = (() => {
       id: "pintar", titulo: "Lija, limpia y pinta el marco", ayuda: true,
       agarra: [ag("Guantes"), ag("Lija"), ag("Trapo"), ag("Cinta de papel"), ag("Brocha"), ag("Diluyente (el líquido que lava la brocha)"), ag("Cartones o diarios viejos"), ag(`Pintura color ${color}: anticorrosiva y esmalte`, H["H-26"])],
       donde: "Afuera o con las ventanas abiertas, sobre cartones o diarios viejos. No uses la manta de la tapa: se mancha.",
-      como: ["Tapa con cinta de papel la rosca de cada base, para que no le entre pintura.",
+      como: ["Tapa con cinta de papel la tuerca de abajo de cada pata, para que no le entre pintura.",
         "Pasa la lija por todo el metal hasta que se sienta parejo.",
         "Limpia el polvo con el trapo.",
         "Pon el marco boca abajo sobre los cartones. En cada mano (cada capa de pintura) pinta primero así; cuando seque, dalo vuelta entre dos y pinta lo que falta.",
         L && "La parte corta no se para sola: apoya la punta sin patas sobre algo firme tapado con cartón, como una silla.",
         conBandeja && "La bandeja de los cables se pinta puesta, no la saques.",
         conMalla && "Pinta también el marco de la malla, aparte, acostado sobre los cartones: la brocha con poca pintura para no tapar los rombos.",
-        "Da una mano de pintura anticorrosiva (la que evita el óxido) y espera lo que dice la lata.",
-        "Da dos manos finas de esmalte (la pintura del color), esperando entre una y otra.",
+        "Da 2 o 3 manos de pintura anticorrosiva (la que evita el óxido), esperando entre una y otra lo que dice la lata.",
+        "Cuando seque, da 2 manos finas de esmalte sintético (la pintura del color), esperando entre una y otra.",
         "Mientras esperas, lava la brocha con el diluyente: si se seca con pintura, ya no sirve.",
         "Cuando esté seco, quita la cinta."],
       queda: "Color parejo, sin partes de metal a la vista, seco al tocarlo.",
       mal: [si("chorrea", "espera que seque, líjalo ahí y da otra mano fina."),
-        si("la tuerca de una base quedó con pintura", "ráspala con la punta de un clavo viejo o de un tornillo antes de enroscar.")],
+        si("la tuerca de abajo de una pata quedó con pintura", "ráspala con la punta de un clavo viejo o de un tornillo antes de enroscar.")],
       cuidado: "La pintura y el diluyente marean y se encienden con el fuego: ventila, ponte los guantes y no fumes cerca.",
       porque: "El acero sin pintura se oxida.",
       piezas: nombres(marcos), usa: { "H-26": H["H-26"] },
@@ -3338,88 +3397,85 @@ const Armado = (() => {
 
     // P7, P8, P9
     const herramientas = [ag("Lentes de protección"), ag("Lápiz"), ag("Taladro"), ag(`Broca de ${broca} mm (la punta que hace el agujero)`), ag("Cinta de papel"), ag("Metro")];
-    const tuercasAg = n => ag("Tuercas para madera y su llave", n);
-    const malTuercas = [si("una tuerca baila", "ponle cola de carpintero y déjala secar un día."),
+    const malGuias = [si("la punta resbala sobre la madera", "marca primero un puntito con un clavo y empieza despacio."),
       si("una marca quedó corrida", "vuelve a poner el marco encima antes de agujerear.")];
-    const porqueTuercas = "Con tuercas de metal puedes sacar y poner la tapa sin gastar la madera.";
+    const porqueGuias = "La guía es un agujero fino: el tornillo entra derecho y la madera no se raja.";
     const ponerBroca = "Gira con la mano la punta del taladro (o con la llavecita que trae) hasta que se abra, mete la broca al fondo y gira al revés hasta que quede firme.";
-    const girar = "Pon la perilla en el dibujo de la broca, no en el del martillo. Prueba en el aire: vista desde atrás, la broca gira como las agujas del reloj. Si gira al revés, mueve la palanquita que está junto al gatillo.";
+    const girar = "Pon la perilla en el dibujo de la broca, no en el del martillo: el taladro va SIN martillo. Prueba en el aire: vista desde atrás, la broca gira como las agujas del reloj. Si gira al revés, mueve la palanquita que está junto al gatillo.";
     const agujerear = [ponerBroca, girar, `Pega cinta de papel en la broca a ${hondo} cm de la punta: es tu tope.`,
-      "Apoya la punta en la marca, con el taladro bien parado, y aprieta el gatillo despacio. Para apenas la cinta toque la tapa. Repite en cada marca.",
-      "Pon una tuerca en cada agujero, con el hueco para la llave hacia arriba, y gírala con su llave hasta que quede al ras (parejo con la madera)."];
-    const cuidadoTapa = `Ponte los lentes antes de encender el taladro. No atravieses la tapa: tiene ${cmTxt(d.espesorTapa)} cm y el agujero es de ${hondo} cm.`;
-    const quedaTuercas = n => `${n} tuercas al ras y la cara de arriba sin ningún agujero nuevo.`;
+      "Apoya la punta en la marca, con el taladro bien parado, y aprieta el gatillo despacio. Para apenas la cinta toque la madera. Repite en cada marca."];
+    const cuidadoTapa = `Ponte los lentes antes de encender el taladro. No atravieses la tapa: tiene ${cmTxt(d.espesorTapa)} cm y la guía es de ${hondo} cm.`;
+    const quedaGuias = n => `${n} guías, todas en su marca, y la cara de arriba sin ningún agujero nuevo.`;
 
     preparar.push(paso({
-      id: "tuercas-tapa", titulo: "Pon las tuercas en la tapa", ayuda: true,
-      agarra: [ag("La tapa grande"), ag("El marco del escritorio"), tuercasAg(q.hTapa.length)].concat(herramientas),
+      id: "guias-tapa", titulo: "Haz las guías en la tapa", ayuda: true,
+      agarra: [ag("La tapa grande"), ag("El marco del escritorio")].concat(herramientas),
       donde: "En la cara de abajo de la tapa, donde cae el agujero de cada plaquita.",
       como: ["Pon la tapa boca abajo sobre la manta.",
         "Entre dos, pon el marco boca abajo encima. " + (conCables ? "La barra baja de atrás va del lado de los agujeros de los cables."
           : "La barra baja de atrás va del lado de la tapa que irá contra la pared."),
         `Mide: el borde de la tapa sobresale ${cmTxt(vuelo)} cm del marco por los cuatro lados.`,
         `Con el lápiz, marca la tapa por el agujero de cada plaquita: son ${q.hTapa.length} marcas. Después quita el marco.`, ...agujerear],
-      queda: quedaTuercas(q.hTapa.length), mal: malTuercas, cuidado: cuidadoTapa, porque: porqueTuercas,
-      piezas: nombres(q.tapa), usa: { "H-22": q.hTapa.length },
-      dibujos: [dib("Todo boca abajo: dónde va cada tuerca", dibujo(q.tapa.concat(q.marco), { asoman: nombres(q.plaquitas), invertido: true, guia: true, resaltar: nombres(q.plaquitas), fantasma: nombres(q.bandeja), puntos: sobreHoyos(q.hTapa), etiqueta: "La tapa boca abajo con el marco encima" })),
-        dib("La tuerca y la broca", detalleTuerca(d.espesorTapa))],
+      queda: quedaGuias(q.hTapa.length), mal: malGuias, cuidado: cuidadoTapa, porque: porqueGuias,
+      piezas: nombres(q.tapa),
+      dibujos: [dib("Todo boca abajo: dónde va cada guía", dibujo(q.tapa.concat(q.marco), { asoman: nombres(q.plaquitas), invertido: true, guia: true, resaltar: nombres(q.plaquitas), fantasma: nombres(q.bandeja), puntos: sobreHoyos(q.hTapa), etiqueta: "La tapa boca abajo con el marco encima" })),
+        dib("La guía y la broca", detalleGuia(d.espesorTapa))],
     }));
 
     if (L) {
       const xPared = lado > 0 ? d.pared.larga + 160 : -160;
       preparar.push(paso({
-        id: "tuercas-corta", titulo: "Pon las tuercas en la tapa de la parte corta", ayuda: true,
-        agarra: [ag("La tapa de la parte corta"), ag("El marco de la parte corta"), tuercasAg(q.hCorta.length)].concat(herramientas),
+        id: "guias-corta", titulo: "Haz las guías en la tapa de la parte corta", ayuda: true,
+        agarra: [ag("La tapa de la parte corta"), ag("El marco de la parte corta")].concat(herramientas),
         donde: "En la cara de abajo de la tapa de la parte corta, donde cae el agujero de cada plaquita.",
         como: ["Pon esa tapa boca abajo sobre la manta.",
           "Entre dos, pon su marco boca abajo encima." + (conCables ? " El agujero de los cables va del lado de la pared." : ""),
           `Mide: el borde de la tapa sobresale ${cmTxt(vuelo)} cm del marco en los dos costados y en la punta de las patas. En el lado que se une al escritorio es al revés: el marco sobresale ${cmTxt(vuelo)} cm de la tapa.`,
           `Con el lápiz, marca la tapa por el agujero de cada plaquita: son ${q.hCorta.length} marcas. Después quita el marco.`,
           `Prepara el taladro igual que en el paso anterior, con la cinta a ${hondo} cm de la punta.`, ...agujerear.slice(3)],
-        queda: quedaTuercas(q.hCorta.length), mal: malTuercas, cuidado: cuidadoTapa, porque: porqueTuercas,
-        piezas: nombres(q.tapaCorta), usa: { "H-22": q.hCorta.length },
+        queda: quedaGuias(q.hCorta.length), mal: malGuias, cuidado: cuidadoTapa, porque: porqueGuias,
+        piezas: nombres(q.tapaCorta),
         dibujos: [dib("Boca abajo. Con rayitas: tapado por el tubo", dibujo(q.tapaCorta.concat(q.marcoCorto), { asoman: nombres(q.plaquitas), invertido: true, guia: true, resaltar: nombres(q.plaquitas), puntos: sobreHoyos(q.hCorta), pie: "se une al escritorio",
           textos: [{ pos: [xPared, -d.brazo.largo / 2, zMarco], texto: "pared" }], etiqueta: "La tapa de la parte corta boca abajo con su marco encima" })),
-          dib("La tuerca y la broca", detalleTuerca(d.espesorTapa))],
+          dib("La guía y la broca", detalleGuia(d.espesorTapa))],
       }));
 
       const esp = q.repisa[0].dim[2];
       preparar.push(paso({
-        id: "tuercas-repisa", titulo: "Pon las tuercas en la repisa", ayuda: true,
-        agarra: [ag("La repisa"), ag("El marco de la parte corta"), tuercasAg(q.hRepisa.length)].concat(herramientas),
+        id: "guias-repisa", titulo: "Haz las guías en la repisa", ayuda: true,
+        agarra: [ag("La repisa"), ag("El marco de la parte corta")].concat(herramientas),
         donde: "En la cara de abajo de la repisa.",
         como: ["Pon la repisa en su lugar, sobre los dos soportes bajos de la parte corta, pegada a las patas y pareja con los costados.",
           `Alguien sostiene la parte corta. Marca desde abajo por el agujero de las ${q.hRepisa.length} plaquitas.`,
           "Quita la repisa y ponla boca abajo sobre la manta.",
-          `Mira que la cinta de la broca siga firme a ${hondo} cm de la punta.`,
-          "Haz los agujeros despacio, con el taladro bien parado. Para apenas la cinta toque la madera.",
-          "Pon las tuercas con el hueco para la llave hacia arriba y gíralas hasta que queden al ras (parejo con la madera)."],
-        queda: `${q.hRepisa.length} tuercas al ras y la cara de arriba sin ningún agujero nuevo.`,
-        mal: [malTuercas[0], /* malRepisa */ si("una marca quedó corrida", "vuelve a poner la repisa en su lugar y marca otra vez antes de agujerear.")],
-        cuidado: `Ponte los lentes. La repisa es más delgada que la tapa: tiene solo ${cmTxt(esp)} cm y quedan ${esp - HONDO_TUERCA} mm debajo del agujero. No pases la cinta.`,
-        porque: "Así la repisa se puede sacar y volver a poner sin gastar la madera.",
-        piezas: nombres(q.repisa), usa: { "H-22": q.hRepisa.length },
+          `Pega la cinta en la broca a ${cmTxt(hondoGuia(esp))} cm de la punta: es menos hondo que en la tapa.`,
+          "Haz las guías despacio, con el taladro bien parado. Para apenas la cinta toque la madera."],
+        queda: quedaGuias(q.hRepisa.length),
+        mal: [malGuias[0], /* malRepisa */ si("una marca quedó corrida", "vuelve a poner la repisa en su lugar y marca otra vez antes de agujerear.")],
+        cuidado: `Ponte los lentes. La repisa tiene solo ${cmTxt(esp)} cm y quedan ${esp - hondoGuia(esp)} mm debajo de la guía. No pases la cinta.`,
+        porque: porqueGuias,
+        piezas: nombres(q.repisa),
         dibujos: [dib("La repisa sobre sus soportes: se marca desde abajo", dibujo(q.marcoCorto.concat(q.repisa), { resaltar: nombres(q.repisa), guia: true, puntos: numerados(q.hRepisa.map(h => [h.x, h.y, q.repisa[0].pos[2]])), etiqueta: "La parte corta con la repisa resaltada" })),
-          dib("La tuerca y la broca", detalleTuerca(esp))],
+          dib("La guía y la broca", detalleGuia(esp))],
       }));
     }
 
     if (conEstante) {
-      const tabla = q.extra.estante[0];
+      const tabla = q.extra.estante[0], esp = tabla.dim[2];
       preparar.push(paso({
-        id: "tuercas-estante", titulo: "Pon las tuercas en la tabla del estante", ayuda: true,
-        agarra: [ag("La tabla del estante de la CPU"), ag("El marco del escritorio"), tuercasAg(q.hEstante.length)].concat(herramientas),
+        id: "guias-estante", titulo: "Haz las guías en la tabla del estante", ayuda: true,
+        agarra: [ag("La tabla del estante de la CPU"), ag("El marco del escritorio")].concat(herramientas),
         donde: "En la cara de abajo de la tabla del estante.",
         como: ["Pon la tabla en su lugar, sobre el marquito del estante, derecha y pareja.",
           `Alguien la sostiene. Marca desde abajo por el agujero de las ${q.hEstante.length} plaquitas.`,
-          "Quita la tabla y ponla boca abajo sobre la manta.", ponerBroca, girar, ...agujerear.slice(2)],
-        queda: `${q.hEstante.length} tuercas al ras y la cara de arriba sin ningún agujero nuevo.`,
-        mal: [malTuercas[0], si("una marca quedó corrida", "vuelve a poner la tabla en su lugar y marca otra vez antes de agujerear.")],
-        cuidado: `Ponte los lentes. La tabla tiene solo ${cmTxt(tabla.dim[2])} cm: no pases la cinta.`,
-        porque: "Así el estante se puede sacar sin gastar la madera.",
-        usa: { "H-22": q.hEstante.length },
+          "Quita la tabla y ponla boca abajo sobre la manta.", ponerBroca, girar,
+          `Pega cinta de papel en la broca a ${cmTxt(hondoGuia(esp))} cm de la punta: es tu tope.`, ...agujerear.slice(3)],
+        queda: quedaGuias(q.hEstante.length),
+        mal: [malGuias[0], si("una marca quedó corrida", "vuelve a poner la tabla en su lugar y marca otra vez antes de agujerear.")],
+        cuidado: `Ponte los lentes. La tabla tiene solo ${cmTxt(esp)} cm: no pases la cinta.`,
+        porque: porqueGuias,
         dibujos: [dib("La tabla del estante sobre su marquito", dibujo(q.marco.concat(q.extra.estante), { resaltar: nombres(q.extra.estante), etiqueta: "El marco con la tabla del estante resaltada" })),
-          dib("La tuerca y la broca", detalleTuerca(tabla.dim[2]))],
+          dib("La guía y la broca", detalleGuia(esp))],
       }));
     }
 
@@ -3449,17 +3505,19 @@ const Armado = (() => {
 
     /* ── Armar ── */
     const armar = [];
+    const tornillosAg = (n, esp) => [ag(`Tornillos para aglomerado de 5 × ${largoTornillo(esp)} mm`, n), ag("Arandelas (una por tornillo)", n), ag("Destornillador de estrella")];
+    const usaTornillos = (n, esp) => ({ "H-22": n, [codTornillo(esp)]: n });
     armar.push(paso({
       id: "patas", titulo: "Enrosca las patas regulables", ayuda: true,
       agarra: [ag("Patas regulables (se enroscan y cambian de altura)", H["H-24"]), ag("Metro")],
-      donde: "En la base de abajo de cada pata del marco.",
+      donde: "En la punta de abajo de cada pata del marco.",
       como: [L ? "Pon los marcos boca abajo sobre la manta; alguien sostiene la parte corta." : "Pon el marco boca abajo sobre la manta.",
-        "Enrosca una pata regulable en cada base con la mano.",
-        `Déjalas todas igual: ${nivel} cm entre la punta del tubo y el pie que toca el piso.`,
+        "Enrosca una pata regulable en la tuerca de cada pata, con la mano.",
+        `Déjalas todas igual: ${nivel} cm entre la tapa de la pata y el piso.`,
         "Dalo vuelta entre dos."],
       queda: "Todas a la misma altura y firmes.",
       mal: [si("no enrosca", "limpia la pintura de la rosca; no la fuerces torcida.")],
-      piezas: nombres(q.patas), usa: { "H-24": H["H-24"] },
+      piezas: nombres(q.patas), usa: { "H-24": H["H-24"], "H-35": H["H-35"] },
       dibujos: [dib("Boca abajo: un número en cada pata", iso(sueltos, { lado, invertido: true, guia: true, pisos: pisosDe(), puntos: numerados(puntosPatas().map(sueltoPunto)), etiqueta: "El marco boca abajo con un número en cada pata" })),
         dib("La pata regulable, ya con el marco parado", detallePata())],
     }));
@@ -3482,18 +3540,18 @@ const Armado = (() => {
     }));
     if (conEstante) armar.push(paso({
       id: "estante", titulo: "Pon la tabla del estante de la CPU", ayuda: true,
-      agarra: [ag("La tabla del estante", 1), ag("Tornillos con arandela", q.hEstante.length), ag("Llave para el tornillo M6")],
+      agarra: [ag("La tabla del estante", 1)].concat(tornillosAg(q.hEstante.length, q.extra.estante[0].dim[2])),
       donde: "Sobre el marquito del estante, al costado.",
       como: ["Apóyala con el color hacia arriba.",
         "Que alguien incline un poco el marco hacia atrás, sobre la manta, para que llegues por debajo del estante.",
-        "Pasa cada tornillo con su arandela por la plaquita hasta la tuerca.",
-        "Gíralos con la mano primero y después aprieta con la llave, sin forzar."],
+        "Pon una arandela en cada tornillo y pásalo por la plaquita hasta su guía.",
+        "Atorníllalos con el destornillador de estrella y para cuando la arandela quede firme."],
       queda: "La tabla firme y las 2 patas cortas apoyadas en el piso.",
       mal: [si("un tornillo no entra", "afloja los otros, mueve un poco la tabla y prueba otra vez."),
         si("una pata corta queda en el aire", "gira su pata regulable hasta que toque.")],
-      piezas: nombres(q.extra.estante), usa: { "H-23": q.hEstante.length },
+      piezas: nombres(q.extra.estante), usa: usaTornillos(q.hEstante.length, q.extra.estante[0].dim[2]),
       dibujos: [dib("La tabla del estante", dibujo(marcos.concat(q.extra.estante, q.extra.malla), { resaltar: nombres(q.extra.estante), etiqueta: "El marco con la tabla del estante resaltada" })),
-        dib("El tornillo por dentro", detalleTapa("estante"))],
+        dib("El tornillo por dentro", detalleTapa("estante", q.extra.estante[0].dim[2]))],
     }));
     armar.push(paso({
       id: "en-su-lugar", titulo: "Lleva el marco del escritorio a su lugar", ayuda: true,
@@ -3512,12 +3570,12 @@ const Armado = (() => {
 
     if (L) armar.push(paso({
       id: "unir", titulo: "Une la parte corta", ayuda: true,
-      agarra: [ag("El marco de la parte corta"), ag("Pernos largos", H["H-28"]), ag("Arandelas (dos por perno)", 2 * H["H-28"]), ag("Tuercas de los pernos", H["H-28"])],
+      agarra: [ag("El marco de la parte corta"), ag("Pernos largos", H["H-28"]), ag("Arandelas anchas (dos por perno)", 2 * H["H-28"]), ag("Tuercas autofrenantes (con un anillo de plástico que no las deja aflojar)", H["H-28"])],
       donde: `Contra la barra de arriba de adelante, del lado ${ladoTxt}.`,
       como: ["Una persona sostiene la parte corta pegada al escritorio.",
-        "Pon una arandela en cada perno y pásalo por los dos tubos.",
+        "Pon una arandela ancha en cada perno y pásalo por los dos tubos, por dentro de los casquillos.",
         "Del otro lado pon la otra arandela y la tuerca.",
-        "Aprieta solo con la mano: se termina de apretar en el paso siguiente."],
+        "Enrosca la tuerca con la mano hasta que se ponga dura: se termina de apretar en el paso siguiente."],
       queda: "Los dos marcos pegados, sin hueco, y a la misma altura arriba.",
       mal: [si("queda un hueco", "mira que no haya un tapón o pintura gruesa entre los tubos.")],
       piezas: nombres(q.marcoCorto.filter(p => q.tubos.includes(p))), usa: { "H-28": H["H-28"] },
@@ -3548,16 +3606,16 @@ const Armado = (() => {
 
     if (L) armar.push(paso({
       id: "repisa", titulo: "Pon la repisa",
-      agarra: [ag("La repisa", 1), ag("Tornillos con arandela", q.hRepisa.length), ag("Llave para el tornillo M6")],
+      agarra: [ag("La repisa", 1)].concat(tornillosAg(q.hRepisa.length, q.repisa[0].dim[2])),
       donde: "Sobre los soportes bajos de la parte corta.",
       como: ["Apóyala con el color hacia arriba.",
-        "Desde abajo, pasa cada tornillo con su arandela por la plaquita hasta la tuerca.",
-        "Gíralos con la mano primero; cuando entraron todos, aprieta con la llave sin forzar."],
+        "Desde abajo, pon una arandela en cada tornillo y pásalo por la plaquita hasta su guía.",
+        "Cuando entraron todos, apriétalos con el destornillador de estrella y para cuando la arandela quede firme."],
       queda: "La repisa firme, pareja con los costados y sin moverse.",
       mal: [si("un tornillo no entra", "afloja el otro, mueve un poco la repisa y prueba otra vez.")],
-      piezas: nombres(q.repisa), usa: { "H-23": q.hRepisa.length },
+      piezas: nombres(q.repisa), usa: usaTornillos(q.hRepisa.length, q.repisa[0].dim[2]),
       dibujos: [dib("Dónde va la repisa", dibujo(marcos.concat(q.repisa), { resaltar: nombres(q.repisa), etiqueta: "El marco con la repisa resaltada" })),
-        dib("El tornillo por dentro", detalleTapa("repisa"))],
+        dib("El tornillo por dentro", detalleTapa("repisa", q.repisa[0].dim[2]))],
     }));
 
     // La regleta no es una pieza del despiece: se dibuja solo aquí, acostada en la bandeja
@@ -3579,36 +3637,36 @@ const Armado = (() => {
       dibujos: [dib("La regleta, dentro de la bandeja", dibujo(marcos.concat(q.repisa, regleta), { resaltar: [regleta.nombre], fantasma: nombres(q.bandeja), hoyos: enchufes, trazos: [cableRegleta], etiqueta: "La regleta resaltada dentro de la bandeja, con su cable hasta el piso" }))],
     }));
 
-    const atornillar = ["Muévela hasta que cada tuerca quede justo sobre el agujero de su plaquita.",
-      "Desde abajo, pasa cada tornillo con su arandela por la plaquita y gíralo con la mano unas vueltas.",
-      "Cuando entraron TODOS, apriétalos con la llave hasta que no giren; no más."];
+    const atornillar = ["Muévela hasta que cada guía quede justo sobre el agujero de su plaquita.",
+      "Desde abajo, pon una arandela en cada tornillo, pásalo por la plaquita y gíralo en la guía unas vueltas con el destornillador de estrella.",
+      "Cuando entraron TODOS, apriétalos y para cuando la arandela quede firme: si sigues, el agujero se barre."];
     const dedos = "La tapa pesa: saca los dedos de abajo antes de apoyarla.";
     armar.push(paso({
       id: "tapa", titulo: "Pon la tapa grande", ayuda: true,
-      agarra: [ag("La tapa grande", 1), ag("Tornillos con arandela", q.hTapa.length), ag("Llave para el tornillo M6")],
+      agarra: [ag("La tapa grande", 1)].concat(tornillosAg(q.hTapa.length, d.espesorTapa)),
       donde: "Sobre el marco del escritorio.",
       como: [conCables ? "Entre dos, apoya la tapa sobre el marco, con el color hacia arriba y los agujeros de los cables del lado de la pared."
-        : "Entre dos, apoya la tapa sobre el marco, con el color hacia arriba y las tuercas hacia abajo.", ...atornillar],
+        : "Entre dos, apoya la tapa sobre el marco, con el color hacia arriba y las guías hacia abajo.", ...atornillar],
       queda: `La tapa sobresale ${cmTxt(vuelo)} cm por cada lado y no se mueve.`,
       mal: [si("un tornillo no entra", "afloja los demás, mueve un poco la tapa y prueba otra vez.")],
       cuidado: dedos,
       porque: "Si aprietas el primero antes de poner los demás, los otros ya no entran.",
-      piezas: nombres(q.tapa), usa: { "H-23": q.hTapa.length },
+      piezas: nombres(q.tapa), usa: usaTornillos(q.hTapa.length, d.espesorTapa),
       dibujos: [dib("La tapa sobre el marco", dibujo(marcos.concat(q.repisa, q.tapa), { resaltar: nombres(q.tapa), paredes, textos: [enPared], etiqueta: "El escritorio con la tapa grande resaltada" })),
-        dib("El tornillo por dentro", detalleTapa())],
+        dib("El tornillo por dentro", detalleTapa("tapa", d.espesorTapa))],
     }));
 
     if (L) armar.push(paso({
       id: "tapa-corta", titulo: "Pon la tapa de la parte corta", ayuda: true,
-      agarra: [ag("La tapa de la parte corta", 1), ag("Tornillos con arandela", q.hCorta.length), ag("Llave para el tornillo M6")],
+      agarra: [ag("La tapa de la parte corta", 1)].concat(tornillosAg(q.hCorta.length, d.espesorTapa)),
       donde: "Sobre el marco de la parte corta, pegada al borde de la tapa grande.",
       como: ["Entre dos, apoya la tapa con el color hacia arriba, pegada al borde de la grande, sin escalón.", ...atornillar],
       queda: "Las dos tapas juntas y a la misma altura, sin escalón, y nada se mueve.",
       mal: [si("queda un escalón entre las dos tapas", "afloja sus tornillos y los dos pernos largos, sube o baja las patas de la parte corta y aprieta todo de nuevo.")],
       cuidado: dedos,
-      piezas: nombres(q.tapaCorta), usa: { "H-23": q.hCorta.length },
+      piezas: nombres(q.tapaCorta), usa: usaTornillos(q.hCorta.length, d.espesorTapa),
       dibujos: [dib("La tapa de la parte corta", dibujo(todo, { resaltar: nombres(q.tapaCorta), paredes, textos: [enPared], etiqueta: "El escritorio con la tapa de la parte corta resaltada" })),
-        dib("El tornillo por dentro", detalleTapa())],
+        dib("El tornillo por dentro", detalleTapa("tapa", d.espesorTapa))],
     }));
 
     if (H["H-06"] > 0) armar.push(paso({
@@ -3656,18 +3714,22 @@ const Armado = (() => {
       const tabla = q.extra.repisaPared.find(esTabla), sobre = tabla.pos[2] - (tablaV.pos[2] + tablaV.dim[2]);
       armar.push(paso({
         id: "repisa-pared", titulo: "Cuelga la repisa de pared", ayuda: true,
-        agarra: [ag("La repisa de pared", 1), ag("Escuadras de repisa", H["R-01"]), ag("Tornillos de 16 mm", H["R-02"]), ag("Tarugos de 8 mm con su tornillo", H["R-03"]),
-          ag("Lentes de protección"), ag("Taladro"), ag("Broca para pared de 8 mm"), ag("Nivel"), ag("Lápiz"), ag("Metro")],
+        agarra: [ag("La repisa de pared", 1), ag("Escuadras de repisa", H["R-01"]), ag("Tornillos de 16 mm", H["R-02"]), ag("Tarugos (tacos) de 8 × 40 mm con su tornillo", H["R-03"]),
+          ag("Lentes de protección"), ag("Taladro"), ag("Broca para pared de 8 mm"), ag("Broca para pared de 3 mm"), ag("Un alambre fino"), ag("Nivel"), ag("Lápiz"), ag("Metro")],
         donde: `En la pared de atrás, ${cmTxt(sobre)} cm por encima de la tapa.`,
         como: [`Marca en la pared ${cmTxt(sobre)} cm sobre la tapa: ahí queda la cara de abajo de la repisa.`,
           "Traza una raya pareja con el nivel.",
           "Presenta las 3 escuadras bajo la raya, una cerca de cada punta y otra al medio, y marca sus agujeros.",
+          "Mira de qué es tu pared: en una marca haz un agujero fino de 3 mm y mete un alambre.",
+          "Si sale polvo rojo, es ladrillo: usa el taco de 8 × 40. Polvo gris muy duro, es cemento: el mismo taco.",
+          "Si sale polvo blanco y el alambre pasa a un hueco, es yeso en placa: cambia a un taco mariposa para placa.",
+          "Si la tierra se desarma, es adobe: no cuelgues la repisa ahí.",
           "Agujerea la pared, mete los tarugos y atornilla las escuadras.",
           "Apoya la repisa encima y atorníllala desde abajo con los tornillos de 16 mm."],
-        queda: "Pareja con el nivel y firme al empujarla hacia abajo con la mano.",
-        mal: [si("un tarugo gira o sale", "no la cargues: usa otro taco, el que corresponda a tu pared.")],
-        cuidado: "Antes de agujerear, pregunta por dónde pasan los cables y caños de esa pared. Ponte los lentes.",
-        porque: "Lo que aguanta depende de la pared: por confirmar con alguien del oficio.",
+        queda: "Pareja con el nivel y firme al empujarla hacia abajo con la mano. Carga máxima: 15 kg en total.",
+        mal: [si("un tarugo gira o sale", "no la cargues: mira otra vez de qué es la pared y usa el taco que le toca.")],
+        cuidado: "Antes de agujerear, pregunta por dónde pasan los cables y caños de esa pared. Ponte los lentes. No le pongas más de 15 kg en total.",
+        porque: "Lo que aguanta depende de la pared: por eso se mira primero de qué es.",
         piezas: nombres(q.extra.repisaPared), usa: { "R-01": H["R-01"], "R-02": H["R-02"], "R-03": H["R-03"] },
         dibujos: [dib("La repisa en la pared", dibujo(todo, { resaltar: nombres(q.extra.repisaPared), paredes, etiqueta: "El escritorio con la repisa de pared resaltada" }))],
       }));
@@ -3676,12 +3738,12 @@ const Armado = (() => {
     const completo = etiqueta => dib("El escritorio completo", dibujo(todo, { etiqueta, real: true }));
     armar.push(paso({
       id: "no-baila", titulo: "Comprueba que no baila",
-      agarra: [ag("Tus manos"), ag("Llave para el tornillo M6")].concat(L ? [ag(`Dos llaves de ${LLAVE} mm`)] : []),
+      agarra: [ag("Tus manos"), ag("Destornillador de estrella")].concat(L ? [ag(`Dos llaves de ${LLAVE} mm`)] : []),
       donde: "Alrededor del escritorio ya armado.",
       como: ["Empuja suave desde adelante.", "Empuja suave desde un costado.", "Apoya las dos manos en cada esquina."],
       queda: "No se mueve ni suena.",
       mal: [si("baila", "busca la pata que no toca el piso y gírala."),
-        si("suena", "aprieta los tornillos de la tapa" + (L ? " y los dos pernos." : "."))],
+        si("suena", "aprieta los tornillos de la tapa hasta que la arandela quede firme" + (L ? ", y los dos pernos." : "."))],
       cuidado: "No te sientes ni te pares sobre el escritorio.",
       dibujos: [completo("El escritorio armado")],
     }));
@@ -3728,11 +3790,11 @@ const Armado = (() => {
       frase: "Así tiene que verse.",
       dibujos: [completo("El escritorio terminado")],
       revision: [rev("firme", "No baila al empujarlo."), rev("nivel", "El nivel marca parejo."),
-        rev("tornillos", `Todos los tornillos de la tapa están puestos (${H["H-23"]} en total` +
+        rev("tornillos", `Todos los tornillos de la tapa están puestos (${H["H-22"]} en total, cada uno con su arandela` +
           (L || conEstante ? `, contando los ${[L && "de la repisa", conEstante && "del estante"].filter(Boolean).join(" y ")}).` : ")."))]
         .concat(L ? [rev("pernos", "Los dos pernos están apretados con las llaves.")] : [],
           [rev("cables", "Ningún cable cuelga."), rev("abren", "Las puertas y ventanas abren sin chocar.")]),
-      dure: [`Al mes, aprieta otra vez los tornillos${L ? " y los pernos" : ""}: es normal que se aflojen un poco al principio.`,
+      dure: [`Al mes, aprieta otra vez los tornillos${L ? " y los pernos" : ""}: es normal que se aflojen un poco al principio. En los tornillos, para cuando la arandela quede firme.`,
         `Para moverlo, sácale lo de encima y levántenlo entre dos${L ? "; si va lejos, separa la parte corta sacando los pernos" : ""}.`,
         "Límpialo con un trapo apenas húmedo: el agua hincha la madera por los bordes.",
         "Si se salta la pintura, retócala para que no se oxide."],
@@ -3740,7 +3802,7 @@ const Armado = (() => {
     return { preparar, armar, terminado };
   }
 
-  return { pasos, iso, tapones, detalleTuerca, detalleTapa, detallePerno, detallePata, detalleNivel, detalleDiagonales };
+  return { pasos, iso, tapones, detalleGuia, detalleTapa, detallePerno, detallePata, detalleNivel, detalleDiagonales };
 })();
 if (typeof module !== "undefined") module.exports = Armado;
 
@@ -3762,16 +3824,18 @@ const Pasos3D = (() => {
     arandelaM8Esp: 2,
     tuercaM8AF: 13,
     tuercaM8Alt: 6.5,
-    tornilloDia: 6,
-    tornilloLargo: 16,
+    casquilloInt: 9,
+    casquilloExt: 13,
+    tornilloDia: 5,           // para aglomerado
+    tornilloLargo: 30,        // tapa de 36 mm
+    tornilloLargoDelgado: 16, // tablas de 18 mm
     tornilloCabezaDia: 10,
-    tornilloCabezaAlt: 6,
-    tornilloAllenAF: 5,
-    arandelaM6Ext: 18,
-    arandelaM6Int: 6.4,
-    arandelaM6Esp: 1.5,
-    latonDia: 10,
-    latonLargo: 13,
+    tornilloCabezaAlt: 3.5,
+    arandelaTornilloExt: 15,
+    arandelaTornilloInt: 5.3,
+    arandelaTornilloEsp: 1,
+    guiaDia: 3,
+    tapaPata: 3,
     corrimientoTapa: 30,
     vueloTapa: 20,
     acercamientoBrazo: 450,
@@ -4145,15 +4209,15 @@ const Pasos3D = (() => {
           },
           {
             id: "perno",
-            frase: "Pon una arandela en el perno y mételo por los dos agujeros.",
+            frase: "Pon una arandela ancha en el perno y mételo por los dos casquillos.",
             duracion: 6.0,
             primerPlano: true,
             vueltas: 0,
-            etiquetas: ["perno", "arandela", "tubo de la parte corta", "tubo del escritorio"],
+            etiquetas: ["perno", "arandela", "casquillo", "tubo de la parte corta", "tubo del escritorio"],
           },
           {
             id: "tuerca-poner",
-            frase: "Del otro lado, pon la otra arandela y la tuerca.",
+            frase: "Del otro lado, pon la otra arandela ancha y la tuerca autofrenante.",
             duracion: 5.0,
             primerPlano: true,
             vueltas: 0,
@@ -4161,7 +4225,7 @@ const Pasos3D = (() => {
           },
           {
             id: "tuerca-girar",
-            frase: "Gira la tuerca con los dedos, hasta que toque. Todavía sin llave.",
+            frase: "Gira la tuerca con los dedos hasta que se ponga dura. Todavía sin llave.",
             duracion: 6.5,
             primerPlano: true,
             vueltas: 5,
@@ -4189,15 +4253,16 @@ const Pasos3D = (() => {
 
     // --- Paso TAPA ---
     const baseTapa = receta.tapa && receta.tapa.tipo === "doble_18" ? "Tapa capa inferior (oculta)" : "Tapa";
-    const perfsPlaquitas = (d.perforaciones || []).filter(p => p.pieza === baseTapa && p.diametro === 8);
+    const perfsPlaquitas = (d.perforaciones || []).filter(p => p.pieza === baseTapa && p.diametro === 3);
+    const largoT = espTapa >= 36 ? MEDIDAS.tornilloLargo : MEDIDAS.tornilloLargoDelgado;
     const plaquitas = perfsPlaquitas.map((p, idx) => {
       const zPlaqTop = zMarco;
       const zPlaqBot = zMarco - MEDIDAS.orejaEsp;
       const zArandelaTop = zPlaqBot;
-      const zArandelaBot = zArandelaTop - MEDIDAS.arandelaM6Esp;
+      const zArandelaBot = zArandelaTop - MEDIDAS.arandelaTornilloEsp;
       const zCabTop = zArandelaBot;
       const zCabBot = zCabTop - MEDIDAS.tornilloCabezaAlt;
-      const zPunta = zCabTop + MEDIDAS.tornilloLargo;
+      const zPunta = zCabTop + largoT;
       const tuboIzq = d.piezas.some(t => esTuboDe(t) && !t.diagonal && /^(Travesaño|Costado|Brazo: (travesaño|barra ancha))/.test(t.nombre) &&
         Math.abs(t.pos[0] + t.dim[0] - (p.x - 20)) < 0.6 && t.pos[2] + t.dim[2] > zMarco - 1);
       return {
@@ -4207,17 +4272,16 @@ const Pasos3D = (() => {
         y: p.y,
         zMarco,
         plaquita: { zInicio: zPlaqBot, zFin: zPlaqTop, espesor: MEDIDAS.orejaEsp },
-        tuercaLaton: {
+        guia: {
           zInicio: zMarco,
-          zFin: zMarco + MEDIDAS.latonLargo,
-          diametro: MEDIDAS.latonDia,
-          largo: MEDIDAS.latonLargo,
+          zFin: zMarco + (espTapa >= 36 ? 25 : 12),
+          diametro: MEDIDAS.guiaDia,
         },
         arandela: {
           zInicio: zArandelaBot,
           zFin: zArandelaTop,
-          espesor: MEDIDAS.arandelaM6Esp,
-          diametro: MEDIDAS.arandelaM6Ext,
+          espesor: MEDIDAS.arandelaTornilloEsp,
+          diametro: MEDIDAS.arandelaTornilloExt,
         },
         tornillo: {
           cabezaZInicio: zCabBot,
@@ -4226,9 +4290,8 @@ const Pasos3D = (() => {
           cabezaAlt: MEDIDAS.tornilloCabezaAlt,
           vastagoZInicio: zCabTop,
           vastagoZFin: zPunta,
-          largo: MEDIDAS.tornilloLargo,
+          largo: largoT,
           diametro: MEDIDAS.tornilloDia,
-          allenAF: MEDIDAS.tornilloAllenAF,
         },
       };
     });
@@ -4252,15 +4315,15 @@ const Pasos3D = (() => {
         },
         {
           id: "alinear",
-          frase: "Mírala desde abajo y muévela hasta ver la tuerca dorada en el agujero.",
+          frase: "Mírala desde abajo y muévela hasta ver la guía en el agujero de la plaquita.",
           duracion: 5.5,
           primerPlano: true,
           vueltas: 0,
-          etiquetas: ["tuerca", "plaquita", "tapa"],
+          etiquetas: ["guía", "plaquita", "tapa"],
         },
         {
           id: "primer-tornillo",
-          frase: "Desde abajo, mete un tornillo con su arandela y gíralo con los dedos.",
+          frase: "Desde abajo, mete un tornillo con su arandela y gíralo con el destornillador.",
           duracion: 6.0,
           primerPlano: true,
           vueltas: 3,
@@ -4276,11 +4339,11 @@ const Pasos3D = (() => {
         },
         {
           id: "apretar",
-          frase: "Cuando ya entraron todos, aprieta cada uno con la llave.",
+          frase: "Cuando ya entraron todos, aprieta cada uno hasta que la arandela quede firme.",
           duracion: 6.5,
           primerPlano: true,
           vueltas: 4,
-          etiquetas: ["llave", "tornillo", "arandela", "plaquita"],
+          etiquetas: ["destornillador", "tornillo", "arandela", "plaquita"],
         },
         {
           id: "listo",
@@ -4433,54 +4496,86 @@ const Pasos3D = (() => {
     return m;
   }
 
-  function crearTornilloM6(matCabeza, matRosca, matHueco) {
+  // Tornillo para aglomerado: cabeza de estrella en y ≤ 0, rosca marcada y punta hacia +Y
+  function crearTornilloAglomerado(largoMm, mat, matHueco) {
     const grupo = new THREE.Group();
     const rCab = MEDIDAS.tornilloCabezaDia / 2000;
     const hCab = MEDIDAS.tornilloCabezaAlt / 1000;
     const rVast = MEDIDAS.tornilloDia / 2000;
-    const largo = MEDIDAS.tornilloLargo / 1000;
-    const afAllen = MEDIDAS.tornilloAllenAF / 1000;
+    const largo = largoMm / 1000, punta = 0.005;
+    const poner = geom => {
+      const m = new THREE.Mesh(geom, mat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      grupo.add(m);
+    };
 
-    const gCab = new THREE.CylinderGeometry(rCab, rCab, hCab, 24);
+    const gCab = new THREE.CylinderGeometry(rCab, rCab * 0.85, hCab, 24);
     gCab.translate(0, -hCab / 2, 0);
-    const mCab = new THREE.Mesh(gCab, matCabeza);
-    mCab.castShadow = true;
-    mCab.receiveShadow = true;
-    grupo.add(mCab);
+    poner(gCab);
+    const gAlma = new THREE.CylinderGeometry(rVast * 0.65, rVast * 0.65, largo - punta, 14);
+    gAlma.translate(0, (largo - punta) / 2, 0);
+    poner(gAlma);
+    const gPunta = new THREE.ConeGeometry(rVast * 0.65, punta, 14);
+    gPunta.translate(0, largo - punta / 2, 0);
+    poner(gPunta);
+    // Rosca: un hilo en espiral que se afina en la punta
+    const paso = 0.0022, desde = 0.001, hasta = largo - 0.0015, n = Math.ceil((hasta - desde) / paso * 12);
+    const hilo = Array.from({ length: n + 1 }, (_, i) => {
+      const y = lerp(desde, hasta, i / n), a = -(y / paso) * Math.PI * 2;
+      const r = rVast * 0.9 * Math.min(1, (largo - y) / punta);
+      return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    });
+    poner(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hilo), n, 0.00038, 5, false));
 
-    const gHueco = new THREE.ExtrudeGeometry(crearHexShape(afAllen, 0), { depth: 0.001, bevelEnabled: false });
-    gHueco.rotateX(Math.PI / 2);
-    gHueco.translate(0, -hCab + 0.0002, 0);
-    grupo.add(new THREE.Mesh(gHueco, matHueco));
-
-    const gVast = new THREE.CylinderGeometry(rVast, rVast, largo, 18);
-    gVast.translate(0, largo / 2, 0);
-    const mVast = new THREE.Mesh(gVast, matRosca);
-    mVast.castShadow = true;
-    mVast.receiveShadow = true;
-    grupo.add(mVast);
+    [0, Math.PI / 2].forEach(giro => {
+      const ranura = new THREE.Mesh(new THREE.BoxGeometry(rCab * 1.3, 0.0006, rCab * 0.3), matHueco);
+      ranura.position.y = -hCab - 0.0001;
+      ranura.rotation.y = giro;
+      grupo.add(ranura);
+    });
     return grupo;
   }
 
-  function crearLlaveHex(afM, largoLargoM, largoCortoM, mat) {
+  // Destornillador de estrella: la punta en y = 0 y el mango hacia abajo
+  function crearDestornillador(matMetalHerr, matMango, matRaya) {
     const grupo = new THREE.Group();
-    const r = (afM / 2) / Math.cos(Math.PI / 6);
-    const gCorto = new THREE.CylinderGeometry(r, r, largoCortoM, 6);
-    gCorto.translate(0, largoCortoM / 2, 0);
-    const mCorto = new THREE.Mesh(gCorto, mat);
-    mCorto.castShadow = true;
-    grupo.add(mCorto);
+    const vara = 0.045, mango = 0.07;
+    const poner = (geom, mat, y) => {
+      const m = new THREE.Mesh(geom, mat);
+      m.position.y = y;
+      m.castShadow = true;
+      grupo.add(m);
+      return m;
+    };
+    poner(new THREE.CylinderGeometry(0.0028, 0.0028, vara, 14), matMetalHerr, -vara / 2);
+    poner(new THREE.CylinderGeometry(0.0105, 0.0105, mango, 8), matMango, -vara - mango / 2);
+    poner(new THREE.CylinderGeometry(0.006, 0.0105, 0.007, 8), matMango, -vara + 0.0035);
+    // Una raya en el mango para que se vea que gira
+    poner(new THREE.BoxGeometry(0.0025, mango * 0.8, 0.0025), matRaya, -vara - mango / 2).position.x = 0.0098;
+    return grupo;
+  }
 
-    const gLargo = new THREE.CylinderGeometry(r, r, largoLargoM, 6);
-    gLargo.rotateZ(Math.PI / 2);
-    gLargo.translate(largoLargoM / 2, -r * 0.6, 0);
-    const mLargo = new THREE.Mesh(gLargo, mat);
-    mLargo.castShadow = true;
-    grupo.add(mLargo);
-
-    const gCodo = new THREE.SphereGeometry(r * 1.05, 8, 8);
-    gCodo.translate(0, -r * 0.6, 0);
-    grupo.add(new THREE.Mesh(gCodo, mat));
+  // Casquillo dentro del tubo, abierto por la mitad como el tubo: queda su media caña, a lo largo de Z
+  function crearCasquillo(largoM, mat, matCanto) {
+    const grupo = new THREE.Group();
+    const rExt = MEDIDAS.casquilloExt / 2000, rInt = MEDIDAS.casquilloInt / 2000;
+    [rExt, rInt].forEach(r => {
+      const g = new THREE.CylinderGeometry(r, r, largoM, 24, 1, true, -Math.PI / 2, Math.PI);
+      g.rotateX(Math.PI / 2);
+      grupo.add(new THREE.Mesh(g, mat));
+    });
+    [-1, 1].forEach(lado => {
+      const canto = new THREE.Mesh(new THREE.BoxGeometry(rExt - rInt, 0.0004, largoM), matCanto);
+      canto.position.x = lado * (rExt + rInt) / 2;
+      grupo.add(canto);
+    });
+    [-1, 1].forEach(punta => {
+      const aro = new THREE.Mesh(new THREE.RingGeometry(rInt, rExt, 24, 1, Math.PI, Math.PI), matCanto);
+      aro.position.z = punta * largoM / 2;
+      grupo.add(aro);
+    });
+    grupo.traverse(o => { if (o.isMesh) o.material.side = THREE.DoubleSide; });
     return grupo;
   }
 
@@ -5185,15 +5280,15 @@ const Pasos3D = (() => {
     const matTapa = new THREE.MeshStandardMaterial({ map: texTapa, roughness: infoTapa.veta ? 0.58 : 0.45, metalness: 0.02 });
     const matGalv = new THREE.MeshStandardMaterial({ color: colorLineal("#bcc6cc"), roughness: 0.26, metalness: 0.86 });
     const texRoscaM8 = crearTexturaRosca(48, recursos);
-    const texRoscaM6 = crearTexturaRosca(18, recursos);
     const matRoscaM8 = new THREE.MeshStandardMaterial({ map: texRoscaM8, bumpMap: texRoscaM8, bumpScale: 0.0018, roughness: 0.30, metalness: 0.84 });
-    const matRoscaM6 = new THREE.MeshStandardMaterial({ map: texRoscaM6, bumpMap: texRoscaM6, bumpScale: 0.0014, roughness: 0.30, metalness: 0.84 });
-    const matLaton = new THREE.MeshStandardMaterial({ color: colorLineal("#e0b23f"), roughness: 0.34, metalness: 0.7, emissive: colorLineal("#8a6414"), emissiveIntensity: 0.55, side: THREE.DoubleSide });
-    const matLatonDentro = new THREE.MeshStandardMaterial({ color: colorLineal("#8c6a1c"), roughness: 0.5, metalness: 0.6, emissive: colorLineal("#4a3608"), emissiveIntensity: 0.5, side: THREE.DoubleSide });
     const matCorte = new THREE.MeshStandardMaterial({ color: colorLineal("#c9d2d8"), roughness: 0.4, metalness: 0.5, emissive: colorLineal("#596066"), emissiveIntensity: 0.4 });
     const matHueco = new THREE.MeshStandardMaterial({ color: colorLineal("#181c1f"), roughness: 0.9, metalness: 0.2 });
     const matLlave = new THREE.MeshStandardMaterial({ color: colorLineal("#4a545b"), roughness: 0.28, metalness: 0.9 });
     const matFlecha = new THREE.MeshStandardMaterial({ color: colorLineal("#e06d1b"), emissive: colorLineal("#9d450c"), emissiveIntensity: 0.5, roughness: 0.4 });
+    const matMango = new THREE.MeshStandardMaterial({ color: colorLineal("#c4472f"), roughness: 0.5, metalness: 0.05 });
+    const matViruta = new THREE.MeshStandardMaterial({ color: colorLineal("#d9bd93"), roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+    const matCasquillo = new THREE.MeshStandardMaterial({ color: colorLineal("#5b8fc4"), roughness: 0.45, metalness: 0.45, emissive: colorLineal("#1d3f63"), emissiveIntensity: 0.35 });
+    const matAnillo = new THREE.MeshStandardMaterial({ color: colorLineal("#2f6fb2"), roughness: 0.55, metalness: 0.1 });
     const matMarcaMini = new THREE.MeshBasicMaterial({ color: colorLineal("#e06d1b"), depthTest: false, transparent: true });
 
     const grupoEscritorio = new THREE.Group();
@@ -5219,6 +5314,15 @@ const Pasos3D = (() => {
       m.receiveShadow = true;
       destino.add(m);
       return m;
+    };
+
+    // Pata regulable (hasta 15 mm) y tapa de planchuela de 3 mm: van pegadas a su tubo y se mueven con él
+    const ponerPie = tubo => {
+      const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.015, 16), matGoma);
+      pie.position.set(0, 0.0075 - tubo.position.y, 0);
+      const tapa = new THREE.Mesh(new THREE.BoxGeometry(0.04, MEDIDAS.tapaPata / 1000, 0.04), matMetal);
+      tapa.position.set(0, 0.015 + MEDIDAS.tapaPata / 2000 - tubo.position.y, 0);
+      tubo.add(pie, tapa);
     };
 
     const deMarco = id === "marco" || id === "tapones";
@@ -5271,10 +5375,8 @@ const Pasos3D = (() => {
       if (movil) moviles.push({ mesh, base: mesh.position.clone() });
       if (esOreja) orejas.push({ mesh, p });
       if (p.nombre === "Brazo: travesaño de unión" || p.nombre === "Larguero superior delantero") tubosUnion.push({ mesh, p });
-      if (p.nombre.startsWith("Pata") || p.nombre.startsWith("Brazo: pata")) {
-        const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.015, 16), matGoma);
-        pie.position.set(cx, 0.0075, cz);
-        destino.add(pie);
+      if (p.nombre.startsWith("Pata") || p.nombre.startsWith("Brazo: pata") || p.nombre.startsWith("Estante: pata corta")) {
+        ponerPie(mesh);
       }
     });
 
@@ -5296,6 +5398,10 @@ const Pasos3D = (() => {
       const ar1 = new THREE.Mesh(gArM8, matGalv);
       const ar2 = new THREE.Mesh(gArM8, matGalv);
       const tuerca = crearTuercaM8(matGalv);
+      // El anillo de plástico que la frena
+      const anillo = new THREE.Mesh(new THREE.TorusGeometry(0.0052, 0.0009, 8, 24), matAnillo);
+      anillo.position.z = MEDIDAS.tuercaM8Alt / 1000 + 0.0004;
+      tuerca.add(anillo);
       ar1.castShadow = true; ar2.castShadow = true;
       [perno, ar1, ar2, tuerca].forEach(o => { o.rotation.y = Math.PI; });
       grupoHerrajes.add(perno, ar1, ar2, tuerca);
@@ -5313,11 +5419,11 @@ const Pasos3D = (() => {
       return c;
     };
 
-    const gArM6 = crearArandelaGeom(MEDIDAS.arandelaM6Ext / 2000, MEDIDAS.arandelaM6Int / 2000, MEDIDAS.arandelaM6Esp / 1000);
-    gArM6.rotateX(-Math.PI / 2);
-    const crearConjuntoTornillo = () => {
-      const tornillo = crearTornilloM6(matGalv, matRoscaM6, matHueco);
-      const arandela = new THREE.Mesh(gArM6, matGalv);
+    const gArTor = crearArandelaGeom(MEDIDAS.arandelaTornilloExt / 2000, MEDIDAS.arandelaTornilloInt / 2000, MEDIDAS.arandelaTornilloEsp / 1000);
+    gArTor.rotateX(-Math.PI / 2);
+    const crearConjuntoTornillo = largoMm => {
+      const tornillo = crearTornilloAglomerado(largoMm, matGalv, matHueco);
+      const arandela = new THREE.Mesh(gArTor, matGalv);
       arandela.castShadow = true;
       grupoHerrajes.add(tornillo, arandela);
       return { tornillo, arandela };
@@ -5347,10 +5453,13 @@ const Pasos3D = (() => {
         const ini = p.pos[0], fin = p.pos[0] + p.dim[0];
         const x0 = Math.max(ini, u0.x - 45), x1 = Math.min(fin, u0.x + 45);
         const yc = (P / 2 - (p.pos[1] + p.dim[1] / 2)) / 1000, zc = (p.pos[2] + p.dim[2] / 2) / 1000;
-        const corte = crearTuboCortado((x1 - x0) / 1000, 0.04, 0.04, MEDIDAS.paredTubo / 1000, 0.0046,
+        const corte = crearTuboCortado((x1 - x0) / 1000, 0.04, 0.04, MEDIDAS.paredTubo / 1000, MEDIDAS.casquilloExt / 2000,
           (u0.x - (x0 + x1) / 2) / 1000, matMetal, matInteriorTubo, matCorte);
         corte.position.set(((x0 + x1) / 2 - A / 2) / 1000, zc, yc);
         grupoCorte.add(corte);
+        const casquillo = crearCasquillo(p.dim[1] / 1000, matCasquillo, matCorte);
+        casquillo.position.set((u0.x - A / 2) / 1000, zc, yc);
+        grupoCorte.add(casquillo);
         [[ini, x0, 1], [x1, fin, -1]].forEach(([a, b, hacia]) => {
           const l = (b - a) / 1000;
           if (l <= 0.0005) return;
@@ -5386,39 +5495,33 @@ const Pasos3D = (() => {
         const rep = malla(new THREE.BoxGeometry(rdx / 1000, rdz / 1000, rdy / 1000), matTapa, grupoBrazo);
         rep.position.set((rx + rdx / 2 - A / 2) / 1000, (rz + rdz / 2) / 1000, (P / 2 - (ry + rdy / 2)) / 1000);
         d.perforaciones.filter(p => p.pieza === "Brazo: repisa").forEach(p => {
-          const c = crearConjuntoTornillo();
-          const y = (rz - MEDIDAS.orejaEsp - MEDIDAS.arandelaM6Esp) / 1000;
+          const c = crearConjuntoTornillo(MEDIDAS.tornilloLargoDelgado);
+          const y = (rz - MEDIDAS.orejaEsp - MEDIDAS.arandelaTornilloEsp) / 1000;
           [c.tornillo, c.arandela].forEach(o => o.position.set((p.x - A / 2) / 1000, y, (P / 2 - p.y) / 1000));
         });
       }
 
-      // Tuerca de latón: asoma apenas bajo la tapa; se ve el aro y la pared de adentro, dorados
-      const rL = MEDIDAS.latonDia / 2000, rI = MEDIDAS.tornilloDia / 2000, hL = MEDIDAS.latonLargo / 1000;
-      const aro = new THREE.RingGeometry(rI, rL, 28);
-      aro.rotateX(Math.PI / 2);
-      aro.translate(0, -0.0004, 0);
-      const fondoL = new THREE.CircleGeometry(rI, 24);
-      fondoL.rotateX(Math.PI / 2);
-      fondoL.translate(0, -0.00025, 0);
-      const hiloL = new THREE.TorusGeometry(rI * 0.68, 0.00028, 6, 24);
-      hiloL.rotateX(Math.PI / 2);
-      hiloL.translate(0, -0.0004, 0);
-      const bordeL = new THREE.CylinderGeometry(rL, rL, 0.0006, 28, 1, true);
-      bordeL.translate(0, -0.0001, 0);
+      // La guía de 3 mm: un punto oscuro con su borde de madera recién agujereada, apenas bajo la tapa
+      const rG = MEDIDAS.guiaDia / 2000;
+      const hoyoG = new THREE.CircleGeometry(rG, 20);
+      hoyoG.rotateX(Math.PI / 2);
+      hoyoG.translate(0, -0.0002, 0);
+      const viruta = new THREE.RingGeometry(rG, rG * 1.6, 24);
+      viruta.rotateX(Math.PI / 2);
+      viruta.translate(0, -0.00025, 0);
 
       const tornillos = infoPaso.plaquitas.map(pl => {
         const p3 = a3D(pl.x, pl.y, pl.zMarco);
-        const laton = new THREE.Group();
-        laton.add(new THREE.Mesh(aro, matLaton), new THREE.Mesh(bordeL, matLaton),
-          new THREE.Mesh(fondoL, matLatonDentro), new THREE.Mesh(hiloL, matLaton));
-        // La tapa no tiene el hueco calado: la tuerca se dibuja apenas por debajo de su cara
-        laton.position.set(p3.x, p3.y - 0.0001, p3.z);
-        grupoTapa.add(laton);
-        return Object.assign({ pl, p3, laton }, crearConjuntoTornillo());
+        const guia = new THREE.Group();
+        guia.add(new THREE.Mesh(hoyoG, matHueco), new THREE.Mesh(viruta, matViruta));
+        // La tapa no tiene el hueco calado: la guía se dibuja apenas por debajo de su cara
+        guia.position.set(p3.x, p3.y - 0.0001, p3.z);
+        grupoTapa.add(guia);
+        return Object.assign({ pl, p3, guia }, crearConjuntoTornillo(pl.tornillo.largo));
       });
 
-      const llave = crearLlaveHex(MEDIDAS.tornilloAllenAF / 1000, 0.075, 0.038, matLlave);
-      grupoHerrajes.add(llave);
+      const destornillador = crearDestornillador(matLlave, matMango, matHueco);
+      grupoHerrajes.add(destornillador);
       const flecha = crearFlechaCurva(0.018, matFlecha);
       flecha.rotation.x = GIRO.tornillo.flechaRotX;
       grupoHerrajes.add(flecha);
@@ -5429,7 +5532,7 @@ const Pasos3D = (() => {
       const resto = infoPaso.plaquitas.map((_, i) => i).filter(i => i !== focoIdx);
       const xDe = i => infoPaso.plaquitas[i].x, atras = i => infoPaso.plaquitas[i].y > P / 2;
       resto.sort((a, b) => atras(a) - atras(b) || (atras(a) ? xDe(b) - xDe(a) : xDe(a) - xDe(b)));
-      objetosTapa = { tornillos, llave, flecha, focoIdx, resto, posFoco: tornillos[focoIdx].p3.clone() };
+      objetosTapa = { tornillos, destornillador, flecha, focoIdx, resto, posFoco: tornillos[focoIdx].p3.clone() };
     }
 
     if (deExtra) {
@@ -5589,6 +5692,7 @@ const Pasos3D = (() => {
           etiquetasActuales = [
             { texto: "perno", pos: V(posU0.x, posU0.y + 0.004, zActual - 0.07) },
             { texto: "arandela", pos: V(posU0.x, posU0.y + 0.012, c0.ar1.position.z - 0.001) },
+            { texto: "casquillo", pos: V(posU0.x - 0.0055 * s, posU0.y - 0.001, (zc + zBrazoExt) / 2) },
             { texto: "tubo de la parte corta", pos: V(posU0.x + 0.034 * s, posU0.y, zBrazoExt - 0.001) },
             { texto: "tubo del escritorio", pos: V(posU0.x + 0.034 * s, posU0.y, zEscInt + 0.001) },
           ];
@@ -5693,18 +5797,20 @@ const Pasos3D = (() => {
         puntoAccion.set(0, 0.4, 0);
       } else {
         // Paso TAPA
-        const { tornillos, llave, flecha, focoIdx, resto, posFoco } = objetosTapa;
+        const { tornillos, destornillador, flecha, focoIdx, resto, posFoco } = objetosTapa;
         const foco = tornillos[focoIdx];
         const yPlaqBot = foco.p3.y - MEDIDAS.orejaEsp / 1000;
-        const yTorFin = yPlaqBot - MEDIDAS.arandelaM6Esp / 1000;
+        const yTorFin = yPlaqBot - MEDIDAS.arandelaTornilloEsp / 1000;
+        const hCabeza = MEDIDAS.tornilloCabezaAlt / 1000;
         const lejos = foco.pl.lejos;   // hacia el lado donde la plaquita no tiene tubo
         const poner = (tr, y) => {
           tr.tornillo.position.set(tr.p3.x, y, tr.p3.z);
+          // La arandela viaja con la cabeza hasta apoyar en la plaquita
           tr.arandela.position.set(tr.p3.x, y, tr.p3.z);
         };
 
         grupoTapa.position.set(0, 0, 0);
-        llave.visible = pIdx === 4;
+        destornillador.visible = false;
         flecha.visible = pIdx === 2 || pIdx === 4;
         puntoAccion.copy(posFoco);
 
@@ -5725,9 +5831,9 @@ const Pasos3D = (() => {
           grupoTapa.position.x = lerp(MEDIDAS.corrimientoTapa / 1000, 0, eT);
           camPosBase.set(posFoco.x + 0.024 * lejos, yPlaqBot - 0.07, posFoco.z + 0.036);
           camLookBase.set(posFoco.x, yPlaqBot, posFoco.z);
-          marcarPiezas(t < 0.97 ? foco.laton : null);
+          marcarPiezas(t < 0.97 ? foco.guia : null);
           etiquetasActuales = [
-            { texto: "tuerca", pos: V(posFoco.x + grupoTapa.position.x + 0.0028, posFoco.y - 0.0006, posFoco.z) },
+            { texto: "guía", pos: V(posFoco.x + grupoTapa.position.x + 0.0018, posFoco.y - 0.0006, posFoco.z) },
             { texto: "plaquita", pos: V(posFoco.x - 0.004 * lejos, yPlaqBot, posFoco.z - 0.016) },
             { texto: "tapa", pos: V(posFoco.x + 0.032 * lejos, posFoco.y, posFoco.z - 0.012) },
           ];
@@ -5735,24 +5841,29 @@ const Pasos3D = (() => {
           if (corrida > 0.002 && corrida < 0.024) etiquetasActuales.shift();
           zonasActuales = [{ pos: V(posFoco.x, yPlaqBot, posFoco.z), r: 0.012 }, { pos: V(posFoco.x + grupoTapa.position.x, posFoco.y, posFoco.z), r: 0.008 }];
         } else if (pIdx === 2) {
+          // Sube hasta que la punta toca la guía y desde ahí entra vuelta por vuelta
           const nVueltas = 3;
           const tEntra = ease(clamp01(t / 0.28));
           const tGira = clamp01((t - 0.28) / 0.72);
           const slot = tGira * nVueltas;
           const idxV = Math.min(nVueltas - 1, Math.floor(slot));
           const vueltas = idxV + ease(clamp01((slot - idxV) / 0.75));
-          const y = lerp(yPlaqBot - 0.04, yTorFin - 0.008, tEntra) + (vueltas / nVueltas) * 0.0055;
+          const yToca = foco.p3.y - foco.pl.tornillo.largo / 1000;
+          const y = lerp(yToca - 0.025, yToca, tEntra) + (vueltas / nVueltas) * (yTorFin - 0.0025 - yToca);
           poner(foco, y);
           foco.tornillo.rotation.y = GIRO.tornillo.signo * vueltas * Math.PI * 2;
+          destornillador.visible = true;
+          destornillador.position.set(posFoco.x, y - hCabeza, posFoco.z);
+          destornillador.rotation.y = foco.tornillo.rotation.y;
           marcarPiezas(foco.tornillo, foco.arandela);
-          flecha.position.set(posFoco.x, y - 0.011, posFoco.z);
+          flecha.position.set(posFoco.x, y - 0.014, posFoco.z);
           flecha.visible = t >= 0.28;
           if (t >= 0.28) contar(`Vuelta ${idxV + 1}`);
-          camPosBase.set(posFoco.x + 0.065 * lejos, yPlaqBot - 0.08, posFoco.z + 0.08);
-          camLookBase.set(posFoco.x, yPlaqBot - 0.012, posFoco.z);
+          camPosBase.set(posFoco.x + 0.085 * lejos, yPlaqBot - 0.095, posFoco.z + 0.105);
+          camLookBase.set(posFoco.x, yPlaqBot - 0.022, posFoco.z);
           etiquetasActuales = [
-            { texto: "tornillo", pos: V(posFoco.x + 0.005 * lejos, y - 0.004, posFoco.z) },
-            { texto: "arandela", pos: V(posFoco.x - 0.0085 * lejos, y + 0.0007, posFoco.z) },
+            { texto: "tornillo", pos: V(posFoco.x + 0.0025 * lejos, Math.min(y + 0.006, yPlaqBot - 0.004), posFoco.z) },
+            { texto: "arandela", pos: V(posFoco.x - 0.007 * lejos, y + 0.0005, posFoco.z) },
             { texto: "plaquita", pos: V(posFoco.x + 0.004 * lejos, yPlaqBot, posFoco.z - 0.016) },
           ];
           zonasActuales = [{ pos: V(posFoco.x, y - 0.006, posFoco.z), r: 0.022 }, { pos: V(posFoco.x, yPlaqBot, posFoco.z), r: 0.014 }];
@@ -5782,46 +5893,42 @@ const Pasos3D = (() => {
           puntoAccion.copy(tCam < 0.5 ? (k === 0 ? posFoco : tornillos[resto[k - 1]].p3) : tr.p3);
           contar(`${k + 2} de ${n + 1}`);
         } else if (pIdx === 4) {
-          // Apriete con llave hexagonal en L: cuarto de vuelta a cuarto de vuelta
+          // Apriete con el destornillador: cuarto de vuelta a cuarto de vuelta
           const nGolpes = 4;
           const slot = t * nGolpes;
           const idxG = Math.min(nGolpes - 1, Math.floor(slot));
           const fG = t >= 1 ? 0.72 : slot - idxG;
-          let bajaLlave = 0;
-          let giroLlave = 0;
+          let bajaHerr = 0;
+          let giroHerr = 0;
           if (fG < 0.2) {
-            bajaLlave = lerp(0.014, 0, ease(fG / 0.2));
+            bajaHerr = lerp(0.014, 0, ease(fG / 0.2));
           } else if (fG < 0.72) {
-            giroLlave = lerp(0, Math.PI / 2, ease((fG - 0.2) / 0.52));
+            giroHerr = lerp(0, Math.PI / 2, ease((fG - 0.2) / 0.52));
           } else {
-            bajaLlave = lerp(0, 0.014, ease((fG - 0.72) / 0.28));
-            giroLlave = Math.PI / 2;
+            bajaHerr = lerp(0, 0.014, ease((fG - 0.72) / 0.28));
+            giroHerr = Math.PI / 2;
           }
           const avance = (idxG + clamp01((fG - 0.2) / 0.52)) / nGolpes;
           const y = lerp(yTorFin - 0.0025, yTorFin, avance);
           poner(foco, y);
-          foco.tornillo.rotation.y = GIRO.tornillo.signo * (idxG * Math.PI / 2 + giroLlave);
-          const yCodo = y - MEDIDAS.tornilloCabezaAlt / 1000 + 0.003 - 0.038 - bajaLlave;
-          llave.position.set(posFoco.x, yCodo, posFoco.z);
-          // El brazo largo barre del lado libre, por debajo del tubo
-          const inicio = lejos > 0 ? -Math.PI / 4 : Math.PI * 3 / 4;
-          llave.rotation.y = inicio + GIRO.tornillo.signo * giroLlave;
-          marcarPiezas(llave);
-          flecha.position.set(posFoco.x, y - 0.012, posFoco.z);
+          foco.tornillo.rotation.y = GIRO.tornillo.signo * (idxG * Math.PI / 2 + giroHerr);
+          const yPunta = y - hCabeza - bajaHerr;
+          destornillador.visible = true;
+          destornillador.position.set(posFoco.x, yPunta, posFoco.z);
+          destornillador.rotation.y = GIRO.tornillo.signo * giroHerr;
+          marcarPiezas(destornillador);
+          flecha.position.set(posFoco.x, y - 0.014, posFoco.z);
           contar(`Apriete ${idxG + 1}`);
           camPosBase.set(posFoco.x + 0.09 * lejos, yPlaqBot - 0.125, posFoco.z + 0.135);
-          camLookBase.set(posFoco.x + 0.012 * lejos, yPlaqBot - 0.022, posFoco.z);
-          const brazo = V(0.055, 0, 0).applyAxisAngle(V(0, 1, 0), llave.rotation.y);
+          camLookBase.set(posFoco.x + 0.006 * lejos, yPlaqBot - 0.03, posFoco.z);
           etiquetasActuales = [
-            { texto: "llave", pos: V(posFoco.x + brazo.x, yCodo - 0.002, posFoco.z + brazo.z) },
-            { texto: "tornillo", pos: V(posFoco.x - 0.005 * lejos, y - 0.004, posFoco.z) },
-            { texto: "arandela", pos: V(posFoco.x + 0.0088 * lejos, y + 0.0007, posFoco.z) },
+            { texto: "destornillador", pos: V(posFoco.x + 0.0105 * lejos, yPunta - 0.06, posFoco.z) },
+            { texto: "tornillo", pos: V(posFoco.x - 0.004 * lejos, y - 0.002, posFoco.z) },
+            { texto: "arandela", pos: V(posFoco.x + 0.0072 * lejos, y + 0.0005, posFoco.z) },
             { texto: "plaquita", pos: V(posFoco.x + 0.004 * lejos, yPlaqBot, posFoco.z - 0.016) },
           ];
           zonasActuales = [{ pos: V(posFoco.x, y - 0.006, posFoco.z), r: 0.023 }];
-          [0.15, 0.55].forEach(k => zonasActuales.push({ pos: V(posFoco.x, lerp(yCodo, y, k), posFoco.z), r: 0.006 }));
-          [0.15, 0.4, 0.65, 0.9].forEach(k => zonasActuales.push(
-            { pos: V(posFoco.x + brazo.x * k / 0.73, yCodo, posFoco.z + brazo.z * k / 0.73), r: 0.006 }));
+          [0.02, 0.05, 0.08, 0.11].forEach(k => zonasActuales.push({ pos: V(posFoco.x, yPunta - k, posFoco.z), r: 0.01 }));
         } else {
           const ang = lerp(-0.75, -0.2, eT) * lado;
           const g = encuadrar(cajaMueble(0, altoM), [Math.sin(ang), 0.5, Math.cos(ang)]);
@@ -7124,7 +7231,10 @@ if (typeof module !== "undefined") module.exports = Pasos3D;
       interactivos.push(mesh);
 
       if (p.nombre.startsWith("Pata")) {
-        const altoPie = MotorMetal.ALTO_NIVELADOR / 1000;
+        const altoPie = MotorMetal.ALTO_NIVELADOR / 1000, tapaPata = MotorMetal.TAPA_PATA / 1000;
+        const chapa = new THREE.Mesh(new THREE.BoxGeometry(p.dim[0] / 1000, tapaPata, p.dim[1] / 1000), mesh.material);
+        chapa.position.set(cx, altoPie + tapaPata / 2, cz);
+        grupoMarco.add(chapa);
         const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, altoPie, 16), matGoma);
         pie.position.set(cx, altoPie / 2, cz);
         pie.castShadow = true;

@@ -12,8 +12,8 @@ const fallos = [];
 const verifica = (cond, msg) => { if (!cond) fallos.push(msg); };
 const esTubo = p => p.material === MotorMetal.MATERIAL_TUBO;
 const esPlaquita = p => /^Oreja/.test(p.nombre);
-const ALTO_NIVELADOR = MotorMetal.ALTO_NIVELADOR;
-const BANNED = /\b[HMR]-\d|brazo|grommet/i;
+const BASE_TUBO = MotorMetal.BASE_TUBO;
+const BANNED = /\b[HMR]-\d|brazo|grommet|inserto|allen|broca de 8 mm para madera|\bM6\b/i;
 
 const base = (ancho, prof, alto, tipo, color, pas, extra) => Object.assign({
   dimensiones: { ancho, profundidad: prof, alto },
@@ -80,6 +80,21 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
     `${nombre}: de costado falta la letra de la barra larga`);
   const ctx = nombre;
 
+  // Herrajes (26-12): sin tuerca metida en la madera; casquillos solo con parte corta; una tapa por pata
+  const ids = [];
+  (function junta(v) {
+    if (Array.isArray(v)) v.forEach(junta);
+    else if (v && typeof v === "object") { if (typeof v.id === "string") ids.push(v.id); Object.values(v).forEach(junta); }
+  })(H);
+  ["her-llave-m6", "her-llave-inserto", "her-broca-8"].forEach(id => verifica(!ids.includes(id), `${ctx}: sigue la herramienta ${id}`));
+  ["her-destornillador", "her-broca-3", "fer-arandela"].forEach(id => verifica(ids.includes(id), `${ctx}: falta ${id}`));
+  verifica((d.compras["H-34"] || 0) === (receta.brazo ? 4 : 0), `${ctx}: casquillos ${d.compras["H-34"]}`);
+  verifica(d.compras["H-35"] === d.compras["H-24"], `${ctx}: tapas de pata y patas no coinciden`);
+  const como = H.soldador.secciones.find(s => s.id === "como");
+  verifica(como && como.titulo === "Cómo hacerlo" && como.items[como.items.length - 1] === "Si harías algo distinto, dímelo antes de empezar.",
+    `${ctx}: «Cómo hacerlo» no termina en la invitación a decir otra forma`);
+  verifica(como && !como.items.some(t => /[?¿]/.test(t)), `${ctx}: «Cómo hacerlo» trae preguntas`);
+
   // 1. Cantidades: cada clave de d.compras en exactamente una hoja, con la misma cantidad
   const renglones = [];
   for (const h of ["maderera", "ferreteria", "soldador"]) {
@@ -139,12 +154,12 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
   verifica((d.espesorTapa === 36) === renglones.some(r => r.id === "mad-cola"),
     `${ctx}: la cola de carpintero debe estar solo con tapa doble`);
 
-  // 5. Altura de las barras bajas: desde la punta de abajo de la pata (pos[2] menos ALTO_NIVELADOR)
+  // 5. Altura de las barras bajas: desde la punta de abajo de la pata (pos[2] menos BASE_TUBO)
   const marcos = H.soldador.secciones.find(s => s.id === "marcos").marcos;
   // Cada barra baja se dice con su letra y su altura
   const grupos = Compras.tubos(d);
   const revisaBajas = (marco, piezas, donde) => piezas.filter(p => esTubo(p) && /inferior|barra baja/i.test(p.nombre)).forEach(p => {
-    const letra = grupos.find(g => g.piezas.includes(p.nombre)).letra, alto = Math.round(p.pos[2] - ALTO_NIVELADOR);
+    const letra = grupos.find(g => g.piezas.includes(p.nombre)).letra, alto = Math.round(p.pos[2] - BASE_TUBO);
     const medida = alto === 0 ? "al ras" : `a ${alto} mm`;
     verifica(marco.medidas.some(t => t.startsWith(`Barra ${letra} (`) && t.includes(medida)), `${ctx}: ${donde} falta la barra ${letra} ${medida}`);
   });
@@ -214,6 +229,20 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
   const total = orejas.length, esperadoTotal = d.compras["H-21"];
   verifica(total === esperadoTotal, `${ctx}: ${total} plaquitas y H-21 dice ${esperadoTotal}`);
 }
+
+// En el escritorio recto de 200 × 80 ninguna plaquita toca un pasacables
+for (const cantidad of [1, 2, 3]) for (const diametro of [60, 80]) {
+  const d = MotorMetal.despiece(base(2000, 800, 750, "doble_18", "Roble", { cantidad, diametro }));
+  const huecos = d.perforaciones.filter(h => h.diametro >= 20);
+  verifica(huecos.length === cantidad, `200×80: faltan pasacables (${huecos.length} de ${cantidad})`);
+  huecos.forEach(h => d.piezas.filter(esPlaquita).forEach(p => {
+    const cx = Math.max(p.pos[0], Math.min(h.x, p.pos[0] + p.dim[0])), cy = Math.max(p.pos[1], Math.min(h.y, p.pos[1] + p.dim[1]));
+    verifica(Math.hypot(h.x - cx, h.y - cy) >= h.diametro / 2, `200×80 (${cantidad} de ${diametro}): ${p.nombre} toca un pasacables`);
+  }));
+}
+
+// «Mi mueble» avisa que no se sienten
+verifica(require("fs").readFileSync(path.join(app, "guia_fuente.html"), "utf8").includes("No te sientes"), "«Mi mueble» sin el aviso «No te sientes»");
 
 if (fallos.length) {
   fallos.forEach(f => console.log("FALLO: " + f));

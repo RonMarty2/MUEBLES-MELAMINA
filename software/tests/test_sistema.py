@@ -638,19 +638,36 @@ for ancho_em in (900, 1300, 1600, 2000):
         prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: pasacables no cae sobre tubo",
                not choque_pas, f"({choque_pas})")
 
-        # Todo agujero de inserto cae sobre su oreja
+        # Todo agujero guía cae sobre su oreja
         orejas = [p for p in m_var.piezas if p.material == _MAT_OREJA]
-        ins_perfs = [pf for pf in m_var.perforaciones if "inserto" in pf.para_que]
-        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: un inserto por oreja",
-               len(ins_perfs) == len(orejas))
+        guias = [pf for pf in m_var.perforaciones if "guía del tornillo" in pf.para_que]
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: una guía de 3 mm por oreja",
+               len(guias) == len(orejas) and all(pf.diametro == 3 for pf in guias))
         sin_oreja = [
-            (pf.x, pf.y) for pf in ins_perfs
+            (pf.x, pf.y) for pf in guias
             if not any(o.pos[0] <= pf.x <= o.pos[0] + o.dim[0]
                        and o.pos[1] <= pf.y <= o.pos[1] + o.dim[1]
                        for o in orejas)
         ]
-        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: todo inserto cae sobre su oreja",
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: toda guía cae sobre su oreja",
                not sin_oreja, f"({sin_oreja})")
+
+        # Herrajes: ningún tornillo asoma, una arandela por tornillo, casquillos solo con brazo
+        cant = {h.codigo: h.cantidad for h in m_var.herrajes}
+        doble_em = tipo_tapa == "doble_18"
+        brazo_em = bool(r_var.get("brazo"))
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: ningún tornillo asoma",
+               (not cant.get("H-23") or (doble_em and 30 - 3 - 1 < 36))
+               and (not cant.get("H-33") or 16 - 3 - 1 < 18))
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: un tornillo y una arandela por oreja",
+               cant.get("H-23", 0) + cant.get("H-33", 0) == len(orejas) == cant.get("H-22"))
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: casquillos solo con brazo",
+               cant.get("H-34", 0) == (4 if brazo_em else 0))
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: una tapa por pata",
+               cant.get("H-35") == cant.get("H-24"))
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: alto total 750",
+               r_var["dimensiones"]["alto"] != 750
+               or max(p.pos[2] + p.dim[2] for p in m_var.piezas) == 750)
 
         # Cada pieza aparece en algún paso de instrucciones y sin códigos R-xx
         pasos_em = instrucciones_armado(m_var, r_var)
@@ -660,6 +677,10 @@ for ancho_em in (900, 1300, 1600, 2000):
         texto_em = " ".join(p["titulo"] + " " + p["texto"] + " " + p["tip"] for p in pasos_em)
         prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: instrucciones sin R-xx",
                not _re.search(r"\bR-\d+\b", texto_em))
+        todo_em = texto_em + " ".join(p["herraje"] for p in pasos_em) + " ".join(
+            h.nombre + " " + h.para_que for h in m_var.herrajes)
+        prueba(f"escritorio_metal {ancho_em} {tipo_tapa}: sin herraje viejo en los textos",
+               not _re.search(r"inserto|allen|broca de 8 mm para madera|\bM6\b", todo_em, _re.I))
 
 # Rechazo de medida fuera de rango y campo desconocido
 casos_invalidos_em = [
@@ -678,7 +699,7 @@ for nombre_em, cambios_em, texto_esp_em in casos_invalidos_em:
 m_em = despiece_escritorio_metal(r_em)
 with open(Path(__file__).parent.parent / "nucleo" / "precios.json", encoding="utf-8") as f:
     precios_em = json.load(f)
-for cod in ("H-20", "H-21", "H-22", "H-23", "H-24", "H-25", "H-26", "H-27"):
+for cod in ("H-20", "H-21", "H-22", "H-23", "H-24", "H-25", "H-26", "H-27", "H-33", "H-34", "H-35"):
     clave_h = _MAPA_PRECIOS.get(cod)
     prueba(f"escritorio_metal: {cod} en MAPA_PRECIOS y precios.json",
            clave_h is not None and clave_h in precios_em)

@@ -10,7 +10,7 @@ const Fabricacion = (() => {
   const TUBOS = {
     "40x40": { material: "Tubo de acero 40×40×2 mm", nombre: "40 × 40 × 2 mm", kg: 2.39, codigo: "H-20" },
     "80x40": { material: "Tubo de acero 80×40×2 mm", nombre: "80 × 40 × 2 mm", kg: 3.6, codigo: "T-80" },
-    "20x20": { material: "Tubo de acero 20×20×1,5 mm", nombre: "20 × 20 × 1,5 mm", kg: 0.87, codigo: "T-20" },
+    "20x20": { material: "Tubo de acero 20×20×1,6 mm", nombre: "20 × 20 × 1,6 mm", kg: 0.92, codigo: "T-20" },
   };
   const BARRA = 6000, SIERRA = 3;
   const esTubo = p => p.material.startsWith("Tubo");
@@ -135,8 +135,10 @@ const Fabricacion = (() => {
 
     const c = d.compras;
     Object.entries(d.tubos).forEach(([k, t]) => { c[TUBOS[k].codigo] = t.barras; });
-    c["H-21"] = c["H-22"] = c["H-23"] = planchas.length;
-    c["H-24"] = patas.length;
+    c["H-21"] = c["H-22"] = planchas.length;
+    const cortos = planchas.length - (c["H-23"] || 0);
+    if (cortos) c["H-33"] = cortos;
+    c["H-24"] = c["H-35"] = patas.length;
     c["H-25"] = d.puntas.filter(q => q.tipo === "40x40").length;
     const anchos = d.puntas.filter(q => q.tipo === "80x40").length;
     if (anchos) c["T-25"] = anchos;
@@ -146,7 +148,7 @@ const Fabricacion = (() => {
     const tabla = d.piezas.find(p => p.nombre === "Estante de la CPU");
     if (tabla) {
       planchas.filter(p => p.estante).forEach(p =>
-        d.perforaciones.push({ pieza: tabla.nombre, x: p.pos[0] + 20, y: p.pos[1] + 20, diametro: 8 }));
+        d.perforaciones.push({ pieza: tabla.nombre, x: p.pos[0] + 20, y: p.pos[1] + 20, diametro: 3 }));
     }
     const tablasExtra = d.piezas.filter(p => p.extra && /^Melamina/.test(p.material));
     if (tablasExtra.length) {
@@ -176,7 +178,7 @@ const Fabricacion = (() => {
     const led = d.piezas.find(p => p.material === "Tira LED");
     if (led) {
       const metros = Math.ceil(led.largo / 100) / 10;
-      d.led = { metros, amperios: Math.ceil(metros * 10 * 1.2 / 12 * 2) / 2 };
+      d.led = { metros, amperios: 2 };   // 12 V, hasta 10 W por metro y 1,5 m: fuente de 2 A
       c["L-01"] = metros; c["L-02"] = 1;
     }
     return d;

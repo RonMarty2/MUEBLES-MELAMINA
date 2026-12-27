@@ -325,6 +325,7 @@ def instrucciones_escritorio_metal(mueble, receta):
                       "piezas": piezas or [], "herraje": herraje, "tip": tip})
 
     doble = _tapa_doble(mueble)
+    con_brazo = receta.get("brazo") is not None
     piezas_marco = [
         "Larguero superior delantero",
         "Larguero superior trasero",
@@ -344,22 +345,35 @@ def instrucciones_escritorio_metal(mueble, receta):
         "Oreja de fijación",
     ]
     num_orejas = sum(1 for p in mueble.piezas if p.nombre.startswith("Oreja de fijación"))
+    largo_tornillo = "5×30" if doble else "5×16"
+    hondo_guia = 25 if doble else 12
 
     # (a) Hoja para el soldador
+    texto_soldador = (
+        "Lleva al soldador la sección de piezas metálicas de la lista de cortes "
+        "para que corte y suelde todos los tubos de 40×40 mm (pared de 2 mm) y las "
+        f"{num_orejas} orejas de sujeción (cada una con un agujero de 7 mm en el centro). "
+        "En la punta de abajo de cada pata va una tapa de planchuela de 3 mm con tuerca M8 "
+        "soldada por dentro. "
+    )
+    if con_brazo:
+        texto_soldador += (
+            "En los dos tubos que cruzan los pernos de la parte corta van 4 casquillos "
+            "(tubito de 9 mm por dentro y 40 mm de largo, soldados al ras). "
+        )
+    texto_soldador += "Pídele que lime y deje lisas las soldaduras."
     paso("Prepara la hoja para el soldador",
-         "Lleva al soldador la sección de piezas metálicas de la lista de cortes "
-         "para que corte y suelde todos los tubos de 40×40×2 mm y las "
-         f"{num_orejas} orejas de sujeción (cada una con un agujero de 7 mm en el centro). "
-         "Pídele que lime y deje lisas las soldaduras.",
+         texto_soldador,
          piezas=piezas_marco,
-         herraje="Barra de tubo de acero 40×40×2 mm (6 m) + Orejas de planchuela 40×40×3 mm",
+         herraje="Barra de tubo de acero 40×40×2 mm (6 m) + Orejas de planchuela 40×40×3 mm + Tapa de pata 3 mm con tuerca M8"
+                 + (" + 4 casquillos de 9×40 mm" if con_brazo else ""),
          tip="Las orejas deben quedar al ras de la cara de arriba del marco para que la tapa apoye pareja.")
 
     # (b) Revisar el marco al recibirlo
     paso("Revisa el marco al recibirlo",
          "Apoya el marco en un piso parejo y comprueba que las 4 patas apoyen a la vez, "
          "sin balancearse. Luego mide las dos diagonales de arriba (de esquina a esquina opuesta) "
-         "y las de los costados: deben medir lo mismo (diferencia máxima de 2 mm).",
+         "y las de los costados: deben medir lo mismo (diferencia máxima de 3 mm).",
          piezas=["Pata delantera (izq)", "Pata delantera (der)",
                  "Pata trasera (izq)", "Pata trasera (der)"],
          tip="Si el marco está torcido o cojea, pídele al soldador que lo corrija antes de pintar.")
@@ -367,12 +381,12 @@ def instrucciones_escritorio_metal(mueble, receta):
     # (c) Lijar, limpiar y pintar
     paso("Lija, limpia y pinta el marco",
          "Repasa todo el acero con lija fina para quitar restos de grasa, óxido o escoria. "
-         "Limpia el polvo con un trapo y aplica primero una mano de pintura anticorrosiva "
-         "y luego dos manos de esmalte del color que prefieras, dejando secar bien entre manos. "
-         "Cuando seque del todo, coloca los 4 tapones plásticos en las puntas abiertas de los "
-         "largueros superiores.",
+         "Limpia el polvo con un trapo y aplica primero 2 o 3 manos de pintura anticorrosiva "
+         "y luego 2 manos de esmalte sintético del color que prefieras, dejando secar bien entre manos. "
+         "Cuando seque del todo, coloca los tapones plásticos en las puntas abiertas de los "
+         "tubos de arriba.",
          piezas=["Larguero superior delantero", "Larguero superior trasero"],
-         herraje="Pintura para el marco (anticorrosivo + esmalte) + Tapón plástico 40×40",
+         herraje="Pintura para el marco (anticorrosivo 2-3 manos + esmalte sintético 2 manos) + Tapón plástico 40×40",
          tip="Pinta en un lugar ventilado y deja secar bien antes de apoyar la tapa de melamina.")
 
     # (d) Unir las dos capas de la tapa (solo si es doble)
@@ -386,17 +400,16 @@ def instrucciones_escritorio_metal(mueble, receta):
              herraje="Tornillo aglomerado 4×30",
              tip="Asegúrate de atornillar siempre desde la cara oculta para que no asome ningún tornillo arriba.")
 
-    # (e) Marcar y hacer agujeros de 8 mm y 14 mm de hondo para las tuercas inserto
+    # (e) Marcar y hacer guías de 3 mm para los tornillos para aglomerado
     base_tapa = "Tapa capa inferior (oculta)" if doble else "Tapa"
-    paso("Marca y haz los agujeros para las tuercas inserto",
+    paso("Marca y haz los agujeros guía de 3 mm",
          "Pon la tapa boca abajo sobre una manta o cartón para no rayarla y apoya el marco "
          "boca abajo encima, bien centrado. Marca con un lápiz el centro de cada una de las "
-         f"{num_orejas} orejas. Retira el marco y haz un agujero de 8 mm de diámetro y 14 mm "
-         "de profundidad en cada marca (sin atravesar la tapa). Enrosca una tuerca inserto M6 "
-         "en cada agujero hasta que quede al ras.",
+         f"{num_orejas} orejas. Retira el marco y haz un agujero guía de 3 mm de diámetro y "
+         f"{hondo_guia} mm de profundidad en cada marca (sin atravesar la tapa).",
          piezas=[base_tapa],
-         herraje="Tuerca inserto M6×13 para madera",
-         tip="Pon cinta adhesiva en la broca a los 14 mm como tope para no pasarte de profundidad.")
+         herraje="Broca de 3 mm para madera + cinta de papel",
+         tip=f"Pon cinta adhesiva en la broca a los {hondo_guia} mm como tope para no pasarte de profundidad. Usa el taladro sin martillo.")
 
     # (f) Pasacables
     pas = receta.get("pasacables", {})
@@ -412,32 +425,32 @@ def instrucciones_escritorio_metal(mueble, receta):
              herraje=f"Grommet Ø{diam_pas}",
              tip="Perfora desde la cara visible hacia abajo con un madero de apoyo para no astillar.")
 
-    # (g) Poner la tapa sobre el marco y apretar los M6
+    # (g) Poner la tapa sobre el marco y atornillar con arandela
     tapa_final = ["Tapa capa inferior (oculta)", "Tapa capa superior (visible)"] if doble else ["Tapa"]
     paso("Coloca la tapa sobre el marco y aprieta los tornillos",
          "Pon el marco de pie en su lugar y apoya la tapa encima, alineada con el vuelo parejo "
-         f"por los cuatro lados. Desde abajo, mete los {num_orejas} tornillos M6×16 con su arandela "
-         "a través de cada oreja hacia las tuercas inserto. Apriétalos primero a mano hasta "
-         "que asienten y después con llave, sin forzar, para no dañar las roscas.",
+         f"por los cuatro lados. Desde abajo, mete los {num_orejas} tornillos para aglomerado "
+         f"{largo_tornillo} mm con su arandela a través de cada oreja hacia los agujeros guía. "
+         "Apriétalos con destornillador de estrella y para cuando la arandela quede firme.",
          piezas=tapa_final,
-         herraje="Tornillo M6×16 con arandela",
-         tip="Presenta primero todos los tornillos flojos y apriétalos recién cuando todos hayan entrado.")
+         herraje=f"Tornillo para aglomerado {largo_tornillo} mm + arandela para tornillo de 5 mm",
+         tip="Presenta primero todos los tornillos sin apretar del todo y ajústalos recién cuando todos hayan entrado.")
 
     # (h) Regular las patas
     paso("Regula las patas",
-         "Enrosca una pata regulable M8 en la base de cada una de las 4 patas del marco. "
-         "Gíralas con la mano hasta que todas queden firmes contra el piso y la tapa quede "
-         "nivelada.",
+         "Enrosca una pata regulable M8 en la tuerca soldada dentro de la tapa de pata de cada "
+         "una de las patas del marco. Gíralas con la mano hasta que todas queden firmes contra "
+         "el piso y la tapa quede nivelada.",
          piezas=["Pata delantera (izq)", "Pata delantera (der)",
                  "Pata trasera (izq)", "Pata trasera (der)"],
-         herraje="Pata regulable M8 + base con tuerca para soldar",
+         herraje="Pata regulable M8 + tapa de pata con tuerca M8",
          tip="Si el piso está desnivelado, regula solo la pata que quede en el aire.")
 
     # (i) Comprobar que no baila
     paso("Comprueba que no baila",
          "Empuja suavemente el escritorio desde el frente y desde un costado, y apoya las manos "
          "en cada esquina. No debe cojear ni moverse. Si notas algún balanceo, vuelve a ajustar "
-         "la pata regulable correspondiente y revisa que los tornillos M6 estén bien apretados.",
+         "la pata regulable correspondiente y revisa que los tornillos de la tapa estén firmes.",
          tip="Para mover el escritorio más adelante, levántalo entre dos personas o retira la tapa.")
     return pasos
 

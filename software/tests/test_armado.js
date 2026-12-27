@@ -152,18 +152,34 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
   const esperado = ["patas", "en-su-lugar", L && "unir", "nivelar", L && "repisa", receta.bandeja && "regleta", "tapa",
     L && "tapa-corta", receta.pasacables.cantidad && "aros", "no-baila", "cables"].filter(Boolean);
   verifica(P.armar.map(p => p.id).join() === esperado.join(), `${nombre}: orden de armar ${P.armar.map(p => p.id)}`);
-  const prep = ["lugar", "tablas", "marco", L && "prueba-union", "pintar", "tapones", "tuercas-tapa", L && "tuercas-corta", L && "tuercas-repisa"].filter(Boolean);
+  const prep = ["lugar", "tablas", "marco", L && "prueba-union", "pintar", "tapones", "guias-tapa", L && "guias-corta", L && "guias-repisa"].filter(Boolean);
   verifica(P.preparar.map(p => p.id).join() === prep.join(), `${nombre}: orden de preparar ${P.preparar.map(p => p.id)}`);
 
   // Los agujeros de los cables se ven en todo dibujo que muestre las tapas, y cada número lleva a su punto (crítico, 26-12)
   const huecos = id => (todos.find(p => p.id === id).dibujos[0].svg.match(/class="iso-hoyo"/g) || []).length;
   const enTapa = d.perforaciones.filter(h => h.diametro >= 20 && d.piezas.some(p => p.nombre === h.pieza && !/^Brazo/.test(p.nombre))).length;
-  if (receta.pasacables.cantidad) ["tablas", "tuercas-tapa", "tapa", "aros"].forEach(id =>
+  if (receta.pasacables.cantidad) ["tablas", "guias-tapa", "tapa", "aros"].forEach(id =>
     verifica(huecos(id) >= enTapa, `${nombre}/${id}: dibuja ${huecos(id)} agujeros de cables y la tapa tiene ${enTapa}`));
-  ["tuercas-tapa", L && "tuercas-corta"].filter(Boolean).forEach(id => {
+  [["guias-tapa", "tapa"], L && ["guias-corta", "tapa-corta"]].filter(Boolean).forEach(([id, donde]) => {
     const p = todos.find(x => x.id === id), n = (p.dibujos[0].svg.match(/class="iso-marca"/g) || []).length;
-    verifica(n === p.usa["H-22"], `${nombre}/${id}: marca ${n} puntos y van ${p.usa["H-22"]} tuercas`);
+    const van = todos.find(x => x.id === donde).usa["H-22"];
+    verifica(n === van, `${nombre}/${id}: marca ${n} puntos y van ${van} tornillos`);
   });
+
+  // Herrajes (26-12): sin tuerca metida en la madera; cada tornillo lleva su arandela y ninguno asoma
+  textos(P, []).forEach(t => verifica(!/inserto|allen|broca de 8 mm para madera|\bM6\b/i.test(t), `${nombre}: herraje viejo en «${t}»`));
+  const LARGOS = { "H-23": 30, "H-33": 16 };
+  todos.filter(p => p.usa["H-23"] || p.usa["H-33"]).forEach(p => {
+    const espesor = /^tapa/.test(p.id) ? d.espesorTapa : 18;
+    Object.keys(LARGOS).filter(c => p.usa[c]).forEach(c => {
+      verifica(LARGOS[c] - 3 - 1 < espesor, `${nombre}/${p.id}: el tornillo de ${LARGOS[c]} mm asoma en ${espesor} mm`);
+      verifica(p.usa[c] === p.usa["H-22"], `${nombre}/${p.id}: no hay una arandela por tornillo`);
+      verifica(p.agarra.some(a => a.texto.includes(`5 × ${LARGOS[c]} mm`)), `${nombre}/${p.id}: no hace agarrar el tornillo de ${LARGOS[c]}`);
+    });
+    verifica(p.como.some(t => /arandela quede firme/.test(t)), `${nombre}/${p.id}: no dice cuándo parar de atornillar`);
+  });
+  verifica((d.compras["H-34"] || 0) === (L ? 4 : 0), `${nombre}: casquillos ${d.compras["H-34"]}`);
+  verifica(d.compras["H-35"] === d.compras["H-24"], `${nombre}: tapas de pata y patas no coinciden`);
   verifica((todos.find(p => p.id === "marco").dibujos[0].svg.match(/class="iso-marca"/g) || []).length === d.compras["H-21"], `${nombre}: puntos de plaquitas`);
 
   // Dibujos que pidió el crítico (26-12): la burbuja, los cables hasta la regleta, las plaquitas tapadas y los colores elegidos
@@ -171,7 +187,7 @@ for (const [nombre, receta] of Object.entries(RECETAS)) {
   verifica(/burbuja/.test(svgs("nivelar")), `${nombre}: falta el dibujo de la burbuja`);
   if (receta.bandeja) verifica((svgs("cables").match(/iso-cable/g) || []).length === 1 + receta.pasacables.cantidad + (L ? 1 : 0) + (L && receta.pasacables.cantidad ? d.perforaciones.filter(h => h.diametro >= 20).length - receta.pasacables.cantidad : 0),
     `${nombre}: no están todos los cables hasta la regleta`);
-  if (L) verifica(/iso-tapada/.test(svgs("tuercas-corta")), `${nombre}: no se marcan las plaquitas tapadas`);
+  if (L) verifica(/iso-tapada/.test(svgs("guias-corta")), `${nombre}: no se marcan las plaquitas tapadas`);
   verifica(/iso-tabla/.test(svgs("terminado")) && /iso-metal/.test(svgs("terminado")), `${nombre}: Terminado sin los colores elegidos`);
 
   // 6. Tapones

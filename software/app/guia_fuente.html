@@ -478,6 +478,7 @@ __PASOS3D_CSS__
           <p class="aviso-tope" id="aviso-huecos" hidden></p>
         </section>
         <p class="intro">Las patas y el marco son de acero soldado: por eso no baila. La tapa, que es la tabla de arriba, va atornillada y se saca para mudarlo.</p>
+        <p class="intro">Aguanta el uso normal. No te sientes ni te pares en el borde: con una persona de 80 kg apoyada al centro del borde, la tapa se doblaría cerca de 1 cm.</p>
 
         <section class="seccion" aria-label="Forma">
           <fieldset class="muestras-grupo">
@@ -1376,7 +1377,10 @@ __ARMADO_PANTALLA_JS__
       interactivos.push(mesh);
 
       if (p.nombre.startsWith("Pata")) {
-        const altoPie = MotorMetal.ALTO_NIVELADOR / 1000;
+        const altoPie = MotorMetal.ALTO_NIVELADOR / 1000, tapaPata = MotorMetal.TAPA_PATA / 1000;
+        const chapa = new THREE.Mesh(new THREE.BoxGeometry(p.dim[0] / 1000, tapaPata, p.dim[1] / 1000), mesh.material);
+        chapa.position.set(cx, altoPie + tapaPata / 2, cz);
+        grupoMarco.add(chapa);
         const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, altoPie, 16), matGoma);
         pie.position.set(cx, altoPie / 2, cz);
         pie.castShadow = true;
