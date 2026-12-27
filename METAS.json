@@ -131,23 +131,23 @@
    "listo_cuando": [
     {
      "que": "Mi cuarto: ancho, largo, alto, puerta, ventana y enchufes se ponen en la pantalla, con un cuarto de ejemplo cargado y su escritorio actual adentro, sin cambios",
-     "valor": 0,
-     "prueba": ""
+     "valor": 75,
+     "prueba": "MI_CUARTO.html instalado; usado en navegador en 6 tamaños de pantalla; falta que Ronald ponga su cuarto"
     },
     {
      "que": "Pido escritorio, ropero o repisas y salen 3 propuestas en 3D; cada una dice en palabras simples si entra, si la puerta y los cajones abren y si queda paso (60 cm o más)",
-     "valor": 0,
-     "prueba": ""
+     "valor": 75,
+     "prueba": "116 comprobaciones de test_cuarto.js y 61 casos aparte (pasillos, puerta, ventana, techo bajo); falta que Ronald lo vea"
     },
     {
      "que": "Marco «Me interesa» o «No me interesa» y al volver a abrir sigue marcado; cada propuesta dice «todavía no comprar»",
-     "valor": 0,
-     "prueba": ""
+     "valor": 100,
+     "prueba": "marcado en navegador, página recargada y sigue marcado; aviso «Todavía no comprar» en Propuestas"
     },
     {
      "que": "Planos, materiales, compras y pasos salen solo de lo marcado «Me interesa», con su verificar-mueble propio; de lo demás, nada",
-     "valor": 0,
-     "prueba": ""
+     "valor": 25,
+     "prueba": "«Fabricar» abre planos, compras y pasos del escritorio marcado en sus 5 tamaños (test_mueble.js); ropero y repisas apagados; ninguno tiene aún su verificar-mueble completo"
     }
    ],
    "no_entra": "Otros muebles (cama, cocina), foto del cuarto, precios, varios cuartos a la vez"
@@ -155,7 +155,7 @@
  ],
  "ahora": {
   "meta": "M6",
-  "paso": "Hacer en copia el cálculo que dice si un mueble entra en el cuarto y arma 3 propuestas, con sus pruebas; después, la pantalla"
+  "paso": "Diseñar y comprobar el marco de acero del ropero (experto-fabricacion y verificar-mueble); después las repisas"
  },
  "despues": [
   "Pasar el escritorio común al mismo formato (el ropero entra ahora por M6)",
@@ -174,7 +174,10 @@
   "26-12-2026: Ronald no entendió los pasos con dibujos planos; pasan a 3D realista, empezando por una muestra de 3",
   "27-12-2026: se corrigieron 2 tornillos de la tapa que la bandeja tapaba, 2 pestañas de la malla donde no entraba el taladro, los tornillos que chocaban en el elevador y el orden de la repisa y la luz",
   "27-12-2026: colores más reales y hojas de compra más claras tras dos críticos; las hojas de los tres lugares llevan fecha y dicen «versión 2»",
-  "27-12-2026: Ronald pidió que el programa parta del cuarto y proponga muebles, y eligió A (primera versión): se suma M6. El total baja porque la meta nueva empieza en 0; lo hecho no se perdió. Espera de Ronald en M4: recorrer los pasos"
+  "27-12-2026: Ronald pidió que el programa parta del cuarto y proponga muebles, y eligió A (primera versión): se suma M6. El total baja porque la meta nueva empieza en 0; lo hecho no se perdió. Espera de Ronald en M4: recorrer los pasos",
+  "27-12-2026: instalado MI_CUARTO.html: cuarto, 3 propuestas y «Me interesa»; «Fabricar» sigue apagado",
+  "27-12-2026: «Fabricar» encendido para el escritorio marcado de 180, 160 y 140 cm (MI_MUEBLE.html, dice «todavía no comprar»)",
+  "27-12-2026: «Fabricar» también en 120 y 100 cm; en escritorios de menos de 140 cm la bandeja de cables es más corta y sus tornillos salen bien ubicados (desde 140 cm nada cambió)"
  ],
  "decide_ronald": [
   "¿Te gusta cómo quedó la guía? ¿Qué cambiarías?"

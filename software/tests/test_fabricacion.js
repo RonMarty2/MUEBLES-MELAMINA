@@ -17,7 +17,7 @@ const fallos = new Set(), avisos = new Set();
 const ok = (c, m) => { comprobaciones++; if (!c) fallos.add(m); };
 
 const receta = lado => ({
-  dimensiones: { ancho: 2000, profundidad: 800, alto: 750 }, tapa: { tipo: "doble_18" }, material: { color: "Roble" },
+  dimensiones: { ancho: +process.env.MUEBLE_ANCHO || 2000, profundidad: +process.env.MUEBLE_FONDO || 800, alto: 750 }, tapa: { tipo: "doble_18" }, material: { color: "Roble" },
   pasacables: { cantidad: lado ? 3 : 2, diametro: 60 }, bandeja: true,
   brazo: lado ? { lado, largo: 1200, fondo: 600 } : null,
 });
@@ -26,6 +26,8 @@ const combos = [];
 for (const estiloX of [false, true]) {
   for (let m = 0; m < 16; m++) combos.push({ estiloX, ...Object.fromEntries(EXTRAS.map((k, i) => [k, Boolean(m & (1 << i))])) });
 }
+// En 100 cm la página no ofrece el estante de la CPU (no quedaría lugar para las rodillas)
+if (+process.env.MUEBLE_ANCHO < 1200) combos.splice(0, combos.length, ...combos.filter(x => !x.estante));
 
 const E = 0.5;
 const seMeten = (a, b) => [0, 1, 2].every(i => a.pos[i] + E < b.pos[i] + b.dim[i] && b.pos[i] + E < a.pos[i] + a.dim[i]);
@@ -262,4 +264,4 @@ if (fallos.size) {
   [...fallos].slice(0, 30).forEach(f => console.log("  - " + f));
   process.exit(1);
 }
-console.log(`OK test_fabricacion.js: ${combos.length * 3} combinaciones, ${comprobaciones} comprobaciones pasan`);
+console.log(`OK test_fabricacion.js (${receta(null).dimensiones.ancho}×${receta(null).dimensiones.profundidad}): ${combos.length * 3} combinaciones, ${comprobaciones} comprobaciones pasan`);

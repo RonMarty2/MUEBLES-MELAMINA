@@ -122,7 +122,7 @@ def despiece_escritorio_metal(receta):
     con_bandeja = bool(receta.get("bandeja", False))
     lb = 0
     if con_bandeja:
-        lb = min(1100, (A - 2 * v - 2 * e) - 100)
+        lb = min(1100, (A - 2 * v - 2 * e) - 180)  # 90 mm por lado: pestañas de la malla y taladro
         xb = math.floor((A - lb) / 2 + 0.5)
         piezas.append(Pieza("Bandeja de cables", lb, 310, 1.5, "Chapa de acero 1,5 mm",
                             (xb, y_tras - 150, z_sup - 80), (lb, 190, 80)))

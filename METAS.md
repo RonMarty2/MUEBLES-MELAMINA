@@ -1,6 +1,6 @@
 # METAS · MUEBLES
 
-> Lo escribe `metas.py` desde `METAS.json` (27-12-2026 12:07). No se edita a mano.
+> Lo escribe `metas.py` desde `METAS.json` (27-12-2026 18:09). No se edita a mano.
 
 ## A dónde vamos
 - «mi meta final es que el programa me muestre el mueble como quedará, paso a paso, para armar, PASO A PASO NO SUPONIENDO NADA PORQUE NO SÉ NADA, MATERIALES QUE SE NECESITA, DÓNDE VA CADA COSA, CÓMO DEBERÍA QUEDAR» (Ronald, 26-12-2026)
@@ -11,10 +11,10 @@
 - «el de muebles no puede evolucionar a algo mas, algo que nos permita meter dimenciones del cuarto y proponer muebles y todo?» (Ronald, 27-12-2026)
 - «solo aquello que me interese planiooficar su fabricacion» (Ronald, 27-12-2026): propuestas primero; planos, compras y pasos solo de lo que marque «Me interesa»
 
-## Avance total: 57 %
+## Avance total: 69 %
 Es el promedio de las metas, no el tiempo que falta.
 
-**Ahora (M6):** Hacer en copia el cálculo que dice si un mueble entra en el cuarto y arma 3 propuestas, con sus pruebas; después, la pantalla
+**Ahora (M6):** Diseñar y comprobar el marco de acero del ropero (experto-fabricacion y verificar-mueble); después las repisas
 
 ## M1 · Entiendo la pantalla apenas abro: 75 %
 Ronald abre el programa y sabe qué mirar y qué tocar, sin que nadie le explique.
@@ -71,15 +71,15 @@ Que ya no sea «horrible y no se entiende».
 
 **No entra:** Aprobarla solo porque las pruebas pasan
 
-## M6 · Pongo mi cuarto y me propone muebles que entran: 0 %
+## M6 · Pongo mi cuarto y me propone muebles que entran: 69 %
 Ronald pone las medidas de su cuarto, ve 3 propuestas dentro de él y solo planifica fabricar la que le interesa.
 
 | Listo cuando… | Avance | Prueba |
 |---|---|---|
-| Mi cuarto: ancho, largo, alto, puerta, ventana y enchufes se ponen en la pantalla, con un cuarto de ejemplo cargado y su escritorio actual adentro, sin cambios | 0 % | sin prueba escrita |
-| Pido escritorio, ropero o repisas y salen 3 propuestas en 3D; cada una dice en palabras simples si entra, si la puerta y los cajones abren y si queda paso (60 cm o más) | 0 % | sin prueba escrita |
-| Marco «Me interesa» o «No me interesa» y al volver a abrir sigue marcado; cada propuesta dice «todavía no comprar» | 0 % | sin prueba escrita |
-| Planos, materiales, compras y pasos salen solo de lo marcado «Me interesa», con su verificar-mueble propio; de lo demás, nada | 0 % | sin prueba escrita |
+| Mi cuarto: ancho, largo, alto, puerta, ventana y enchufes se ponen en la pantalla, con un cuarto de ejemplo cargado y su escritorio actual adentro, sin cambios | 75 % | MI_CUARTO.html instalado; usado en navegador en 6 tamaños de pantalla; falta que Ronald ponga su cuarto |
+| Pido escritorio, ropero o repisas y salen 3 propuestas en 3D; cada una dice en palabras simples si entra, si la puerta y los cajones abren y si queda paso (60 cm o más) | 75 % | 116 comprobaciones de test_cuarto.js y 61 casos aparte (pasillos, puerta, ventana, techo bajo); falta que Ronald lo vea |
+| Marco «Me interesa» o «No me interesa» y al volver a abrir sigue marcado; cada propuesta dice «todavía no comprar» | 100 % | marcado en navegador, página recargada y sigue marcado; aviso «Todavía no comprar» en Propuestas |
+| Planos, materiales, compras y pasos salen solo de lo marcado «Me interesa», con su verificar-mueble propio; de lo demás, nada | 25 % | «Fabricar» abre planos, compras y pasos del escritorio marcado en sus 5 tamaños (test_mueble.js); ropero y repisas apagados; ninguno tiene aún su verificar-mueble completo |
 
 **No entra:** Otros muebles (cama, cocina), foto del cuarto, precios, varios cuartos a la vez
 
@@ -104,3 +104,6 @@ Ronald pone las medidas de su cuarto, ve 3 propuestas dentro de él y solo plani
 - 27-12-2026: se corrigieron 2 tornillos de la tapa que la bandeja tapaba, 2 pestañas de la malla donde no entraba el taladro, los tornillos que chocaban en el elevador y el orden de la repisa y la luz
 - 27-12-2026: colores más reales y hojas de compra más claras tras dos críticos; las hojas de los tres lugares llevan fecha y dicen «versión 2»
 - 27-12-2026: Ronald pidió que el programa parta del cuarto y proponga muebles, y eligió A (primera versión): se suma M6. El total baja porque la meta nueva empieza en 0; lo hecho no se perdió. Espera de Ronald en M4: recorrer los pasos
+- 27-12-2026: instalado MI_CUARTO.html: cuarto, 3 propuestas y «Me interesa»; «Fabricar» sigue apagado
+- 27-12-2026: «Fabricar» encendido para el escritorio marcado de 180, 160 y 140 cm (MI_MUEBLE.html, dice «todavía no comprar»)
+- 27-12-2026: «Fabricar» también en 120 y 100 cm; en escritorios de menos de 140 cm la bandeja de cables es más corta y sus tornillos salen bien ubicados (desde 140 cm nada cambió)

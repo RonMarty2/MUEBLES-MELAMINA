@@ -86,7 +86,7 @@ const MotorMetal = (() => {
     const conBandeja = Boolean(receta.bandeja);
     let lb = 0, bandejaInfo = null;
     if (conBandeja) {
-      lb = Math.min(1100, (A - 2 * v - 2 * e) - 100);
+      lb = Math.min(1100, (A - 2 * v - 2 * e) - 180);   // 90 mm por lado: ahí van las pestañas de la malla y entra el taladro
       const xb = redondear((A - lb) / 2);
       const posB = [xb, yTras - 150, zSup - 80], dimB = [lb, 190, 80];
       pieza("Bandeja de cables", lb, 310, 1.5, "Chapa de acero 1,5 mm", posB, dimB);

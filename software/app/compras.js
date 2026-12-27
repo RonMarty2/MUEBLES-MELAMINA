@@ -793,7 +793,7 @@ const Compras = (() => {
         cortaSi ? { tipo: "lista", id: "pernos", titulo: "Los 2 pernos que unen las dos partes", items: pernos } : null,
         bandeja ? { tipo: "bandeja", id: "bandeja", titulo: "Bandeja de cables (chapa de 1,5 mm)",
           medidas: [`Largo ${mmTxt(bandeja.dim[0])}. Desde adelante hacia atrás: labio de 40 hacia arriba, fondo de 150, pared de 80 hacia arriba, pestaña de 40 hacia atrás. En total son 310 mm de chapa.`,
-            "La pestaña se atornilla debajo del tubo largo de arriba de atrás, con 4 tornillos (los de la ferretería), a 100, 400, 700 y 1000 mm de una punta de la bandeja.",
+            `La pestaña se atornilla debajo del tubo largo de arriba de atrás, con 4 tornillos (los de la ferretería), a ${[0, 1, 2, 3].map(i => Math.round(100 + i * (bandeja.dim[0] - 200) / 3)).join(", ").replace(/, (\d+)$/, " y $1")} mm de una punta de la bandeja.`,
             `Mirando desde adelante, la punta izquierda de la bandeja queda a ${mmTxt(bandeja.pos[0] - d.piezas.find(p => p.nombre === "Larguero superior trasero").pos[0])} de la punta izquierda de ese tubo.`],
           svg: svgBandeja() } : null,
         { tipo: "lista", id: "base", titulo: "Tapas de las patas",
