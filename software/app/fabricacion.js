@@ -169,7 +169,7 @@ const Fabricacion = (() => {
     }
     if (ex.elevador) {
       const n = d.piezas.filter(p => p.material === "Escuadra chica").length;
-      c["E-01"] = n; c["E-02"] = 4 * n; c["E-03"] = 4;
+      c["E-01"] = n; c["E-02"] = 4 * n; c["E-03"] = 8;
     }
     if (ex.repisaPared) {
       const n = d.piezas.filter(p => p.material === "Escuadra de repisa").length;

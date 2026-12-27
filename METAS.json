@@ -38,8 +38,8 @@
    "listo_cuando": [
     {
      "que": "Colores y materiales parecidos a los reales",
-     "valor": 25,
-     "prueba": "página fotografiada y corregida; falta un crítico y que Ronald la vea"
+     "valor": 75,
+     "prueba": "crítico aparte contra 9 fotos reales: nada grave (6,5 de 10); corregidos veta, canto, metal, malla, luz y sombra de las patas; falta que Ronald la vea"
     },
     {
      "que": "Medidas en cm sobre el dibujo",
@@ -67,7 +67,7 @@
     {
      "que": "Cada material tiene dibujo, para qué sirve, cuántos y dónde se pide",
      "valor": 75,
-     "prueba": "cada renglón de las 3 hojas tiene dibujo, para qué sirve, cantidad y cómo pedirlo; falta que un crítico y Ronald las vean"
+     "prueba": "un crítico leyó las 4 hojas como quien no sabe nada; corregido lo cierto (pintura, arandela ancha, pernos, los 10 autoperforantes, luz, color de la cinta); falta que Ronald las use"
     },
     {
      "que": "Hay una hoja para imprimir por lugar: maderera, ferretería y soldador",
@@ -125,7 +125,7 @@
  ],
  "ahora": {
   "meta": "M4",
-  "paso": "Hacer la muestra de 3 pasos en 3D realista y mostrársela a Ronald antes de hacer los demás"
+  "paso": "Los pasos en 3D ya están y se revisó que entren la mano y la herramienta; sigue que Ronald los recorra y diga dónde se traba"
  },
  "despues": [
   "Pasar el escritorio común y el ropero al mismo formato",
@@ -141,7 +141,9 @@
   "26-12-2026: los avisos de cuidado salen antes de empezar y los dibujos muestran agujeros, paredes y el punto exacto de cada marca",
   "26-12-2026: se dibujan la burbuja del nivel, el recorrido de los cables y las plaquitas tapadas; «Terminado» sale con los colores elegidos y el menú entra entero en celular",
   "26-12-2026: Ronald eligió la parte corta a la DERECHA («a»), mirando desde la silla; la guía ya está así",
-  "26-12-2026: Ronald no entendió los pasos con dibujos planos; pasan a 3D realista, empezando por una muestra de 3"
+  "26-12-2026: Ronald no entendió los pasos con dibujos planos; pasan a 3D realista, empezando por una muestra de 3",
+  "27-12-2026: se corrigieron 2 tornillos de la tapa que la bandeja tapaba, 2 pestañas de la malla donde no entraba el taladro, los tornillos que chocaban en el elevador y el orden de la repisa y la luz",
+  "27-12-2026: colores más reales y hojas de compra más claras tras dos críticos; las hojas de los tres lugares llevan fecha y dicen «versión 2»"
  ],
  "decide_ronald": [
   "¿Te gusta cómo quedó la guía? ¿Qué cambiarías?"

@@ -23,6 +23,7 @@ Z_TRAVESANO_BAJO = 100    # M-31
 Z_LARGUERO_BAJO = 250     # M-31
 OREJA = 40                # R-34: planchuela 40×40×3 con agujero al centro
 OREJA_AL_BORDE = 150      # R-34: del borde de la tapa al centro de la oreja
+LIBRE_BANDEJA = 30
 LARGO_BARRA = 6000        # H-20
 CORTE_SIERRA = 3
 MATERIAL_TUBO = "Tubo de acero 40×40×2 mm"
@@ -140,6 +141,9 @@ def despiece_escritorio_metal(receta):
                               y_pas - max(yc - OREJA / 2, min(y_pas, yc + OREJA / 2))) < pas["diametro"] / 2
                    for cx in x_pas):
                 yc = math.floor(y_pas - pas["diametro"] / 2 - OREJA / 2 - 5)
+            # Sobre la bandeja no entra el destornillador: la plaquita se corre hacia adelante
+            if con_bandeja and x_oreja + OREJA > xb - LIBRE_BANDEJA and x_oreja < xb + lb + LIBRE_BANDEJA:
+                yc = min(yc, y_tras - 150 - LIBRE_BANDEJA - OREJA // 2)
             num += 1
             piezas.append(Pieza(f"Oreja de fijación {num}", OREJA, OREJA, 3, MATERIAL_OREJA,
                                 (x_oreja, yc - OREJA // 2, z_marco - 3), (OREJA, OREJA, 3),
@@ -239,10 +243,10 @@ def despiece_escritorio_metal(receta):
                     ux = c - 45 if c - 45 >= A - F + 75 else c + 45
                     break
             perfs.append(Perforacion("Larguero superior delantero",
-                                     "frente (atraviesa los dos tubos)", ux, uz, 9,
+                                     "frente (atraviesa los dos tubos)", ux, uz, 13,
                                      "pasante", "perno de unión M8 del brazo"))
             perfs.append(Perforacion("Brazo: travesaño de unión",
-                                     "frente (atraviesa los dos tubos)", ux, uz, 9,
+                                     "frente (atraviesa los dos tubos)", ux, uz, 13,
                                      "pasante", "perno de unión M8 del brazo"))
 
         if es_izq:

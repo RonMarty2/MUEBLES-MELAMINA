@@ -67,6 +67,23 @@ function revisar(etq, r, ex) {
     ok(JSON.stringify(d.piezas) === JSON.stringify(base.piezas), `${etq}: cambiaron las piezas del sencillo`);
   }
 
+  // 1b. Entran la mano y la herramienta (revisión del 27-12)
+  const seCruzan = (a, b, k) => a.pos[k] < b.pos[k] + b.dim[k] && b.pos[k] < a.pos[k] + a.dim[k];
+  const bandeja = d.piezas.find(p => p.nombre === "Bandeja de cables");
+  if (bandeja) d.piezas.filter(p => /^Oreja/.test(p.nombre)).forEach(o =>
+    ok(!(seCruzan(o, bandeja, 0) && seCruzan(o, bandeja, 1)), `${etq}: ${o.nombre} queda sobre la bandeja y no entra el destornillador`));
+  const esc = d.piezas.filter(p => /^Elevador: escuadra/.test(p.nombre));
+  esc.forEach((a, i) => esc.slice(i + 1).forEach(b => ok(a.pos[1] !== b.pos[1] || a.pos[2] !== b.pos[2] || Math.abs(b.pos[0] - a.pos[0] - a.dim[0] - 18) > 1,
+    `${etq}: ${a.nombre} y ${b.nombre} quedan frente a frente y sus tornillos chocan`)));
+  // El taladro llega de frente a cada pestaña: 250 mm libres delante, con 25 mm alrededor del tornillo
+  d.piezas.filter(p => /^Malla: pestaña/.test(p.nombre)).forEach(q => {
+    const x = q.pos[0] + q.dim[0] / 2, z = q.pos[2] + (q.dim[2] > 100 ? q.dim[2] - 10 : 10);
+    const paso = { pos: [x - 25, q.pos[1] - 250, z - 25], dim: [50, 250, 50] };
+    ok(q.dim[1] === 3, `${etq}: ${q.nombre} no mira hacia adelante`);
+    d.piezas.filter(p => p !== q && p.pos && !p.diagonal && !/^(Tapa|Brazo: tapa|Elevador|Oreja)/.test(p.nombre) && p.extra !== "malla").forEach(p =>
+      ok(!([0, 1, 2].every(k => seCruzan(paso, p, k))), `${etq}: ${p.nombre} estorba al taladro en ${q.nombre}`));
+  });
+
   // 2. Nada choca ni flota
   const cajas = lista.filter(p => p.pos), diagonales = lista.filter(p => p.puntos);
   const deSiempre = p => base.piezas.some(o => o.nombre === p.nombre && String(o.pos) === String(p.pos) && String(o.dim) === String(p.dim));
@@ -170,6 +187,9 @@ function revisar(etq, r, ex) {
   const ids = todos.map(p => p.id);
   [["estante", ["estante", "guias-estante"]], ["elevador", ["armar-elevador", "elevador"]], ["led", ["led"]], ["repisaPared", ["repisa-pared"]], ["estiloX", ["malla"]]]
     .forEach(([k, l]) => l.forEach(id => ok(ids.includes(id) === Boolean(ex[k]), `${etq}: paso ${id} mal puesto`)));
+  const antesDe = (a, b) => !ids.includes(a) || !ids.includes(b) || ids.indexOf(a) < ids.indexOf(b);
+  ok(antesDe("repisa-pared", "en-su-lugar"), `${etq}: la repisa de pared se cuelga con el escritorio estorbando`);
+  ok(antesDe("led", ex.elevador ? "elevador" : "tapa"), `${etq}: la luz se pega cuando ya no se llega`);
   textos(P, []).forEach(t => ok(!EN_PASOS.test(t), `${etq}: en los pasos «${t.slice(0, 80)}»`));
   textos([P, H], []).forEach(t => {
     ok(!/inserto|allen|broca de 8 mm para madera|\bM6\b/i.test(t), `${etq}: herraje viejo «${t.slice(0, 80)}»`);

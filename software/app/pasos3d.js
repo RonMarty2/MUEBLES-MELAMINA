@@ -1341,6 +1341,7 @@ const Pasos3D = (() => {
       normalizarUVsTapa,
       normalizarUVsBrazo,
       crearTexturaTapa,
+      crearTexturaRombos,
       crearTexturaPiso,
       colorLineal,
       crearEntorno,
@@ -1466,10 +1467,10 @@ const Pasos3D = (() => {
     const texTapa = crearTexturaTapa(infoTapa);
     recursos.push(texTapa);
 
-    const matMetal = new THREE.MeshStandardMaterial({ color: colorLineal(infoMetal.hex), roughness: 0.48, metalness: 0.35 });
+    const matMetal = new THREE.MeshStandardMaterial({ color: colorLineal(infoMetal.hex), roughness: 0.34, metalness: 0.4 });
     const matInteriorTubo = new THREE.MeshStandardMaterial({ color: colorLineal("#5d676d"), roughness: 0.62, metalness: 0.55 });
     const matGoma = new THREE.MeshStandardMaterial({ color: colorLineal("#222528"), roughness: 0.88, metalness: 0.05 });
-    const matTapa = new THREE.MeshStandardMaterial({ map: texTapa, roughness: infoTapa.veta ? 0.58 : 0.45, metalness: 0.02 });
+    const matTapa = new THREE.MeshStandardMaterial({ map: texTapa, roughness: infoTapa.veta ? 0.46 : 0.42, metalness: 0.02 });
     const matGalv = new THREE.MeshStandardMaterial({ color: colorLineal("#bcc6cc"), roughness: 0.26, metalness: 0.86 });
     const texRoscaM8 = crearTexturaRosca(48, recursos);
     const matRoscaM8 = new THREE.MeshStandardMaterial({ map: texRoscaM8, bumpMap: texRoscaM8, bumpScale: 0.0018, roughness: 0.30, metalness: 0.84 });
@@ -1496,7 +1497,14 @@ const Pasos3D = (() => {
     grupoMiniMarca.add(esferaMini);
     grupoMiniMarca.visible = false;
 
-    const matMalla = new THREE.MeshStandardMaterial({ color: colorLineal(infoMetal.hex), roughness: 0.45, metalness: 0.45, transparent: true, opacity: 0.55 });
+    // Rombos de verdad, del mismo tamaño en cada paño
+    const matMallaDe = (ancho, alto) => {
+      const tex = crearTexturaRombos();
+      tex.repeat.set(ancho / 0.042, alto / 0.028);
+      const m = new THREE.MeshStandardMaterial({ color: colorLineal(infoMetal.hex), alphaMap: tex, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.34, metalness: 0.4 });
+      recursos.push(tex, m);
+      return m;
+    };
     const orejas = [];
     const tubosUnion = [];
 
@@ -1561,7 +1569,7 @@ const Pasos3D = (() => {
       const geom = esOreja ? geometriaOreja(sx, sy, sz, MEDIDAS.agujeroOreja / 2000)
         : liso ? new THREE.BoxGeometry(sx, sy, sz) : geometriaTubo(sx, sy, sz);
       const matPieza = /^Melamina/.test(p.material) ? matTapa : /^Escuadra/.test(p.material) ? matGalv
-        : /^Malla de/.test(p.material) ? matMalla : matMetal;
+        : /^Malla de/.test(p.material) ? matMallaDe(Math.max(sx, sz), sy) : matMetal;
       const mesh = malla(geom, matPieza, destino);
       mesh.position.set(cx, cy, cz);
       if (movil) moviles.push({ mesh, base: mesh.position.clone() });

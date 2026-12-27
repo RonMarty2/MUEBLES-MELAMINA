@@ -84,7 +84,7 @@ for receta, js in zip(recetas, json.loads(r.stdout)):
     else:
         peso = f"({js['kgMarco']} kg el marco y {js['kgTapa']} kg la tapa)"
     py_uniones = [{"x": pf.x, "z": pf.y} for pf in m.perforaciones
-                  if pf.pieza == "Brazo: travesaño de unión" and pf.diametro == 9]
+                  if pf.pieza == "Brazo: travesaño de unión" and pf.diametro == 13]
     esp_h24 = 6 if con_brazo else 4
     esp_h25 = 8 if con_brazo else 4
     iguales = (py_piezas == js_piezas and py_perf == js_perf and her["H-20"] == js["barras"]

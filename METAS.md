@@ -1,6 +1,6 @@
 # METAS · MUEBLES
 
-> Lo escribe `metas.py` desde `METAS.json` (26-12-2026 17:26). No se edita a mano.
+> Lo escribe `metas.py` desde `METAS.json` (27-12-2026 10:13). No se edita a mano.
 
 ## A dónde vamos
 - «mi meta final es que el programa me muestre el mueble como quedará, paso a paso, para armar, PASO A PASO NO SUPONIENDO NADA PORQUE NO SÉ NADA, MATERIALES QUE SE NECESITA, DÓNDE VA CADA COSA, CÓMO DEBERÍA QUEDAR» (Ronald, 26-12-2026)
@@ -9,10 +9,10 @@
 - «tengo un monitor central de 27 pulgadas, una torre amplia, otros dos monitores y mi escritorio actual queda corto; tengo micrófono, cables, cargadores, tomacorrientes… quiero usar mi portátil también sobre el escritorio» (Ronald, 26-12-2026)
 - «no entiendo, no tengo experiencia, ¿puedes mostrarme realista los pasos?» (Ronald, 26-12-2026, tras abrir la guía): los pasos se muestran en 3D realista, una acción por vez y con la pieza moviéndose a su lugar
 
-## Avance total: 66 %
+## Avance total: 69 %
 Es el promedio de las metas, no el tiempo que falta.
 
-**Ahora (M4):** Hacer la muestra de 3 pasos en 3D realista y mostrársela a Ronald antes de hacer los demás
+**Ahora (M4):** Los pasos en 3D ya están y se revisó que entren la mano y la herramienta; sigue que Ronald los recorra y diga dónde se traba
 
 ## M1 · Entiendo la pantalla apenas abro: 75 %
 Ronald abre el programa y sabe qué mirar y qué tocar, sin que nadie le explique.
@@ -25,12 +25,12 @@ Ronald abre el programa y sabe qué mirar y qué tocar, sin que nadie le expliqu
 
 **No entra:** Pedir el mueble por voz o con IA
 
-## M2 · Veo mi mueble como va a quedar: 56 %
+## M2 · Veo mi mueble como va a quedar: 69 %
 Ronald reconoce el mueble que va a tener en su cuarto antes de gastar.
 
 | Listo cuando… | Avance | Prueba |
 |---|---|---|
-| Colores y materiales parecidos a los reales | 25 % | página fotografiada y corregida; falta un crítico y que Ronald la vea |
+| Colores y materiales parecidos a los reales | 75 % | crítico aparte contra 9 fotos reales: nada grave (6,5 de 10); corregidos veta, canto, metal, malla, luz y sombra de las patas; falta que Ronald la vea |
 | Medidas en cm sobre el dibujo | 75 % | ancho, fondo, alto y parte corta en cm sobre el dibujo; ninguna etiqueta tapa a otra en 390, 360, 1024 y 1366 |
 | Se gira por todos lados y tiene una silla o persona al lado para notar el tamaño | 75 % | gira por todos lados, con silla y sus cosas a tamaño real, probado en esta PC |
 | Los cables no se ven y todo se enchufa en un solo lugar | 50 % | «Ver los cables» muestra cada aparato con su nombre y su cable hasta la bandeja; falta que Ronald lo vea |
@@ -42,7 +42,7 @@ Ronald va a cada tienda con una hoja y vuelve con lo justo.
 
 | Listo cuando… | Avance | Prueba |
 |---|---|---|
-| Cada material tiene dibujo, para qué sirve, cuántos y dónde se pide | 75 % | cada renglón de las 3 hojas tiene dibujo, para qué sirve, cantidad y cómo pedirlo; falta que un crítico y Ronald las vean |
+| Cada material tiene dibujo, para qué sirve, cuántos y dónde se pide | 75 % | un crítico leyó las 4 hojas como quien no sabe nada; corregido lo cierto (pintura, arandela ancha, pernos, los 10 autoperforantes, luz, color de la cinta); falta que Ronald las use |
 | Hay una hoja para imprimir por lugar: maderera, ferretería y soldador | 75 % | 3 hojas en A4 revisadas en PDF; falta imprimirlas de verdad |
 | Las cantidades coinciden con el dibujo | 100 % | test_compras.js y test_motor_metal.py: cantidades iguales a las del dibujo |
 
@@ -87,3 +87,5 @@ Que ya no sea «horrible y no se entiende».
 - 26-12-2026: se dibujan la burbuja del nivel, el recorrido de los cables y las plaquitas tapadas; «Terminado» sale con los colores elegidos y el menú entra entero en celular
 - 26-12-2026: Ronald eligió la parte corta a la DERECHA («a»), mirando desde la silla; la guía ya está así
 - 26-12-2026: Ronald no entendió los pasos con dibujos planos; pasan a 3D realista, empezando por una muestra de 3
+- 27-12-2026: se corrigieron 2 tornillos de la tapa que la bandeja tapaba, 2 pestañas de la malla donde no entraba el taladro, los tornillos que chocaban en el elevador y el orden de la repisa y la luz
+- 27-12-2026: colores más reales y hojas de compra más claras tras dos críticos; las hojas de los tres lugares llevan fecha y dicen «versión 2»

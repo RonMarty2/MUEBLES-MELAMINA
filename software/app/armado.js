@@ -554,7 +554,7 @@ const Armado = (() => {
         "Mira que arriba los dos marcos queden a la misma altura.",
         "Saca los pernos y guárdalos."],
       queda: "Los pernos entran sin golpearlos.",
-      mal: [si("un perno no entra", `que el soldador agrande ese agujero a ${BROCA_AGRANDAR} mm; no lo fuerces a golpes.`)],
+      mal: [si("un perno no entra", `que el soldador repase ese tubito con una broca de ${BROCA_AGRANDAR} mm; no lo fuerces a golpes.`)],
       piezas: nombres(marcos), usa: { "H-34": H["H-34"] },
       dibujos: [dib("Dónde van los pernos", dibujo(marcos, { resaltar: nombres(q.marcoCorto), guia: true, puntos: puntosUnion(), etiqueta: "Los dos marcos juntos, con la parte corta resaltada" })),
         dib("El perno por dentro", detallePerno())],
@@ -676,7 +676,7 @@ const Armado = (() => {
         agarra: [ag("La tabla del estante de la CPU"), ag("El marco del escritorio")].concat(herramientas),
         donde: "En la cara de abajo de la tabla del estante.",
         como: ["Pon la tabla en su lugar, sobre el marquito del estante, derecha y pareja.",
-          `Alguien la sostiene. Marca desde abajo por el agujero de las ${q.hEstante.length} plaquitas.`,
+          `Alguien inclina el marco hacia atrás, sobre la manta, y sostiene la tabla para que no se corra. Marca desde abajo por el agujero de las ${q.hEstante.length} plaquitas.`,
           "Quita la tabla y ponla boca abajo sobre la manta.", ponerBroca, girar,
           `Pega cinta de papel en la broca a ${cmTxt(hondoGuia(esp))} cm de la punta: es tu tope.`, ...agujerear.slice(3)],
         queda: quedaGuias(q.hEstante.length),
@@ -698,9 +698,9 @@ const Armado = (() => {
         donde: "Sobre la manta, con la tabla larga boca abajo.",
         como: ["Pon la tabla larga boca abajo.",
           "Marca dónde va cada apoyo: uno al ras en cada punta y dos repartidos parejo en el medio.",
-          "Para cada apoyo parado en su marca y pon sus 2 escuadras. Atornilla primero a la tabla larga y después al apoyo.",
+          "Pon cada apoyo de pie en su marca, con 2 escuadras. En los del medio va una de cada lado, pero nunca frente a frente: los tornillos chocarían. Atornilla primero a la tabla larga y después al apoyo.",
           "Acuesta la tira de atrás detrás de los 4 apoyos, al ras del borde de la tabla larga. Sujétala con una escuadra a cada apoyo y 3 a la tabla larga.",
-          "Dalo vuelta y pega un tope de fieltro debajo de cada apoyo."],
+          "Todavía boca abajo, pega 2 topes de fieltro en la punta libre de cada apoyo, uno adelante y otro atrás. Después dalo vuelta entre dos."],
         queda: "Las 4 patas apoyan a la vez y no se mueve de costado.",
         mal: [si("se bambolea de costado", "afloja las escuadras de atrás, pon los apoyos derechos y aprieta otra vez."),
           si("un tornillo asoma del otro lado", "sácalo: es más largo de 14 mm.")],
@@ -736,10 +736,10 @@ const Armado = (() => {
       id: "malla", titulo: "Atornilla el marco de la malla", ayuda: true,
       agarra: [ag("Marco de la malla", 1), ag("Tornillos autoperforantes para metal", pestanas.length), ag("Taladro o destornillador"), ag("Lentes de protección")],
       donde: "Atrás, parado sobre la barra baja de atrás. Hazlo antes de arrimar el escritorio a la pared.",
-      como: ["Apoya el marco de la malla sobre la barra baja, entre las patas. Sus 4 pestañas de abajo quedan por delante de la barra.",
+      como: ["Apoya el marco de la malla sobre la barra baja, entre las patas. Todas sus pestañas quedan por delante: 4 abajo y 2 largas arriba.",
         "Una persona lo sostiene derecho.",
         "Atornilla las 4 pestañas de abajo a la barra, desde adelante.",
-        "Atornilla las 2 pestañas de los costados a las patas, con el taladro metido por detrás."],
+        "Atornilla las 2 pestañas largas de arriba a la barra larga de arriba, también desde adelante."],
       queda: "El marco derecho y firme: no vibra al golpearlo suave.",
       mal: [si("un tornillo no agujerea el metal", "marca el punto con un clavo y empieza despacio, apretando derecho.")],
       cuidado: "Ponte los lentes: salta viruta de metal.",
@@ -762,6 +762,33 @@ const Armado = (() => {
       dibujos: [dib("La tabla del estante", dibujo(marcos.concat(q.extra.estante, q.extra.malla), { resaltar: nombres(q.extra.estante), etiqueta: "El marco con la tabla del estante resaltada" })),
         dib("El tornillo por dentro", detalleTapa("estante", q.extra.estante[0].dim[2]))],
     }));
+    if (q.extra.repisaPared.length) {
+      const tabla = q.extra.repisaPared.find(esTabla), piso = tabla.pos[2];
+      // En L se mide desde la pared de la esquina; el recto no tiene esquina y se centra donde irá
+      const aEsquina = lado > 0 ? d.pared.larga - (tabla.pos[0] + tabla.dim[0]) : tabla.pos[0];
+      const costado = L ? `a ${cmTxt(Math.round(aEsquina / 10) * 10)} cm de la pared de la esquina empieza la repisa` : "la repisa va centrada donde irá el escritorio";
+      armar.push(paso({
+        id: "repisa-pared", titulo: "Cuelga la repisa de pared", ayuda: true,
+        agarra: [ag("La repisa de pared", 1), ag("Escuadras de repisa", H["R-01"]), ag("Tornillos de 16 mm", H["R-02"]), ag("Tarugos (tacos) de 8 × 40 mm con su tornillo", H["R-03"]),
+          ag("Lentes de protección"), ag("Taladro"), ag("Broca para pared de 8 mm"), ag("Broca para pared de 3 mm"), ag("Un alambre fino"), ag("Nivel"), ag("Lápiz"), ag("Metro")],
+        donde: `En la pared de atrás, a ${cmTxt(piso)} cm del piso. Hazlo ahora, que el escritorio todavía no estorba.`,
+        como: [`Marca en la pared a ${cmTxt(piso)} cm del piso: ahí queda la cara de abajo de la repisa. De costado, ${costado}.`,
+          "Traza una raya pareja con el nivel.",
+          "Presenta las 3 escuadras bajo la raya, una cerca de cada punta y otra al medio, y marca sus agujeros.",
+          "Mira de qué es tu pared: en una marca haz un agujero fino de 3 mm y mete un alambre.",
+          "Si sale polvo rojo, es ladrillo: usa el taco de 8 × 40. Polvo gris muy duro, es cemento: el mismo taco.",
+          "Si sale polvo blanco y el alambre pasa a un hueco, es yeso en placa: cambia a un taco mariposa para placa.",
+          "Si la tierra se desarma, es adobe: no cuelgues la repisa ahí.",
+          "Agujerea la pared, mete los tarugos y atornilla las escuadras.",
+          "Apoya la repisa encima y atorníllala desde abajo con los tornillos de 16 mm."],
+        queda: "Pareja con el nivel y firme al empujarla hacia abajo con la mano. Carga máxima: 15 kg en total.",
+        mal: [si("un tarugo gira o sale", "no la cargues: mira otra vez de qué es la pared y usa el taco que le toca.")],
+        cuidado: "Antes de agujerear, pregunta por dónde pasan los cables y caños de esa pared. Ponte los lentes. No le pongas más de 15 kg en total.",
+        porque: "Lo que aguanta depende de la pared: por eso se mira primero de qué es.",
+        piezas: nombres(q.extra.repisaPared), usa: { "R-01": H["R-01"], "R-02": H["R-02"], "R-03": H["R-03"] },
+        dibujos: [dib("La repisa en la pared", dibujo(todo, { resaltar: nombres(q.extra.repisaPared), paredes, etiqueta: "El escritorio con la repisa de pared resaltada" }))],
+      }));
+    }
     armar.push(paso({
       id: "en-su-lugar", titulo: "Lleva el marco del escritorio a su lugar", ayuda: true,
       agarra: [ag("El marco del escritorio"), ag("Metro")],
@@ -850,6 +877,23 @@ const Armado = (() => {
       "Desde abajo, pon una arandela en cada tornillo, pásalo por la plaquita y gíralo en la guía unas vueltas con el destornillador de estrella.",
       "Cuando entraron TODOS, apriétalos y para cuando la arandela quede firme: si sigues, el agujero se barre."];
     const dedos = "La tapa pesa: saca los dedos de abajo antes de apoyarla.";
+    // La luz se pega antes de subir la pieza que la lleva: después queda contra la pared y tras los monitores
+    const pegarLuz = () => q.extra.led.length && armar.push(paso({
+      id: "led", titulo: "Pega la luz LED", ayuda: false,
+      agarra: [ag(`Tira de luz LED (${coma(H["L-01"])} metros)`), ag("Fuente de la luz", H["L-02"]), ag("Alcohol y trapo"), ag("Tijera")],
+      donde: q.extra.elevador.length ? "En el canto de atrás del elevador, antes de subirlo a la tapa." : "En el borde de atrás de la tapa grande, antes de ponerla sobre el marco.",
+      como: ["Con todo desenchufado, limpia con alcohol donde va la tira y deja secar.",
+        "Mide y corta la tira solo en las marcas que trae.",
+        "Quita el papel de atrás y pégala apretando de a poco, con las letras de la punta del lado de la fuente.",
+        "Conecta la fuente a la tira. Se enchufa en la regleta al final, con los demás cables."],
+      queda: "La tira derecha y bien pegada en todo su largo. Ya en su lugar, la luz da en la pared y no ves los puntos desde tu silla.",
+      mal: [si("no enciende", "desenchufa y mira que el + de la fuente vaya con el + de la tira."),
+        si("se despega", "limpia otra vez con alcohol y pon un poco de cinta doble faz.")],
+      cuidado: "Nunca conectes la tira directo al enchufe de la pared: siempre con su fuente de 12 voltios.",
+      piezas: nombres(q.extra.led), usa: { "L-01": H["L-01"], "L-02": H["L-02"] },
+      dibujos: [dib("Dónde va la tira de luz", dibujo(todo, { resaltar: nombres(q.extra.led), etiqueta: "El escritorio con la tira de luz resaltada" }))],
+    }));
+    if (!q.extra.elevador.length) pegarLuz();
     armar.push(paso({
       id: "tapa", titulo: "Pon la tapa grande", ayuda: true,
       agarra: [ag("La tapa grande", 1)].concat(tornillosAg(q.hTapa.length, d.espesorTapa)),
@@ -889,6 +933,7 @@ const Armado = (() => {
       dibujos: [dib("Un número en cada agujero", dibujo(todo, { guia: true, puntos: puntosCables(), etiqueta: "El escritorio con un número en cada agujero de cables" }))],
     }));
 
+    if (q.extra.elevador.length) pegarLuz();
     if (q.extra.elevador.length) armar.push(paso({
       id: "elevador", titulo: "Pon el elevador y los monitores", ayuda: true,
       agarra: [ag("El elevador ya armado", 1), ag("Tus monitores"), ag("Metro")],
@@ -897,52 +942,11 @@ const Armado = (() => {
         "Céntralo frente a tu silla, con la tira de atrás hacia la pared.",
         "Pon los monitores encima, repartiendo el peso, y pasa sus cables por detrás."],
       queda: "Firme, parejo y sin bambolear al empujarlo suave.",
-      mal: [si("resbala", "mira que los 4 topes de fieltro estén puestos y apoyados.")],
+      mal: [si("resbala", "mira que los 8 topes de fieltro estén puestos y apoyados.")],
       cuidado: "No te apoyes en el elevador ni pongas cosas muy pesadas: es solo para los monitores.",
       piezas: nombres(q.extra.elevador),
       dibujos: [dib("El elevador sobre la tapa", dibujo(todo, { resaltar: nombres(q.extra.elevador), paredes, textos: [enPared], etiqueta: "El escritorio con el elevador resaltado" }))],
     }));
-
-    if (q.extra.led.length) armar.push(paso({
-      id: "led", titulo: "Pega la luz LED", ayuda: false,
-      agarra: [ag(`Tira de luz LED (${coma(H["L-01"])} metros)`), ag("Fuente de la luz", H["L-02"]), ag("Alcohol y trapo"), ag("Tijera")],
-      donde: q.extra.elevador.length ? "En el canto de atrás del elevador, mirando a la pared." : "En el borde de atrás de la tapa, mirando a la pared.",
-      como: ["Con todo desenchufado, limpia con alcohol donde va la tira y deja secar.",
-        "Mide y corta la tira solo en las marcas que trae.",
-        "Quita el papel de atrás y pégala apretando de a poco, con las letras de la punta del lado de la fuente.",
-        "Conecta la fuente a la tira y enchúfala en la regleta al final."],
-      queda: "Luz pareja en la pared, sin ver los puntos de luz desde tu silla.",
-      mal: [si("no enciende", "desenchufa y mira que el + de la fuente vaya con el + de la tira."),
-        si("se despega", "limpia otra vez con alcohol y pon un poco de cinta doble faz.")],
-      cuidado: "Nunca conectes la tira directo al enchufe de la pared: siempre con su fuente de 12 voltios.",
-      piezas: nombres(q.extra.led), usa: { "L-01": H["L-01"], "L-02": H["L-02"] },
-      dibujos: [dib("Dónde va la tira de luz", dibujo(todo, { resaltar: nombres(q.extra.led), etiqueta: "El escritorio con la tira de luz resaltada" }))],
-    }));
-
-    if (q.extra.repisaPared.length) {
-      const tabla = q.extra.repisaPared.find(esTabla), sobre = tabla.pos[2] - (tablaV.pos[2] + tablaV.dim[2]);
-      armar.push(paso({
-        id: "repisa-pared", titulo: "Cuelga la repisa de pared", ayuda: true,
-        agarra: [ag("La repisa de pared", 1), ag("Escuadras de repisa", H["R-01"]), ag("Tornillos de 16 mm", H["R-02"]), ag("Tarugos (tacos) de 8 × 40 mm con su tornillo", H["R-03"]),
-          ag("Lentes de protección"), ag("Taladro"), ag("Broca para pared de 8 mm"), ag("Broca para pared de 3 mm"), ag("Un alambre fino"), ag("Nivel"), ag("Lápiz"), ag("Metro")],
-        donde: `En la pared de atrás, ${cmTxt(sobre)} cm por encima de la tapa.`,
-        como: [`Marca en la pared ${cmTxt(sobre)} cm sobre la tapa: ahí queda la cara de abajo de la repisa.`,
-          "Traza una raya pareja con el nivel.",
-          "Presenta las 3 escuadras bajo la raya, una cerca de cada punta y otra al medio, y marca sus agujeros.",
-          "Mira de qué es tu pared: en una marca haz un agujero fino de 3 mm y mete un alambre.",
-          "Si sale polvo rojo, es ladrillo: usa el taco de 8 × 40. Polvo gris muy duro, es cemento: el mismo taco.",
-          "Si sale polvo blanco y el alambre pasa a un hueco, es yeso en placa: cambia a un taco mariposa para placa.",
-          "Si la tierra se desarma, es adobe: no cuelgues la repisa ahí.",
-          "Agujerea la pared, mete los tarugos y atornilla las escuadras.",
-          "Apoya la repisa encima y atorníllala desde abajo con los tornillos de 16 mm."],
-        queda: "Pareja con el nivel y firme al empujarla hacia abajo con la mano. Carga máxima: 15 kg en total.",
-        mal: [si("un tarugo gira o sale", "no la cargues: mira otra vez de qué es la pared y usa el taco que le toca.")],
-        cuidado: "Antes de agujerear, pregunta por dónde pasan los cables y caños de esa pared. Ponte los lentes. No le pongas más de 15 kg en total.",
-        porque: "Lo que aguanta depende de la pared: por eso se mira primero de qué es.",
-        piezas: nombres(q.extra.repisaPared), usa: { "R-01": H["R-01"], "R-02": H["R-02"], "R-03": H["R-03"] },
-        dibujos: [dib("La repisa en la pared", dibujo(todo, { resaltar: nombres(q.extra.repisaPared), paredes, etiqueta: "El escritorio con la repisa de pared resaltada" }))],
-      }));
-    }
 
     const completo = etiqueta => dib("El escritorio completo", dibujo(todo, { etiqueta, real: true }));
     armar.push(paso({

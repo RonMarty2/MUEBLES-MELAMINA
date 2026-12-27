@@ -967,16 +967,16 @@ __ARMADO_PANTALLA_JS__
     ctx.fillRect(0, 0, c.width, c.height);
     const rnd = semillaAzar(infoColor.veta ? 137 : 91);
     if (infoColor.veta) {
-      for (let i = 0; i < 330; i++) {
+      for (let i = 0; i < 620; i++) {
         const y = rnd() * c.height;
-        const h = 0.8 + rnd() * 2.4;
+        const h = 0.6 + rnd() * 1.3;
         const oscuro = rnd() > 0.35;
         ctx.fillStyle = oscuro
-          ? `rgba(48,28,12,${(0.05 + rnd() * 0.1).toFixed(3)})`
-          : `rgba(255,235,205,${(0.04 + rnd() * 0.06).toFixed(3)})`;
+          ? `rgba(48,28,12,${(0.03 + rnd() * 0.08).toFixed(3)})`
+          : `rgba(255,235,205,${(0.015 + rnd() * 0.03).toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(0, y);
-        const amp = 2 + rnd() * 5;
+        const amp = 0.6 + rnd() * 1.4;
         const freq = 0.008 + rnd() * 0.015;
         const fase = rnd() * Math.PI * 2;
         for (let x = 0; x <= c.width; x += 32) {
@@ -1195,6 +1195,7 @@ __ARMADO_PANTALLA_JS__
     for (let i = 0; i < pos.count; i++) {
       uv.setXY(i, (pos.getZ(i) + largoM / 2) / largoM, (pos.getX(i) + anchoM / 2) / anchoM);
     }
+    vetaEnCantos(geom, largoM);
     uv.needsUpdate = true;
   }
 
@@ -1213,12 +1214,23 @@ __ARMADO_PANTALLA_JS__
     return m;
   }
 
+  // El canto se pega a lo largo: en los bordes la veta corre por el borde, no de arriba abajo.
+  function vetaEnCantos(geom, largoM) {
+    const pos = geom.attributes.position, uv = geom.attributes.uv, nor = geom.attributes.normal;
+    for (let i = 0; i < pos.count; i++) {
+      if (Math.abs(nor.getY(i)) > 0.5) continue;
+      const porX = Math.abs(nor.getZ(i)) > Math.abs(nor.getX(i));
+      uv.setXY(i, (porX ? pos.getX(i) : pos.getZ(i)) / largoM + 0.5, 0.3 + pos.getY(i) / 0.8);
+    }
+  }
+
   function normalizarUVsTapa(geom, anchoM, fondoM) {
     const pos = geom.attributes.position;
     const uv = geom.attributes.uv;
     for (let i = 0; i < pos.count; i++) {
       uv.setXY(i, (pos.getX(i) + anchoM / 2) / anchoM, (pos.getZ(i) + fondoM / 2) / fondoM);
     }
+    vetaEnCantos(geom, anchoM);
     uv.needsUpdate = true;
   }
 
@@ -1237,6 +1249,21 @@ __ARMADO_PANTALLA_JS__
     tex.encoding = THREE.LinearEncoding;
     return tex;
   }
+  function crearSombraPie() {
+    const c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(32, 32, 6, 32, 32, 32);
+    g.addColorStop(0, "rgba(30,20,10,0.6)");
+    g.addColorStop(0.45, "rgba(30,20,10,0.25)");
+    g.addColorStop(1, "rgba(30,20,10,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    return m;
+  }
   // Resplandor cálido sobre la pared: fuerte en la tira y se apaga hacia arriba, abajo y las puntas.
   function crearTexturaResplandor() {
     const c = document.createElement("canvas");
@@ -1244,8 +1271,9 @@ __ARMADO_PANTALLA_JS__
     const ctx = c.getContext("2d");
     const img = ctx.createImageData(256, 128);
     for (let y = 0; y < 128; y++) for (let x = 0; x < 256; x++) {
-      const v = Math.exp(-Math.pow((y - 64) / 30, 2)) * Math.min(1, x / 40, (255 - x) / 40);
-      img.data.set([255, 176, 84, Math.round(215 * v)], (y * 256 + x) * 4);
+      const lado = Math.min(1, x / 70, (255 - x) / 70), suave = lado * lado * (3 - 2 * lado);
+      const v = suave * (y < 64 ? Math.exp(-(64 - y) / 20) * Math.min(1, y / 12) : Math.exp(-Math.pow((y - 64) / 14, 2)));
+      img.data.set([255, 205, 145, Math.round(200 * v)], (y * 256 + x) * 4);
     }
     ctx.putImageData(img, 0, 0);
     const tex = new THREE.CanvasTexture(c);
@@ -1257,7 +1285,7 @@ __ARMADO_PANTALLA_JS__
   function dibujarNuevas(lista, matMetal, matGoma) {
     const { ancho: A, profundidad: P } = estado.receta.dimensiones;
     const infoTapa = COLORES_TAPA.find(c => c.nombre === colorActivo()) || COLORES_TAPA[1];
-    const matMadera = new THREE.MeshStandardMaterial({ map: crearTexturaTapa(infoTapa), roughness: 0.58, metalness: 0.02 });
+    const matMadera = new THREE.MeshStandardMaterial({ map: crearTexturaTapa(infoTapa), roughness: 0.46, metalness: 0.02 });
     const matEscuadra = new THREE.MeshStandardMaterial({ color: colorLineal(colorHex(COLORES_METAL, estado.metal)), roughness: 0.55, metalness: 0.35 });
     const poner = (grupo, geom, mat, x, y, z, nombre) => {
       const m = new THREE.Mesh(geom, mat);
@@ -1294,7 +1322,7 @@ __ARMADO_PANTALLA_JS__
         const tex = crearTexturaRombos();
         tex.repeat.set(dx / 0.042, dz / 0.028);
         const mat = new THREE.MeshStandardMaterial({ color: colorLineal(colorHex(COLORES_METAL, estado.metal)), alphaMap: tex,
-          alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.45 });
+          alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.34, metalness: 0.4 });
         poner(grupo, new THREE.PlaneGeometry(dx, dz), mat, cx, cy, cz, p.nombre).castShadow = false;
       } else if (p.material === "melamina") poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matMadera, cx, cy, cz, p.nombre);
       else if (p.material === "escuadrita") poner(grupo, new THREE.BoxGeometry(dx, dz, dy), matEscuadra, cx, cy, cz, p.nombre);
@@ -1311,7 +1339,7 @@ __ARMADO_PANTALLA_JS__
         brillo.position.set(cx, cy + 0.02, -P / 2000 - 0.0135);
         grupoEnPared.add(brillo);
         for (const k of [-0.3, 0.3]) {
-          const luz = new THREE.PointLight(0xffa850, 0.22, 0.9, 2);
+          const luz = new THREE.PointLight(0xffc48a, 0.12, 1.1, 2);
           luz.position.set(cx + k * dx, cy, cz - 0.05);
           grupo.add(luz);
         }
@@ -1341,8 +1369,8 @@ __ARMADO_PANTALLA_JS__
     const metalHex = colorHex(COLORES_METAL, estado.metal);
     const matMetal = new THREE.MeshStandardMaterial({
       color: colorLineal(metalHex),
-      roughness: 0.48,
-      metalness: 0.35,
+      roughness: 0.34,
+      metalness: 0.4,
     });
     const matGoma = new THREE.MeshStandardMaterial({
       color: colorLineal("#222528"),
@@ -1386,6 +1414,9 @@ __ARMADO_PANTALLA_JS__
         pie.castShadow = true;
         pie.receiveShadow = true;
         grupoMarco.add(pie);
+        const sombra = crearSombraPie();
+        sombra.position.set(cx, 0.002, cz);
+        grupoMarco.add(sombra);
       }
     });
 
@@ -1393,7 +1424,7 @@ __ARMADO_PANTALLA_JS__
     const texTapa = crearTexturaTapa(infoTapa);
     const matTapa = new THREE.MeshStandardMaterial({
       map: texTapa,
-      roughness: infoTapa.veta ? 0.58 : 0.45,
+      roughness: infoTapa.veta ? 0.46 : 0.42,
       metalness: 0.02,
     });
     const agujerosPrin = d.perforaciones.filter(p => p.pieza === "Tapa").map(p => ({
@@ -2637,6 +2668,7 @@ __ARMADO_PANTALLA_JS__
     normalizarUVsTapa,
     normalizarUVsBrazo,
     crearTexturaTapa,
+    crearTexturaRombos,
     crearTexturaPiso,
     colorLineal,
     crearEntorno,

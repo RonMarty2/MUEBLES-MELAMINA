@@ -26,14 +26,15 @@ Parte corta de la L (`brazo` en la receta): largo 900–1400 (defecto 1200) y fo
 
 ## Reglas (R-xx)
 
-- **R-32 — Marco.** Todo en tubo cuadrado de 40×40 con pared de 2 mm (2,39 kg por metro). Se
+- **R-32 — Marco.** Tubo cuadrado de 40×40 con pared de 2 mm (2,39 kg por metro); el estilo con X
+  suma 80×40×2 en los costados y 20×20×1,6 en las X y la malla. Se
   compra en barras de 6 m; el motor acomoda los cortes de mayor a menor con 3 mm de sierra.
 - **R-33 — Apoyos de la tapa.** Entre dos travesaños nunca quedan más de 600 mm libres. La tapa
   por defecto es doble (18 + 18): aglomerado crudo abajo y melamina arriba.
 - **R-34 — Sujeción de la tapa.** Orejas de planchuela 40×40×3 con agujero de 7 mm, soldadas al
-  ras de la cara de arriba del marco, con el centro a 150 mm del borde de la tapa. En la tapa va
-  una tuerca inserto M6 (agujero de 8 mm, 14 de hondo) y un tornillo M6×16. Así se saca y se pone
-  sin gastar la madera.
+  ras de la cara de arriba del marco, con el centro a 150 mm del borde de la tapa; si ahí está la
+  bandeja de cables, se corre hacia adelante hasta dejar 30 mm libres delante de ella (27-12: si no,
+  el destornillador no entra). Tornillo de aglomerado directo, con guía de 3 mm y arandela ancha.
 - **R-35 — Apoyo en el piso.** Una pata regulable M8 por pata, con su base de tuerca soldada.
 - **R-36 — Pasacables.** El agujero queda como mínimo a 15 mm de cualquier tubo; si cae encima de
   uno, se corre.
@@ -41,7 +42,7 @@ Parte corta de la L (`brazo` en la receta): largo 900–1400 (defecto 1200) y fo
 ## Parte corta (escritorio en L)
 
 - Es un segundo marco con 2 patas en la punta. Del otro lado se une al escritorio con
-  **2 pernos M8×100**, por agujeros de 9 mm que atraviesan los dos tubos. Se desarma para mudarlo.
+  **2 pernos M8×100**, por agujeros de 13 mm con un casquillo soldado que atraviesan los dos tubos. Se desarma para mudarlo.
 - Cada perno queda a 45 mm o más del centro de cualquier travesaño del marco principal.
 - Lleva una repisa baja de 300 mm de fondo, abierta, para el NAS.
 - `lado` es `der` o `izq`: uno es el espejo del otro, con las mismas piezas.

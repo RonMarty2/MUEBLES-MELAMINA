@@ -123,11 +123,13 @@ const EstiloX = (() => {
         nueva(`Malla de rombos (parte ${i + 1} de 3)`, "malla",
               [x0 + paso * i + FINA, y + 9, z0 + FINA], [paso - FINA, 2, z1 - z0 - 2 * FINA], m);
       }
-      // Pestañas: 4 abajo (se atornillan a la barra baja de atrás) y 2 a los lados (a las patas).
+      // Pestañas: 4 abajo (a la barra baja de atrás) y 2 largas arriba (a la barra de arriba de atrás), fuera de la bandeja.
+      // Todas en la cara de adelante: el taladro entra derecho.
+      const hueco = (d.bandeja ? d.bandeja.pos[0] : x0 + 340) - (x0 + 40), xLarga = x0 + 40 + Math.max(0, (hueco - 40) / 2);
       [0.08, 0.36, 0.64, 0.92].forEach((k, i) => nueva(`Malla: pestaña ${i + 1}`, "planchuela",
         [x0 + (x1 - x0) * k - 20, y - PLANCHA, z0 - 20], [40, PLANCHA, 40], m));
-      [x0, x1 - PLANCHA].forEach((x, i) => nueva(`Malla: pestaña ${i + 5}`, "planchuela",
-        [x, y + FINA, z0 + 100], [PLANCHA, FINA, 40], m));
+      [xLarga, A - xLarga - 40].forEach((x, i) => nueva(`Malla: pestaña ${i + 5}`, "planchuela",
+        [x, y - PLANCHA, z1 - FINA], [40, PLANCHA, zSup + 30 - (z1 - FINA)], m));
     }
 
     // 4. CPU: en el piso, o en su estante.
@@ -183,10 +185,10 @@ const EstiloX = (() => {
       nueva("Elevador: travesaño de atrás", "melamina", [x0, yT, zTabla - ELEVADOR.travesano], [largo, E, ELEVADOR.travesano], m);
       let k = 0;
       const escuadra = (x, y, z) => nueva(`Elevador: escuadra ${++k}`, "escuadrita", [x, y, z], [c, c, c], m);
-      // apoyo ↔ tabla de arriba: dos por apoyo
+      // apoyo ↔ tabla de arriba: dos por apoyo, nunca enfrentadas (dos tornillos de 14 chocan en una tabla de 18)
       escuadra(xs[0] + E, y0 + 30, zTabla - c); escuadra(xs[0] + E, y0 + 150, zTabla - c);
       escuadra(xs[3] - c, y0 + 30, zTabla - c); escuadra(xs[3] - c, y0 + 150, zTabla - c);
-      for (const i of [1, 2]) { escuadra(xs[i] - c, y0 + 90, zTabla - c); escuadra(xs[i] + E, y0 + 90, zTabla - c); }
+      for (const i of [1, 2]) { escuadra(xs[i] - c, y0 + 30, zTabla - c); escuadra(xs[i] + E, y0 + 150, zTabla - c); }
       // travesaño ↔ apoyos (4) y travesaño ↔ tabla de arriba (3)
       xs.forEach((x, i) => escuadra(i === 3 ? x - c : x + E, yT - c, zTabla - ELEVADOR.travesano));
       for (const i of [0, 1, 2]) escuadra((xs[i] + xs[i + 1] + E - c) / 2, yT - c, zTabla - c);

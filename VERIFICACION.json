@@ -3,21 +3,21 @@
  "controles": {
   "calzan": {
    "estado": "pendiente",
-   "evidencia": "2026-12-26: pasan las 7 pruebas con los dos estilos y todas las combinaciones de extras (test_fabricacion: 96 combinaciones): lo dibujado, lo comprado, la hoja y los pasos coinciden",
+   "evidencia": "2026-12-27: pasan las 7 pruebas después de los arreglos de acceso (test_fabricacion: 96 combinaciones; ahora también mide que entren destornillador y taladro)",
    "quien": "programa",
-   "fecha": "2026-12-26",
+   "fecha": "2026-12-27",
    "falta": "comprobar el pie del SyncMaster; el NAS y los otros dos monitores entran según sus fichas (ver control uso)"
   },
   "uniones": {
    "estado": "pendiente",
-   "evidencia": "Plaquita soldada: https://sawmillcreek.org/showthread.php?p=162721 | Fotos y enlaces: FOTOS_REALES.html | Casquillo en pernos y soldadura: AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md | Casquillo: tubo redondo 12,7 × 1,5 (o 9 a 10 mm por dentro), agujero 13 mm",
+   "evidencia": "Plaquita soldada: https://sawmillcreek.org/showthread.php?p=162721 | Fotos y enlaces: FOTOS_REALES.html | Casquillo en pernos y soldadura: AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md | Casquillo: tubo redondo 12,7 × 1,5 (o 9 a 10 mm por dentro), agujero 13 mm | Malla, búsqueda del 2026-12-27: cómo se suelda lo cuentan en https://www.iforgeiron.com/topic/7192-welding-mesh-is-there-an-easy-way/ (un punto cada 3 o 4 nudos), leído en el resumen del buscador; ninguna foto real de malla en tubo cuadrado",
    "quien": "",
    "fecha": "",
-   "falta": "foto real de la pata con tuerca soldada, del casquillo y de la malla en tubo"
+   "falta": "foto real de la pata con tuerca soldada, del casquillo y de la malla en tubo (buscadas, no hubo): se muestran en la prueba con retazo"
   },
   "herrajes": {
    "estado": "pendiente",
-   "evidencia": "Tubos 40×40×2 y 80×40×2: catálogo Aceros Arequipa Bolivia 2023. AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md",
+   "evidencia": "Tubos 40×40×2 y 80×40×2: catálogo Aceros Arequipa Bolivia 2023. AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md | 2026-12-27: crítico de las hojas (20261227-100727); la arandela de 5 debe ser ancha, de unos 15 mm, porque el agujero de la plaquita es de 7",
    "quien": "",
    "fecha": "",
    "falta": "tapones, pata regulable, arandelas y malla: buscado en internet el 26-12, ninguna tienda boliviana los publica; se preguntan en la ferretería. Faltan precios"
@@ -31,24 +31,24 @@
   },
   "resistencia": {
    "estado": "pendiente",
-   "evidencia": "Calculado, no ensayado: uso normal 3 a 4 mm en 188 cm; persona de 80 kg al borde, 1 cm. AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md",
+   "evidencia": "Calculado, no ensayado: uso normal 3 a 4 mm en 188 cm; persona de 80 kg al borde, 1 cm. AI_OPERATING_SYSTEM/14_RESPUESTAS_DEL_EXPERTO.md | 2026-12-27, repisa de pared: 15 kg en 3 escuadras cada 485 mm, se dobla unos 0,4 mm y cada tornillo de arriba recibe unos 7,5 kg de tirón (cálculo, no ensayo)",
    "quien": "",
    "fecha": "",
-   "falta": "que el soldador lo vea al dar precio; no se calculó la repisa de pared"
+   "falta": "que el soldador lo vea al dar precio; la repisa depende de qué es la pared"
   },
   "se_puede_armar": {
    "estado": "pendiente",
-   "evidencia": "",
-   "quien": "",
-   "fecha": "",
-   "falta": "recorrer los pasos en 3D y ver que la mano y la llave entren"
+   "evidencia": "2026-12-27: recorridos con cuentas los pasos de los dos estilos; mano y herramienta entran y ningún paso encierra piezas. El marco mide 76 × 70 cm de perfil",
+   "quien": "agy y el programa",
+   "fecha": "2026-12-27",
+   "falta": "que la puerta del cuarto deje pasar más de 76 cm (o entrar el marco de lado, 70 cm). Al inclinar el marco para el estante, cuidar las patas regulables: no arrastrarlo inclinado"
   },
   "critico": {
-   "estado": "pendiente",
-   "evidencia": "",
-   "quien": "",
-   "fecha": "",
-   "falta": "los críticos de antes miraron la guía, no si el mueble se puede fabricar"
+   "estado": "pasa",
+   "evidencia": "2026-12-27: la 1.ª halló que la bandeja tapaba 2 tornillos de la tapa y que el taladro no entraba en 2 pestañas de la malla; comprobado en el programa y corregido. La 2.ª, sobre lo corregido: nada grave. Sus 2 detalles (tornillos enfrentados en el elevador, orden de los fieltros) se corrigieron después y pasan las 7 pruebas. Entregas 20261227-092120 y 20261227-094337",
+   "quien": "agy (dos revisiones, sin haber diseñado)",
+   "fecha": "2026-12-27",
+   "falta": ""
   },
   "cuarto": {
    "estado": "pasa",

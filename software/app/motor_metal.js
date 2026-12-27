@@ -5,7 +5,7 @@
 const MotorMetal = (() => {
   const TUBO = 40, KG_POR_METRO_TUBO = 2.39, DENSIDAD_TABLERO = 680, VUELO_TAPA = 20;
   const LUZ_MAX_TAPA = 600, ALTO_NIVELADOR = 15, Z_TRAVESANO_BAJO = 100, Z_LARGUERO_BAJO = 250;
-  const OREJA = 40, OREJA_AL_BORDE = 150, LARGO_BARRA = 6000, CORTE_SIERRA = 3;
+  const OREJA = 40, OREJA_AL_BORDE = 150, LIBRE_BANDEJA = 30, LARGO_BARRA = 6000, CORTE_SIERRA = 3;
   // Cada pata termina en una tapa de planchuela de 3 mm con su tuerca: el tubo nace encima de ella
   const TAPA_PATA = 3, BASE_TUBO = ALTO_NIVELADOR + TAPA_PATA, AGUJERO_GUIA = 3;
   const MATERIAL_TUBO = "Tubo de acero 40×40×2 mm", MATERIAL_OREJA = "Planchuela de acero 3 mm";
@@ -104,6 +104,9 @@ const MotorMetal = (() => {
         const tapa = xPas.some(cx => Math.hypot(cx - Math.max(xOreja, Math.min(cx, xOreja + OREJA)),
           yPas - Math.max(yc - OREJA / 2, Math.min(yPas, yc + OREJA / 2))) < pas.diametro / 2);
         if (tapa) yc = Math.floor(yPas - pas.diametro / 2 - OREJA / 2 - 5);
+        // Sobre la bandeja no entra el destornillador: la plaquita se corre hacia adelante
+        if (bandejaInfo && xOreja + OREJA > bandejaInfo.pos[0] - LIBRE_BANDEJA && xOreja < bandejaInfo.pos[0] + lb + LIBRE_BANDEJA)
+          yc = Math.min(yc, bandejaInfo.pos[1] - LIBRE_BANDEJA - OREJA / 2);
         pieza(`Oreja de fijación ${++orejas}`, OREJA, OREJA, 3, MATERIAL_OREJA,
               [xOreja, yc - OREJA / 2, zMarco - 3], [OREJA, OREJA, 3]);
         perforaciones.push({ pieza: baseTapa, x: xOreja + OREJA / 2, y: yc, diametro: AGUJERO_GUIA });
@@ -185,8 +188,8 @@ const MotorMetal = (() => {
           if (Math.abs(ux - c) < 45) { ux = c - 45 >= A - F + 75 ? c - 45 : c + 45; break; }
         }
         uniones.push({ x: ux, z: uz });
-        perforaciones.push({ pieza: "Larguero superior delantero", x: ux, y: uz, diametro: 9 });
-        perforaciones.push({ pieza: "Brazo: travesaño de unión", x: ux, y: uz, diametro: 9 });
+        perforaciones.push({ pieza: "Larguero superior delantero", x: ux, y: uz, diametro: 13 });
+        perforaciones.push({ pieza: "Brazo: travesaño de unión", x: ux, y: uz, diametro: 13 });
       }
 
       if (esIzq) {
