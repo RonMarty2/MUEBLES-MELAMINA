@@ -18,6 +18,8 @@ FUENTE = APP / "plano_fuente.html"
 THREE = RAIZ / "software" / "salidas" / "recursos" / "three.min.js"
 ROPERO_METAL = APP / "ropero_metal.js"
 REPISAS_METAL = APP / "repisas_metal.js"
+ARMADO = APP / "armado.js"
+ROPERO_DIBUJOS = APP / "ropero_dibujos.js"
 PLANO_PANTALLA_JS = APP / "plano_pantalla.js"
 PLANO_CSS = APP / "plano.css"
 LETRA_400 = APP / "letra" / "atkinson-hyperlegible-400-latin.woff2"
@@ -36,6 +38,8 @@ def construir():
         "__THREE_JS__": THREE.read_text(encoding="utf-8"),
         "__ROPERO_METAL__": ROPERO_METAL.read_text(encoding="utf-8"),
         "__REPISAS_METAL__": REPISAS_METAL.read_text(encoding="utf-8"),
+        "__ARMADO__": ARMADO.read_text(encoding="utf-8"),
+        "__ROPERO_DIBUJOS__": ROPERO_DIBUJOS.read_text(encoding="utf-8"),
         "__PLANO_PANTALLA_JS__": PLANO_PANTALLA_JS.read_text(encoding="utf-8"),
         "__PLANO_CSS__": PLANO_CSS.read_text(encoding="utf-8"),
         "__LETRA_400__": fuente_a_data_uri(LETRA_400),

@@ -164,11 +164,11 @@ const RepisasMetal = (() => {
       ],
       soldador: [
         ...barras.map(b => c(b.tubo, `Tubo de acero ${b.tubo} mm, barra de 6 m`, b.barras, "barra",
-          `De una barra sobran ${cm(sobras[b.tubo])} cm: de ahí sale la prueba del brazo.`)),
+          `De una barra sobran ${cm(sobras[b.tubo])} cm.`)),
         c("planchuela", "Planchuela de acero 40 × 3 mm", red(nBrazos * (OREJA + SIERRA) / 1000, 2), "m",
           `${nBrazos} orejas de 4 × 4 cm con un agujero de 6 mm.`),
         c("anticorrosivo", "Pintura anticorrosiva para metal", 1, "tarro chico", "Antes del esmalte."),
-        c("esmalte", "Esmalte para metal", 1, "tarro chico", "Color a tu gusto."),
+        c("esmalte", "Esmalte para metal", 1, "tarro chico", "El color lo elige el cliente."),
         c("soldador", "Trabajo de soldador: cortar, perforar, soldar y pintar", 1, "trabajo",
           `${nPostes} postes iguales sobre la misma plantilla, más un brazo de prueba.`),
       ],

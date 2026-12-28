@@ -222,7 +222,7 @@ const PlanoPantalla = (() => {
     s += cotaH(Y + H + 6, x2 + h.dim[0], x2 + h.dim[0] + a.dim[0], a.dim[0], L) + cotaV(x2 + h.dim[0] + a.dim[0] + 5, base - e - pared, base, e + pared, L) + "</g>";
     // ángulo a la pared, de costado
     const pv = d.piezas.find(p => p.id === "anguloParedV_1_1"), ph = d.piezas.find(p => p.id === "anguloParedH_1_1");
-    const m = /de (\d+) mm: 2 agujeros de (\d+) mm a (\d+) mm del borde.*?1 agujero de (\d+) mm centrado, a (\d+) mm/.exec((d.marcas.find(q => q.pieza.startsWith("Ángulos a la pared, en")) || {}).texto || "");
+    const m = /de (\d+) mm: 2 agujeros de (\d+) mm a (\d+) mm del borde.*?1 agujero de (\d+) mm centrado, a (\d+) mm/.exec((d.marcas.find(q => q.pieza.startsWith("Ángulos a la pared, cómo")) || {}).texto || "");
     if (pv && ph && m) {
       const x3 = 186, al = ph.dim[1], av = pv.dim[2], g = ph.dim[2], y0 = Y, y1 = Y + av;
       s += `<text x="${x3 + al / 2}" y="8" font-size="${L}" text-anchor="middle">Ángulo a la pared</text><path d="M${x3} ${y1}v${-g}h${al - g}V${y0}h${g}V${y1}z" fill="#ccc" stroke="#000" stroke-width=".7"/>`;
@@ -896,7 +896,7 @@ const PlanoPantalla = (() => {
         const lista = xs => `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
         t.innerHTML = `<h2>Qué es</h2><p>${esc(hoja.taller.que)}</p><div class="tabla-wrap">${hoja.dibujo}</div>`
           + `<h2>Qué se suelda</h2>${lista(hoja.taller.suelda)}<h2>Qué se entrega suelto</h2>${lista(hoja.taller.suelto)}`
-          + `<p><strong>${esc(hoja.taller.pregunta)}</strong></p><p>Cliente y teléfono: ______________________________<br>Quién compra el material: ______________________<br>Precio y fecha de entrega: _____________________</p><h2>Material y trabajo</h2>`;
+          + `<p><strong>${esc(hoja.taller.pregunta)}</strong></p><p>Cliente y teléfono: ______________________________<br>Quién compra el material y la pintura: __________<br>Precio y fecha de entrega: _____________________</p><h2>Material y trabajo</h2>`;
         sec.appendChild(t);
       }
       sec.appendChild(renderListaCompras(hoja));
@@ -1000,9 +1000,26 @@ const PlanoPantalla = (() => {
     h2.textContent = limpiarTexto(p.titulo);
     card.appendChild(h2);
 
-    const bHacer = document.createElement("div");
+    const aMano = (p.usa || []).map(k => ((despiece.compras || {}).ferreteria || []).find(x => x.clave === k)).filter(Boolean);
+    if (aMano.length) {
+      const pMano = document.createElement("p");
+      pMano.className = "paso-mano";
+      pMano.innerHTML = `<strong>Ten a mano:</strong> ${esc(aMano.map(x => limpiarTexto(x.nombre).replace(" con tuerca M8 común", "")).join(" · "))}`;
+      card.appendChild(pMano);
+    }
+
+    // Primero el dibujo con sus milímetros; el texto queda plegado debajo (28-12)
+    const dibujos = info.tipo === "ropero" && typeof RoperoDibujos !== "undefined" ? RoperoDibujos.paso(despiece, idx) : [];
+    if (dibujos.length) {
+      const caja = document.createElement("div");
+      caja.className = "paso-dibujos";
+      caja.innerHTML = dibujos.map(x => `<figure><figcaption>${esc(x.titulo)}</figcaption>${x.svg}</figure>`).join("");
+      card.appendChild(caja);
+    }
+
+    const bHacer = document.createElement(dibujos.length ? "details" : "div");
     bHacer.className = "paso-bloque";
-    bHacer.innerHTML = `<h3>Qué hacer</h3>`;
+    bHacer.innerHTML = dibujos.length ? "<summary>Leer el paso con palabras</summary>" : "<h3>Qué hacer</h3>";
     const ulH = document.createElement("ul");
     (p.hacer || []).forEach(txt => {
       const li = document.createElement("li");

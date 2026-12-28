@@ -418,11 +418,16 @@ const RoperoMetal = (() => {
     const huecoAdelante = red(pernoY("adelante") - costadoRef.pos[1], 1);
     const huecoAtras = red(costadoRef.pos[1] + costadoRef.dim[1] - pernoY("atrás"), 1);
 
+    const puertaUno = piezas.find(p => p.id === "puerta_1_1"), cazo = piezas.find(p => p.id === "cazoletaIzq_1_1");
+    const alturasCazo = piezas.filter(p => p.id.startsWith("cazoletaIzq_1_")).map(p => Math.round(p.pos[2] + p.dim[2] / 2 - puertaUno.pos[2]));
+
     const compras = {
       maderera: [
         ...madereraTablas,
         c("mad_canto", "Canto PVC pegado en los bordes visibles", 1, "servicio",
           `Lo pega la maderera según el detalle de cada tabla (total ${red(areaMelamina, 1)} m² de melamina 18 mm y ${red(areaFibro, 1)} m² de fibrofácil 3 mm).`),
+        c("mad_cazoleta", "Hueco Ø35 mm para bisagra en las puertas", totalBisagras, "u",
+          `3 en cada puerta, por la cara de adentro. Centro a ${red(cazo.pos[0] + 17.5 - puertaUno.pos[0], 1).toString().replace(".", ",")} mm del borde donde va la bisagra, y a ${alturasCazo.join(", ")} mm desde abajo de la puerta. Hondura: la que pida la bisagra que compres (${cazo.dim[1]} mm en el dibujo). Una puerta es espejo de la otra. Lleva una bisagra a la maderera.`),
         ...(totalHuecos35 > 0 ? [
           c("mad_hueco", "Mecanizado de hueco Ø35 × 10 mm en costados del medio", totalHuecos35, "u",
             `Solo en los dos costados que quedan juntos en el medio, por la cara que mira al otro módulo. 6 en cada uno, a 192, 942 y ${H - 308} mm desde abajo: tres con el centro a ${huecoAdelante} mm del borde de adelante y tres a ${huecoAtras} mm del borde de atrás. Son para la cabeza y la tuerca de los pernos.`),
@@ -439,7 +444,7 @@ const RoperoMetal = (() => {
         c("fer_tornillo42x16", "Tornillo autoperforante 4,2 × 16 mm", totalTornillos42x16, "u", "Cabeza ancha (lenteja o arandelada). Tapa trasera, cada 25 cm."),
         c("fer_tornillo4x16", "Tornillo para madera 4 × 16 mm", totalTornillos4x16, "u", "Cabeza plana avellanada. Ángulos de apoyo, tubos de refuerzo, bisagras, correderas y horquillas."),
         c("fer_tornillo4x30", "Tornillo para madera 4 × 30 mm", totalTornillos4x30, "u", "Cabeza plana avellanada. Frentes de cajón, desde adentro."),
-        c("fer_confirmat", "Tornillo confirmat 7 × 50 mm", totalConfirmat, "u", "Cajas de cajón (esquinas y fondo)."),
+        c("fer_confirmat", "Tornillo confirmat 7 × 50 mm", totalConfirmat, "u", "Cajas de cajón (esquinas y fondo). Pide también su broca escalonada para 7 × 50: con una broca común la tabla se revienta."),
         c("fer_taco", "Taco de nylon 8 × 40 mm y tornillo 6 × 70 mm con arandela de 18 mm", totalAngulosPared, "u", "2 por módulo. Para ladrillo u hormigón. Si tu pared es de yeso o adobe, no los compres: pregunta antes."),
         ...(totalPernos > 0 ? [
           c("fer_perno", "Perno M8 × 90 mm con tuerca M8 común, arandela plana 1,6 mm y fijador de roscas", totalPernos, "juego",
@@ -477,10 +482,16 @@ const RoperoMetal = (() => {
     const agRef = Array.from({ length: nRef }, (_, i) => Math.round(40 + i * (lRef - 80) / (nRef - 1)));
     const horq = piezas.find(p => p.id === "horquilla_1_1"), asiento = piezas.find(p => p.id === "horquillaAsiento_1_1");
 
+    // En la mesa solo está la tabla: su borde de adelante queda detrás del frente del ropero (28-12)
+    const costadoUno = piezas.find(p => p.id === "costado_1_1");
+    const enTabla = id => { const p = piezas.find(q => q.id.startsWith(id)), a = p.pos[1] - costadoUno.pos[1]; return `de ${a} a ${a + p.dim[1]} mm`; };
+    const saleCorredera = costadoUno.pos[1] - piezas.find(p => p.id.startsWith("correderaIzq_")).pos[1];
+    const hayRepisa = piezas.some(p => p.id.startsWith("angRep_"));
+
     const marcas = [
       {
         pieza: "Costados: son tablas de melamina. Estas marcas las hace el cliente, no el soldador (medido desde la punta de abajo de la tabla)",
-        texto: `Correderas: ejes a 87 y 292 mm. Ángulos de apoyo del piso de la ropa: cara de abajo a 388 mm (ocupa hasta 408 mm). Ángulos de repisas: cara de abajo a ${repMarcas}.${notaRep} Horquillas de la barra (módulo A): de ${H - 500 - zCostado} a ${H - 440 - zCostado} mm. Bases de bisagra: centros a ${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm, y de 25 a 85 mm desde el frente.`,
+        texto: `Correderas: ejes a 87 y 292 mm. Ángulos de apoyo del piso de la ropa: cara de abajo a 388 mm (ocupa hasta 408 mm). Ángulos de repisas: cara de abajo a ${repMarcas}.${notaRep} Horquillas de la barra (módulo A): de ${H - 500 - zCostado} a ${H - 440 - zCostado} mm. Bases de bisagra: centros a ${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm. Desde el borde de adelante de la tabla: bases de bisagra ${enTabla("baseBisagraIzq_")}; ángulos del piso ${enTabla("angPiso_")}${hayRepisa ? `; ángulos de repisa ${enTabla("angRep_")}` : ""}${horq ? `; horquillas ${enTabla("horquilla_")}` : ""}; las correderas sobresalen ${saleCorredera} mm de ese borde.`,
       },
       {
         pieza: "Tornillos de los costados en los postes (los pone el cliente; medido desde el piso)",
@@ -507,7 +518,7 @@ const RoperoMetal = (() => {
         texto: `Placa de ${horq.dim[1]} × ${horq.dim[2]} mm, parada. 2 agujeros de ${AG_4} mm, a ${AG_HORQ} mm del borde de arriba y a ${AG_HORQ} mm de cada lado. Asiento: tira de ${asiento.dim[0]} mm de ancho doblada en U abierta hacia arriba, de ${String(U_DENTRO).replace(".", ",")} a 22 mm por dentro y paredes de ${U_PARED} mm por dentro. Va soldada de canto en el medio de la placa, con su cara de abajo a ${asiento.pos[2] - horq.pos[2]} mm del borde de abajo. La barra ya pintada tiene que entrar sin golpes. Si no la quieres doblar, haz la U con 3 pedazos soldados.`,
       }] : []),
       {
-        pieza: "Ángulos a la pared, en la mesa",
+        pieza: "Ángulos a la pared, cómo se hacen",
         texto: `Ala de abajo, de 43 mm: 2 agujeros de 5 mm a 15 mm del borde de adelante (el que no se dobla) y a 10 mm de cada lado. Ala de arriba, de 60 mm: 1 agujero de 9 mm centrado, a 30 mm de la punta. Las alas se miden por fuera, ya dobladas; si la de arriba sale más larga, corta la punta antes de perforar.`,
       },
       {
@@ -531,7 +542,7 @@ const RoperoMetal = (() => {
         `Las ${totalHorquillas} horquillas y los ${totalAngulosPared} ángulos a la pared, ya doblados y perforados.`,
         "Todo va pintado igual que el marco, también lo suelto. Tapa las roscas antes de pintar.",
       ],
-      pregunta: "Primero haz solo una muestra, con retazos de tu taller: una horquilla, un ángulo de apoyo y una tapa. Pruébalas con un pedazo del tubo de la barra, y con la pata y los tornillos que te da el cliente: la cabeza del tornillo de 4 mm no tiene que pasar por el agujero de 5. Si algo no entra o lo harías de otra forma, dilo. El resto se hace cuando el cliente te avise.",
+      pregunta: "Primero haz solo una muestra, con retazos de tu taller: una horquilla, un ángulo de apoyo de 460 mm y una tapa. Pruébalas con un pedazo del tubo de la barra, y con la pata y los tornillos que te da el cliente: la cabeza del tornillo de 4 mm no tiene que pasar por el agujero de 5. Si algo no entra o lo harías de otra forma, dilo. El resto se hace cuando el cliente te avise.",
     };
 
     // ---- PASOS (15 en simple, 16 en doble; orden del diseño; sin nombres internos ni '_') ----
@@ -552,21 +563,21 @@ const RoperoMetal = (() => {
         "Comprar las correderas antes de cortar las cajas",
         [
           "Compra primero los pares de corredera telescópica de 500 mm y mide su espesor real con calibre o cinta.",
-          "Si el espesor está entre 12,7 y 13 mm, confirma la lista completa a la maderera con el servicio de canto PVC" +
-            (totalHuecos35 > 0 ? " y el mecanizado de los huecos Ø35 × 10 mm en los dos costados centrales." : "."),
+          "Si el espesor está entre 12,7 y 13 mm, confirma la lista completa a la maderera con el servicio de canto PVC y los huecos Ø35 mm de las bisagras en las puertas" +
+            (totalHuecos35 > 0 ? ". Pide también los huecos Ø35 × 10 mm en los dos costados centrales." : "."),
           "Encarga al soldador las barras de acero, la planchuela de 40 × 3 mm y el trabajo de corte, soldado y pintura.",
         ],
         "El espesor de la corredera coincide con los 13 mm por lado y el soldador confirma las medidas de los perfiles.",
         "Si la corredera mide otro espesor, ajusta el ancho del fondo y frente/atrás de caja antes de cortar en la maderera.",
-        ["fer_corredera", ...clavesTablas, "mad_canto", ...(totalHuecos35 > 0 ? ["mad_hueco"] : []), ...clavesBarras, "sol_planchuela", ...(totalPernos > 0 ? ["sol_casquillo"] : []), "sol_tuerca_pata", "sol_trabajo"]
+        ["fer_corredera", ...clavesTablas, "mad_canto", "mad_cazoleta", ...(totalHuecos35 > 0 ? ["mad_hueco"] : []), ...clavesBarras, "sol_planchuela", ...(totalPernos > 0 ? ["sol_casquillo"] : []), "sol_tuerca_pata", "sol_trabajo"]
       ),
       paso(
         "Preparar los costados en la mesa",
         [
           "Trabaja cómodo sobre una mesa: mide siempre desde la punta de abajo de cada costado (que queda a 58 mm del piso).",
-          "Atornilla las correderas telescópicas con 3 tornillos para madera 4 × 16 mm cada una, a 87 mm y 292 mm de eje, y las bases de bisagra, con 2 tornillos cada una (de 25 a 85 mm del frente), a " +
+          "Atornilla las correderas telescópicas con 3 tornillos para madera 4 × 16 mm cada una, a 87 mm y 292 mm de eje, " + `sobresaliendo ${saleCorredera} mm del borde de adelante de la tabla, y las bases de bisagra, con 2 tornillos cada una (${enTabla("baseBisagraIzq_")} desde ese borde), a ` +
             `${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm.`,
-          `Fija con tornillo para madera 4 × 16 mm los ángulos de acero 20×20×3 del piso de la ropa a 388 mm (de 60 a 560 mm del frente) y los de las repisas a ${repMarcas}.${notaRep} Cada ángulo lleva 3 tornillos.` +
+          `Fija con tornillo para madera 4 × 16 mm los ángulos de acero 20×20×3 del piso de la ropa a 388 mm (${enTabla("angPiso_")} desde el borde de adelante de la tabla) y los de las repisas a ${repMarcas}${hayRepisa ? ` (${enTabla("angRep_")} desde ese borde)` : ""}.${notaRep} Cada ángulo lleva 3 tornillos.` +
             (mods.some(m => m.tipo === "A") ? ` En el módulo A fija también las horquillas de la barra, con 2 tornillos cada una, entre ${H - 500 - zCostado} y ${H - 440 - zCostado} mm.` : ""),
         ],
         "Todos los herrajes quedan firmes, escuadrados y a la altura marcada en ambos costados.",
@@ -650,7 +661,7 @@ const RoperoMetal = (() => {
         "Colocar la barra de colgar",
         [
           "Coloca un tapón plástico 20×20 mm en cada punta de la barra de colgar y verifica que las horquillas estén firmes con sus tornillos de 4 × 16 mm.",
-          "Baja la barra desde arriba hasta que asiente dentro del asiento en U de ambas horquillas (eje a " + `${H - 480} mm del piso y 300 mm del frente).`,
+          "Baja la barra desde arriba hasta que asiente dentro del asiento en U de ambas horquillas (centro de la barra a " + `${H - 480} mm del piso y a ${300 - costadoUno.pos[1]} mm del borde de adelante del costado).`,
         ],
         "La barra apoya completa en ambas horquillas sin girar ni salirse.",
         "Las horquillas deben quedar atornilladas antes de bajar la barra para que entre el destornillador.",
@@ -670,7 +681,7 @@ const RoperoMetal = (() => {
         "Armar las cajas de los cajones",
         [
           "Apoya los dos lados y el frente y atrás de cada caja encima del fondo de melamina de 18 mm (altura total de caja 160 mm).",
-          "Une las 4 esquinas y fija el fondo desde abajo usando tornillos confirmat 7 × 50 mm (8 en esquinas y 8 en el fondo por cajón) con perforación previa.",
+          "Une las 4 esquinas y fija el fondo desde abajo usando tornillos confirmat 7 × 50 mm (8 en esquinas y 8 en el fondo por cajón). Antes, haz cada agujero con la broca escalonada para confirmat 7 × 50 y pruébala en un retazo.",
         ],
         "Cada caja mide 500 mm de fondo y queda a escuadra midiendo las dos diagonales.",
         "Verifica antes que la caja tenga exactamente 26 mm menos que el hueco entre costados.",
@@ -689,7 +700,7 @@ const RoperoMetal = (() => {
       paso(
         "Colgar y ajustar las puertas",
         [
-          "Encaja las 3 bisagras cazoleta Ø35 mm rectas en cada puerta y fíjalas con tornillo para madera 4 × 16 mm (2 en la cazoleta y 2 en la base).",
+          "Encaja las 3 bisagras cazoleta Ø35 mm rectas en los huecos que hizo la maderera en cada puerta y fíjalas con tornillo para madera 4 × 16 mm (2 en la cazoleta y 2 en la base).",
           "Regula los tornillos de las bisagras para dejar 4 mm de luz entre puertas, 2 mm con el poste y 3 mm sobre el cajón superior; coloca un tirador de 160 mm en cada puerta.",
         ],
         "Las puertas giran 90° sin rozar el poste ni los cajones y cierran parejas.",
@@ -738,6 +749,7 @@ const RoperoMetal = (() => {
       "Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.",
       "Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).",
       "Prueba con retazo: atornilla un ángulo con sus 3 tornillos de 4 × 16 mm y cuélgale 50 kg, el doble de lo que llevará.",
+      ...(piezas.some(p => p.id === "refRep_1_1") ? [`Probar con una percha de verdad antes de soldar: sobre la barra quedan ${H - 418 - (H - 470)} mm hasta la repisa, pero solo ${piezas.find(p => p.id === "refRep_1_1").pos[2] - (H - 470)} mm hasta su tubo de refuerzo, que va un poco más atrás.`] : []),
       "Preguntar al soldador si haría así la U que sostiene la barra y los agujeros, y probar una muestra de cada pieza: están calculados, no probados.",
       "Visto bueno de un soldador y revisión independiente antes de fabricar."
     );

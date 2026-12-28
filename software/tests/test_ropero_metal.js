@@ -251,6 +251,14 @@ for (const ancho of ANCHOS) {
     const [, uMin, uMax, uPared] = /de ([\d,]+) a (\d+) mm por dentro y paredes de (\d+)/.exec(mk("Horquillas")).map(x => +String(x).replace(",", "."));
     check(uMin > ba.dim[1] && uMax + 6 < hq.dim[1] && ba.pos[2] + ba.dim[2] + uPared <= ar.pos[2], `${etiq}: la barra entra desde arriba en la U`);
     check(as.pos[2] + as.dim[2] + uPared < hq.pos[2] + hq.dim[2] - 10 - 4, `${etiq}: la U no tapa los tornillos de la horquilla`);
+    // 28-12: las distancias se miden desde el borde de la tabla, que es lo que hay en la mesa
+    const co = res.piezas.find(p => p.id === "costado_1_1"), bb = res.piezas.find(p => p.id.startsWith("baseBisagraIzq_")), mc = mk("Costados");
+    check(mc.includes(`bases de bisagra de ${bb.pos[1] - co.pos[1]} a ${bb.pos[1] - co.pos[1] + bb.dim[1]} mm`) && !/desde el frente/.test(mc), `${etiq}: bisagra medida desde el borde de la tabla`);
+    check(res.pasos.some(p => p.hacer.some(t => t.includes(`(de ${bb.pos[1] - co.pos[1]} a ${bb.pos[1] - co.pos[1] + bb.dim[1]} mm desde ese borde)`))), `${etiq}: el paso dice lo mismo que la marca`);
+    // 28-12: cada bisagra tiene su hueco pedido a la maderera, donde está la pieza
+    const mz = res.compras.maderera.find(x => x.clave === "mad_cazoleta"), pu = res.piezas.find(p => p.id === "puerta_1_1"), cz = res.piezas.filter(p => p.id.startsWith("cazoletaIzq_1_"));
+    check(mz && mz.cantidad === res.piezas.filter(p => /^cazoleta/.test(p.id)).length, `${etiq}: huecos de bisagra pedidos`);
+    check(mz && cz.every(p => mz.detalle.includes(String(Math.round(p.pos[2] + p.dim[2] / 2 - pu.pos[2])))), `${etiq}: alturas de los huecos de bisagra`);
     const refT = res.marcas.find(m => m.pieza.startsWith("Tubos de refuerzo")).texto;
     check(/10 mm en la cara de abajo/.test(refT) && /5 mm en la de arriba/.test(refT), `${etiq}: agujeros del tubo de refuerzo`);
     const todoTxt = JSON.stringify([res.pasos, res.compras, res.marcas]);

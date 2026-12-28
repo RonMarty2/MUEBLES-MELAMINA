@@ -626,3 +626,11 @@ button, input, select {
 
 /* 28-12: un titulo o un dibujo no quedan partidos entre dos hojas */
 @media print { h2, h3, h4 { break-after: avoid; } tr, svg, li { break-inside: avoid; } }
+
+/* 28-12: dibujos de cada paso */
+.paso-dibujos { display: grid; gap: 16px; margin: 0 0 14px; }
+.paso-dibujos figure { margin: 0; }
+.paso-dibujos figcaption { font-weight: 700; margin-bottom: 6px; }
+.paso-dibujos svg { display: block; width: 100%; max-width: 420px; height: auto; background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); }
+.paso-bloque summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; text-decoration: underline; }
+.paso-mano { margin: 0 0 14px; font-size: 15px; }
