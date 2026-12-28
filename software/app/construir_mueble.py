@@ -21,6 +21,7 @@ const MUEBLE = (() => {
 </script>
 """
 CAMBIOS = [
+    ("vuelve a «Mi mueble» y achícalo ANTES de comprar o soldar.", "vuelve a «Mi cuarto» y elige una propuesta más chica ANTES de comprar o soldar."),
     ('<title>Mi mueble — Tu escritorio</title>', '<title>Fabricar — Escritorio que me interesa</title>'),
     ('<div class="app">\n  <nav aria-label="Pasos">', INICIO.replace("__TALLAS__", str(list(TALLAS)))
      + '<div class="app">\n  <nav aria-label="Pasos">'),
@@ -33,7 +34,7 @@ CAMBIOS = [
     ('const CLAVE_MARCAS = "mi_escritorio_compras";', 'const CLAVE_MARCAS = "mi_mueble_" + MUEBLE.talla + "_compras";'),
     ('const CLAVE = "mi_escritorio_armado";', 'const CLAVE = "mi_mueble_" + MUEBLE.talla + "_armado";'),
     ('const TEXTO_PREVIA = "Antes de comprar o soldar: que un soldador revise la hoja.";',
-     'const TEXTO_PREVIA = "Escritorio de " + MUEBLE.cm + ". Todavía no comprar: falta la prueba con un retazo y que un soldador revise la hoja.";'),
+     'const TEXTO_PREVIA = "Escritorio de " + MUEBLE.cm + ". Todavía no comprar: falta probar una unión con un retazo (pedazo sobrante) y que un soldador revise su hoja: él hace el marco de acero.";'),
     ('    dimensiones: { ancho: 2000, profundidad: 800, alto: 750 },\n    tapa: { tipo: "doble_18" },\n    material: { color: "Roble" },\n    pasacables: { cantidad: 2, diametro: 60 },\n    bandeja: true,\n    brazo: { lado: "der", largo: 1200, fondo: 600 },',
      '    dimensiones: { ancho: MUEBLE.ancho, profundidad: MUEBLE.fondo, alto: 750 },\n    tapa: { tipo: "doble_18" },\n    material: { color: "Roble" },\n    pasacables: { cantidad: 2, diametro: 60 },\n    bandeja: true,\n    brazo: null,'),
     ('receta.brazo = { ...RECETA_BASE.brazo };', 'receta.brazo = null;'),

@@ -957,6 +957,28 @@ const CuartoPantalla = (() => {
     window.addEventListener("resize", ajustarTamano3D);
   }
 
+  // 28-12: al pasar de un casillero a otro, el redibujado borraba lo que se escribía en el segundo.
+  // La medida se guarda al instante; los casilleros se redibujan cuando ya no se escribe en ninguno.
+  let escribiendo = false, punteroAbajo = false, faltaRedibujar = false;
+  document.addEventListener("pointerdown", () => { punteroAbajo = true; }, true);
+  ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, () => { punteroAbajo = false; }, true));
+  $("vista-cuarto").addEventListener("focusout", () => { if (faltaRedibujar) redibujarAlSalir(); });
+
+  function redibujarAlSalir() {
+    faltaRedibujar = true;
+    setTimeout(() => {
+      if (!faltaRedibujar) return;
+      if (punteroAbajo) { redibujarAlSalir(); return; }
+      const cont = $("vista-cuarto"), foco = document.activeElement;
+      if (cont.contains(foco) && foco.classList.contains("input-cm")) return;   // al salir de ese casillero, focusout vuelve a llamar
+      if (pantallaActiva !== "cuarto") { faltaRedibujar = false; return; }
+      const controles = () => [...cont.querySelectorAll("input, select, button")];
+      const i = controles().indexOf(foco);
+      renderVistaCuarto();
+      if (i >= 0 && controles()[i]) controles()[i].focus({ preventScroll: true });
+    }, 30);
+  }
+
   function crearCampoCm(etiqueta, valorMm, minCm, maxCm, alCambiar) {
     const fila = document.createElement("div");
     fila.className = "fila-medida";
@@ -996,9 +1018,12 @@ const CuartoPantalla = (() => {
       if (!Number.isFinite(n)) return;
       alCambiar(mm(Math.max(0, n)));
     };
-    btnMenos.addEventListener("click", () => aplicar(cm(valorMm) - 5));
-    btnMas.addEventListener("click", () => aplicar(cm(valorMm) + 5));
-    input.addEventListener("change", () => aplicar(input.value));
+    btnMenos.addEventListener("click", () => aplicar(Number(input.value) - 5));
+    btnMas.addEventListener("click", () => aplicar(Number(input.value) + 5));
+    input.addEventListener("change", () => {
+      escribiendo = true;
+      try { aplicar(input.value); } finally { escribiendo = false; }
+    });
 
     grupo.append(btnMenos, input, unit, btnMas);
     fila.append(span, grupo);
@@ -1062,17 +1087,22 @@ const CuartoPantalla = (() => {
 
   function renderVistaCuarto() {
     const cont = $("vista-cuarto");
+    faltaRedibujar = false;
     cont.innerHTML = "";
 
     const h1 = document.createElement("h1");
     h1.textContent = "Tu cuarto";
     cont.appendChild(h1);
 
+    const avisos = document.createElement("div");
+    cont.appendChild(avisos);
+    const pintarAvisos = () => {
+    avisos.innerHTML = "";
     if (estado.esEjemplo) {
       const av = document.createElement("p");
       av.className = "aviso-ejemplo";
       av.textContent = "Este es un cuarto de ejemplo. Cambia las medidas por las tuyas.";
-      cont.appendChild(av);
+      avisos.appendChild(av);
     }
 
     const errores = evaluarEstadoCuarto();
@@ -1085,13 +1115,16 @@ const CuartoPantalla = (() => {
         p.textContent = err;
         cajaErr.appendChild(p);
       });
-      cont.appendChild(cajaErr);
+      avisos.appendChild(cajaErr);
     }
     $("btn-necesito").disabled = errores.length > 0;
+    };
+    pintarAvisos();
 
     const alEditar = () => {
       marcarCambio();
-      renderVistaCuarto();
+      if (escribiendo) { pintarAvisos(); redibujarAlSalir(); }
+      else renderVistaCuarto();
       reconstruirEscena(null);
     };
 
@@ -1329,6 +1362,14 @@ const CuartoPantalla = (() => {
 
       acc.append(btnSi, btnNo);
       card.appendChild(acc);
+      if (marca === "si") {
+        const ver = document.createElement("button");
+        ver.type = "button";
+        ver.className = "btn-sec";
+        ver.textContent = "Guardado. Ver cómo se fabrica";
+        ver.addEventListener("click", e => { e.stopPropagation(); irA("interesa"); });
+        card.appendChild(ver);
+      }
       cont.appendChild(card);
     });
 
@@ -1433,6 +1474,7 @@ const CuartoPantalla = (() => {
 
   function irA(pantalla) {
     pantallaActiva = pantalla;
+    document.querySelectorAll(".panel, .panel-cuerpo").forEach(e => { e.scrollTop = 0; });   // cada pantalla empieza por arriba
     $("vista-cuarto").hidden = pantalla !== "cuarto";
     $("vista-propuestas").hidden = pantalla !== "propuestas";
     $("vista-interesa").hidden = pantalla !== "interesa";

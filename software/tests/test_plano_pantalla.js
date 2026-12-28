@@ -138,6 +138,10 @@ for (const info of casos) {
     comprobar(esta, `Falta marca ${mk.pieza} en soldador (${tag})`);
   }
 
+  // El dibujo del marco lleva los mismos largos que la tabla de cortes
+  if (info.tipo === "ropero") for (const tb of d.tubos.filter(x => x.tubo === "40×40×2"))
+    comprobar(new RegExp(`(poste|riel) ${tb.largo}<`).test(h.soldador.dibujo), `El dibujo del marco no muestra ${tb.largo} (${tag})`);
+
   // Cuentas como frases simples
   for (const c of d.cuentas) {
     const f = fraseCuenta(c);

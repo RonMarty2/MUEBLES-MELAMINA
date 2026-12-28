@@ -369,13 +369,13 @@ const RoperoMetal = (() => {
     const resumenTubo = (tubo, largos, para) => {
       const grupos = new Map();
       for (const l of largos) grupos.set(l, (grupos.get(l) || 0) + 1);
-      return [...grupos.entries()].map(([largo, cantidad]) => ({ tubo, largo, cantidad, para }));
+      return [...grupos.entries()].map(([largo, cantidad]) => ({ tubo, largo, cantidad, para: para(largo) }));
     };
 
     const tubos = [
-      ...resumenTubo("40×40×2", largos40, "postes y rieles"),
-      ...resumenTubo("20×20×1,6", largos20, "refuerzos y barra"),
-      ...resumenTubo("ángulo 20×20×3", largosAng, "ángulos de apoyo"),
+      ...resumenTubo("40×40×2", largos40, l => l === H - ALTO_PATA ? "postes, parados" : l === MARCO_Y - 2 * TUBO_MARCO ? "rieles cortos, del poste de adelante al de atrás" : "rieles largos, entre los postes de izquierda y derecha"),
+      ...resumenTubo("20×20×1,6", largos20, l => mods.some(m => m.tipo === "A" && l === m.M - 124) ? "barra de colgar: se entrega suelta" : "refuerzos de las tablas: se entregan sueltos"),
+      ...resumenTubo("ángulo 20×20×3", largosAng, l => l === 500 ? "apoyo del piso de la ropa: se entregan sueltos" : "apoyo de las repisas: se entregan sueltos"),
     ];
 
     const barras = [
@@ -446,13 +446,15 @@ const RoperoMetal = (() => {
           c(`sol_barra_${i + 1}`, `Perfil de acero ${b.tubo} mm (barras de 6 m)`, b.barras, "barra", `Total ${b.metros} m.`)
         ),
         c("sol_planchuela", "Planchuela de acero 40 × 3 mm", metrosPlanchuela, "m",
-          `${totalPatas} tapas de 40 mm, ${totalHorquillas} horquillas de 60 mm con asiento en U y ${totalAngulosPared} ángulos a la pared de 103 mm doblados en L: 43 mm abajo, con 2 agujeros de 5, y 60 mm hacia arriba, con 1 agujero de 9 a 30 mm de la punta.`),
+          `${totalPatas} tapas de 40 mm con agujero al centro, ${totalHorquillas} horquillas de 60 mm con asiento en U y ${totalAngulosPared} ángulos a la pared de 103 mm doblados en L: 43 mm abajo, con 2 agujeros de 5, y 60 mm hacia arriba, con 1 agujero de 9 mm a 30 mm de la punta. El total ya cuenta los asientos en U y lo que se come la sierra.`),
         ...(totalPernos > 0 ? [
           c("sol_casquillo", "Casquillo: tubito redondo de acero de 12,7 mm por fuera, pared 1,5 mm y 40 mm de largo", totalPernos * 2, "u",
             "Uno por agujero de los postes del medio. Pasa de lado a lado y se suelda al ras en las dos caras, para que el poste no se aplaste al apretar. Si no hay, otro de 9 a 10 mm por dentro."),
         ] : []),
+        c("sol_tuerca_pata", "Tuerca M8 para las tapas de los postes", totalPatas, "u",
+          "Una por tapa, soldada por dentro. Las pone el soldador. Ahí se enrosca la pata regulable."),
         c("sol_trabajo", "Trabajo de soldador (corte, perforado, soldado y pintura)", 1, "trabajo",
-          "Armar plano, puntear, medir diagonales y pintar con anticorrosivo y esmalte negro mate." + (totalPernos > 0 ? ` Incluye soldar ${totalPernos} tuercas M8: te las entrega el cliente.` : "")),
+          "Armar plano, puntear, medir diagonales y pintar con anticorrosivo y esmalte negro mate." + (totalPernos > 0 ? ` Incluye soldar otras ${totalPernos} tuercas M8 en los postes del medio: esas las entrega el cliente.` : "")),
       ],
     };
 
@@ -467,23 +469,43 @@ const RoperoMetal = (() => {
 
     const marcas = [
       {
-        pieza: "Costados (medido desde la punta de abajo del costado)",
+        pieza: "Costados: son tablas de melamina. Estas marcas las hace el cliente, no el soldador (medido desde la punta de abajo de la tabla)",
         texto: `Correderas: ejes a 87 y 292 mm. Ángulos de apoyo del piso de la ropa: cara de abajo a 388 mm (ocupa hasta 408 mm). Ángulos de repisas: cara de abajo a ${repMarcas}.${notaRep} Horquillas de la barra (módulo A): de ${H - 500 - zCostado} a ${H - 440 - zCostado} mm. Bases de bisagra: centros a ${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm, y de 25 a 85 mm desde el frente.`,
       },
       {
-        pieza: "Postes (medido desde el piso)",
-        texto: `Tornillos autoperforantes 4,8 × 32 mm para los costados a 80, 700, 1400 y ${H - 80} mm en el poste delantero y en el trasero.` +
-          (nMod === 2 ? ` En los postes del medio: 3 agujeros de 13 mm de lado a lado, a 250, 1000 y ${H - 250} mm, cada uno con su casquillo soldado. En uno solo de los dos módulos, suelda además una tuerca M8 sobre cada casquillo, en la cara que mira al costado, con el perno puesto para que quede derecha.` : ""),
+        pieza: "Tornillos de los costados en los postes (los pone el cliente; medido desde el piso)",
+        texto: `Autoperforantes 4,8 × 32 mm a 80, 700, 1400 y ${H - 80} mm en el poste delantero y en el trasero.`,
       },
+      ...(nMod === 2 ? [{
+        pieza: "Agujeros de los postes del medio (medido desde la punta de abajo del tubo, sin contar la tapa)",
+        texto: `3 agujeros de 13 mm de lado a lado, a ${250 - ALTO_PATA}, ${1000 - ALTO_PATA} y ${H - 250 - ALTO_PATA} mm, cada uno con su casquillo soldado. En uno solo de los dos marcos, suelda además una tuerca M8 sobre cada casquillo, en la cara que mira hacia adentro de su marco, nunca en la que toca al otro marco. Suéldala con el perno puesto para que quede derecha.`,
+      }] : []),
       {
         pieza: "Tubos de refuerzo 20×20×1,6",
         texto: "Cada 250 mm como máximo (los de las puntas a 40 mm), un agujero de 10 mm en la cara de abajo y uno de 5 mm en la de arriba, uno frente al otro. Por el de 10 entra la cabeza del tornillo de 4 × 16 mm, que aprieta sobre la cara de arriba.",
       },
       {
-        pieza: "Riel trasero superior",
-        texto: `Ángulos a la pared centrados a 150 mm de cada punta del módulo, sobresaliendo 60 mm sobre ${H} mm.`,
+        pieza: "Ángulos a la pared, sobre el riel de atrás de arriba (los atornilla el cliente)",
+        texto: `Ángulos a la pared centrados a 150 mm de cada punta del marco, sobresaliendo 60 mm sobre ${H} mm.`,
       },
     ];
+
+    // ---- TALLER: lo que el soldador une y lo que entrega suelto (28-12: con la hoja sola soldaba los ángulos a los postes) ----
+    const taller = {
+      que: `${nMod === 2 ? "Son 2 marcos de tubo separados. El cliente los une después con pernos" : "Es 1 marco de tubo"}. Cada marco mide ${mods[0].M} mm de ancho y ${MARCO_Y} mm de fondo (con las puertas y la tapa de atrás llega a ${FONDO}), con 4 postes y 8 rieles: 4 abajo y 4 arriba. Las tablas de melamina las pone el cliente.`,
+      suelda: [
+        "Los 4 postes y los 8 rieles de cada marco. Los rieles de abajo van al ras de la punta de abajo del tubo; los de arriba, al ras de la punta de arriba.",
+        "En la punta de abajo de cada poste, su tapa de planchuela con la tuerca M8 soldada por dentro. La punta de arriba queda abierta: el cliente le pone un tapón de plástico.",
+        ...(nMod === 2 ? [`Los casquillos de los postes del medio, y ${totalPernos} tuercas M8 en uno solo de los dos marcos.`] : []),
+        "En cada horquilla, su asiento en U. La horquilla terminada no se suelda al marco.",
+      ],
+      suelto: [
+        "Los ángulos de apoyo 20×20×3: el cliente los atornilla a las tablas.",
+        "Los tubos de refuerzo 20×20×1,6, perforados, y la barra de colgar. No llegan de poste a poste y así está bien: van debajo de las tablas o sobre las horquillas.",
+        `Las ${totalHorquillas} horquillas y los ${totalAngulosPared} ángulos a la pared, ya doblados y perforados.`,
+      ],
+      pregunta: "Antes de empezar, pregunta al cliente: todavía no están en esta hoja la medida y el lugar de los agujeros de los ángulos de apoyo y de las horquillas, la forma del asiento en U, el agujero del centro de las tapas ni el lugar de los agujeros de 5 mm de los ángulos a la pared.",
+    };
 
     // ---- PASOS (15 en simple, 16 en doble; orden del diseño; sin nombres internos ni '_') ----
     const paso = (titulo, hacer, comprueba, cuidado, usa) => ({ titulo, hacer, comprueba, cuidado, usa });
@@ -509,7 +531,7 @@ const RoperoMetal = (() => {
         ],
         "El espesor de la corredera coincide con los 13 mm por lado y el soldador confirma las medidas de los perfiles.",
         "Si la corredera mide otro espesor, ajusta el ancho del fondo y frente/atrás de caja antes de cortar en la maderera.",
-        ["fer_corredera", ...clavesTablas, "mad_canto", ...(totalHuecos35 > 0 ? ["mad_hueco"] : []), ...clavesBarras, "sol_planchuela", ...(totalPernos > 0 ? ["sol_casquillo"] : []), "sol_trabajo"]
+        ["fer_corredera", ...clavesTablas, "mad_canto", ...(totalHuecos35 > 0 ? ["mad_hueco"] : []), ...clavesBarras, "sol_planchuela", ...(totalPernos > 0 ? ["sol_casquillo"] : []), "sol_tuerca_pata", "sol_trabajo"]
       ),
       paso(
         "Preparar los costados en la mesa",
@@ -689,6 +711,7 @@ const RoperoMetal = (() => {
       "Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.",
       "Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).",
       "Prueba con retazo: atornilla un ángulo con sus 3 tornillos de 4 × 16 mm y cuélgale 50 kg, el doble de lo que llevará.",
+      "Definir para el soldador: los agujeros de los ángulos de apoyo y de las horquillas, la forma del asiento en U, el agujero del centro de las tapas y el lugar de los agujeros de 5 mm de los ángulos a la pared.",
       "Visto bueno de un soldador y revisión independiente antes de fabricar."
     );
 
@@ -699,6 +722,7 @@ const RoperoMetal = (() => {
       tablas,
       compras,
       marcas,
+      taller,
       pasos,
       cuentas,
       pesoKg,

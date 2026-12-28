@@ -230,6 +230,11 @@ for (const ancho of ANCHOS) {
     const cas = res.compras.soldador.find(c => c.clave === "sol_casquillo"), nPer = res.piezas.filter(p => p.id.startsWith("perno_")).length;
     check(cas ? cas.cantidad === nPer * 2 : nPer === 0, `${etiq}: casquillos (${cas && cas.cantidad}) para ${nPer} pernos`);
     check(nPer === 0 || /casquillo/.test(JSON.stringify(res.marcas)), `${etiq}: las marcas no nombran el casquillo`);
+    // 28-12: el soldador con la hoja sola soldaba lo que va atornillado, y faltaban las tuercas de las patas
+    const tap = res.piezas.filter(p => p.id.startsWith("tapaPata_")).length, tue = res.compras.soldador.find(c => c.clave === "sol_tuerca_pata");
+    check(tue && tue.cantidad === tap && tap > 0, `${etiq}: una tuerca M8 por tapa de poste`);
+    if (nPer) check(!/1000 y|a 250,/.test(res.marcas.map(m => m.texto).join()) && /232, 982 y/.test(JSON.stringify(res.marcas)), `${etiq}: los agujeros del medio, con una sola medida (desde el tubo)`);
+    check(/ángulos de apoyo/.test(res.taller.suelto.join()) && /refuerzo/.test(res.taller.suelto.join()) && !/apoyo|refuerzo/.test(res.taller.suelda.join()), `${etiq}: qué se suelda y qué va suelto`);
     const refT = res.marcas.find(m => m.pieza.startsWith("Tubos de refuerzo")).texto;
     check(/10 mm en la cara de abajo/.test(refT) && /5 mm en la de arriba/.test(refT), `${etiq}: agujeros del tubo de refuerzo`);
     const todoTxt = JSON.stringify([res.pasos, res.compras, res.marcas]);

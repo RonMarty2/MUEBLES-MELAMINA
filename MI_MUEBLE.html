@@ -3313,7 +3313,7 @@ const Armado = (() => {
         `Pide a alguien que te acompañe: el marco pesa unos ${d.kgMarco} kg y las tablas unos ${d.kgTapa} kg.`,
       ],
       queda: "El lugar vacío, la manta tendida y el enchufe a la vista.",
-      mal: [si("no entra", "vuelve a «Mi mueble» y achícalo ANTES de comprar o soldar.")],
+      mal: [si("no entra", "vuelve a «Mi cuarto» y elige una propuesta más chica ANTES de comprar o soldar.")],
       dibujos: [dib("Cuánto lugar ocupa", dibujo(todo, { cotas, paredes, etiqueta: "El escritorio completo con su largo y su fondo" }))],
     }));
 
@@ -6649,7 +6649,7 @@ if (typeof module !== "undefined") module.exports = Pasos3D;
     brazo: null,
   };
   const PASOS_BRAZO = { largo: 50, fondo: 50 };
-  const TEXTO_PREVIA = "Escritorio de " + MUEBLE.cm + ". Todavía no comprar: falta la prueba con un retazo y que un soldador revise la hoja.";
+  const TEXTO_PREVIA = "Escritorio de " + MUEBLE.cm + ". Todavía no comprar: falta probar una unión con un retazo (pedazo sobrante) y que un soldador revise su hoja: él hace el marco de acero.";
   const EXTRAS = [
     ["estante", "Estante de la CPU", false],
     ["elevador", "Elevador de monitores", false],

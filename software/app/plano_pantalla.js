@@ -3,8 +3,8 @@ const PlanoPantalla = (() => {
 
   const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
   const ANCHOS_REPISAS = [1200, 900, 600];
-  const FECHA_HOJA = "27-12-2026";
-  const VERSION_HOJA = { ropero: 2, repisas: 2 };   // ropero 2: casquillos de los pernos; repisas 2: la de 90 cm lleva 3 postes
+  const FECHA_HOJA = { ropero: "28-12-2026", repisas: "27-12-2026" };
+  const VERSION_HOJA = { ropero: 3, repisas: 2 };   // ropero 3: dibujo del marco, qué se suelda y tuercas de las patas; repisas 2: la de 90 cm lleva 3 postes
 
   function obtenerRoperoMod() {
     return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
@@ -132,7 +132,7 @@ const PlanoPantalla = (() => {
     const modNombre = info.tipo === "ropero"
       ? `del ropero de ${cmTexto(info.ancho)} × ${cmTexto(info.fondo)} × ${cmTexto(info.alto)} cm`
       : `de las repisas de ${cmTexto(info.ancho)} × ${cmTexto(info.fondo)} × ${cmTexto(info.alto)} cm`;
-    const encabezado = `Hoja del ${FECHA_HOJA}, versión ${VERSION_HOJA[info.tipo] || 1}, ${modNombre}`;
+    const encabezado = `Hoja del ${FECHA_HOJA[info.tipo]}, versión ${VERSION_HOJA[info.tipo] || 1}, ${modNombre}`;
 
     const compras = (despiece && despiece.compras) || {};
     const mapItems = (lista, prefijo) =>
@@ -194,8 +194,43 @@ const PlanoPantalla = (() => {
         tubos,
         barras,
         marcas,
+        taller: (despiece && despiece.taller) || null,
+        dibujo: despiece && despiece.taller ? dibujoMarco(despiece.piezas) : "",
       },
     };
+  }
+
+  // Marco visto de frente y de costado, sacado de las piezas: ninguna medida se escribe a mano.
+  function dibujoMarco(piezas) {
+    const marco = piezas.filter(p => /^(poste|riel(Largo|Corto))_/.test(p.id));
+    if (!marco.length) return "";
+    const fin = (p, e) => p.pos[e] + p.dim[e];
+    const alto = Math.max(...marco.map(p => fin(p, 2))), ancho = Math.max(...marco.map(p => fin(p, 0)));
+    const y0 = Math.min(...marco.map(p => p.pos[1])), y1 = Math.max(...marco.map(p => fin(p, 1)));
+    const X = 260, Y = 170, lado = X + ancho + 330, suelo = Y + alto;
+    const txt = (x, y, t, giro) => `<text x="${x}" y="${y}" font-size="78" text-anchor="middle" fill="#000"${giro ? ` transform="rotate(-90 ${x} ${y})"` : ""}>${t}</text>`;
+    const caja = (x, p, w) => `<rect x="${x}" y="${suelo - fin(p, 2)}" width="${w}" height="${p.dim[2]}" fill="#fff" stroke="#000" stroke-width="8"/>`;
+    const frente = marco.filter(p => p.pos[1] === y0 && !/^rielCorto/.test(p.id));
+    const costado = marco.filter(p => p.pos[0] === 0 && !/^rielLargo/.test(p.id));
+    const poste = marco.find(p => /^poste_/.test(p.id));
+    let s = frente.map(p => caja(X + p.pos[0], p, p.dim[0])).join("") + costado.map(p => caja(lado + p.pos[1] - y0, p, p.dim[1])).join("");
+    s += `<path d="M${X - 60} ${suelo}H${lado + y1 - y0 + 60}" stroke="#000" stroke-width="5"/>`;
+    s += txt(X + ancho / 2, 90, "De frente") + txt(lado + (y1 - y0) / 2, 90, "De costado") + txt(X - 90, Y + alto / 2, `poste ${poste.dim[2]}`, true);
+    const arriba = (lista, x, e) => lista.filter(p => /^riel/.test(p.id) && p.pos[2] > alto / 2).forEach(p => { s += txt(x + p.pos[e] + p.dim[e] / 2, suelo - p.pos[2] + 110, `riel ${p.dim[e]}`); });
+    arriba(frente, X, 0);
+    arriba(costado, lado - y0, 1);
+    [...new Set(marco.map(p => p.id.split("_")[1]))].forEach(m => {
+      const suyos = frente.filter(p => p.id.split("_")[1] === m), a = Math.min(...suyos.map(p => p.pos[0])), b = Math.max(...suyos.map(p => fin(p, 0)));
+      s += txt(X + (a + b) / 2, suelo + 120, `marco ${m}: ${b - a}`);
+    });
+    s += txt(lado + (y1 - y0) / 2, suelo + 120, `fondo ${y1 - y0}`);
+    const pernos = piezas.filter(p => /^perno_adelante/.test(p.id));
+    pernos.forEach(p => {
+      const z = p.pos[2] + p.dim[2] / 2, x = X + p.pos[0] + p.dim[0] / 2;
+      s += [-20, 20].map(d => `<circle cx="${x + d}" cy="${suelo - z}" r="13" fill="#000"/>`).join("") + txt(x + 160, suelo - z + 26, String(z - poste.pos[2]));
+    });
+    return `<svg viewBox="0 0 ${lado + y1 - y0 + 100} ${suelo + 170}" role="img" aria-label="Marco de tubo visto de frente y de costado, con sus medidas en milímetros" style="display:block;width:100%;min-width:560px;max-height:440px;font-family:inherit">${s}</svg>`
+      + `<p>Medidas en mm. Postes y rieles son de tubo 40×40×2.${pernos.length ? " Los puntos negros son los agujeros de 13 mm de los postes del medio, medidos desde la punta de abajo del tubo; van igual en los postes de atrás." : ""}</p>`;
   }
 
   function piezasDePaso(paso, piezas) {
@@ -287,7 +322,7 @@ const PlanoPantalla = (() => {
   const $ = id => document.getElementById(id);
   const titulo = tituloMueble(info);
   document.title = titulo;
-  $("aviso-superior").textContent = `${titulo}. Todavía no comprar: falta la prueba con un retazo y que un soldador revise la hoja.`;
+  $("aviso-superior").textContent = `${titulo}. Todavía no comprar: falta probar una unión con un retazo (pedazo sobrante) y que un soldador revise su hoja: él hace el marco de acero.`;
 
   let pantalla = "mueble";
   let lugarCompra = "maderera";
@@ -805,6 +840,14 @@ const PlanoPantalla = (() => {
       cab.append(tit, btnImp);
       sec.appendChild(cab);
 
+      if (hoja.taller) {
+        const t = document.createElement("div");
+        const lista = xs => `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+        t.innerHTML = `<h2>Qué es</h2><p>${esc(hoja.taller.que)}</p><div class="tabla-wrap">${hoja.dibujo}</div>`
+          + `<h2>Qué se suelda</h2>${lista(hoja.taller.suelda)}<h2>Qué se entrega suelto, sin soldar al marco</h2>${lista(hoja.taller.suelto)}`
+          + `<p><strong>${esc(hoja.taller.pregunta)}</strong></p><h2>Material y trabajo</h2>`;
+        sec.appendChild(t);
+      }
       sec.appendChild(renderListaCompras(hoja));
 
       if (lugar === "soldador") {
@@ -990,6 +1033,7 @@ const PlanoPantalla = (() => {
 
   function irA(destino) {
     pantalla = destino;
+    document.querySelectorAll(".panel, .panel-cuerpo").forEach(e => { e.scrollTop = 0; });   // cada pantalla empieza por arriba
     $("vista-mueble").hidden = destino !== "mueble";
     $("vista-comprar").hidden = destino !== "comprar";
     $("vista-armar").hidden = destino !== "armar";
