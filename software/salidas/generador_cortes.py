@@ -56,27 +56,41 @@ def generar_lista_cortes(mueble, ruta_csv):
 
 def generar_perforaciones(mueble, ruta_md):
     """Markdown con las perforaciones/marcados para el taller."""
+    metal = mueble.receta.get("tipo_mueble") == "escritorio_metal"
+    piezas = {p.nombre: p for p in mueble.piezas}
+
+    def en_la_pieza(pf):
+        """El motor de metal ubica en el mueble entero; en la mesa se mide desde la pieza."""
+        p = (piezas.get(pf.pieza) or next((q for n, q in piezas.items() if n.startswith(pf.pieza + " capa")), None)) if metal else None
+        if p is None:
+            return pf.x, pf.y
+        return pf.x - p.pos[0], pf.y - p.pos[2 if pf.cara.startswith("frente") else 1]
+
     lineas = [
         f"# Perforaciones y marcado — {mueble.nombre}",
         "",
         f"Mueble de {mueble.dimensiones_texto()}.",
         "",
-        "Coordenadas medidas desde la esquina inferior-izquierda de la cara",
-        "indicada de cada pieza. Convenciones P-xx en",
+        *([] if metal else ["> **NO PERFORAR TODAVÍA.** No compres, no cortes y no perfores todavía. Es un diseño antiguo: falta confirmar la broca del tornillo confirmat y nadie tiene encargados algunos agujeros (tiradores, corte uñero, barral, rinconeras y rieles de puertas corredizas).", ""]),
+        *(["X desde la punta izquierda de la pieza; Y desde su borde de adelante o,",
+           "en los tubos vistos de frente, desde su cara de abajo. Siempre vista desde arriba. Convenciones P-xx en"] if metal else
+          ["Coordenadas medidas desde la esquina inferior-izquierda de la cara",
+           "indicada de cada pieza. Convenciones P-xx en"]),
         "`AI_OPERATING_SYSTEM/07_HERRAJES_Y_TORNILLERIA.md`.",
         "",
         "| Pieza | Cara | X (mm) | Y (mm) | Broca Ø | Profundidad | Para qué |",
         "|---|---|---|---|---|---|---|",
     ]
     for pf in mueble.perforaciones:
+        x, y = en_la_pieza(pf)
         lineas.append(
-            f"| {pf.pieza} | {pf.cara} | {pf.x} | {pf.y} | {pf.diametro} mm "
+            f"| {pf.pieza} | {pf.cara} | {x} | {y} | {pf.diametro} mm "
             f"| {pf.profundidad} | {pf.para_que} |"
         )
     lineas += [
         "",
         "> Regla de oro: **pre-perforar SIEMPRE** antes de atornillar melamina",
-        "> (R-09). Confirmat: broca escalonada o Ø4,5 pasante + Ø3 en el canto.",
+        "> (R-09). Confirmat: broca escalonada del mismo tornillo; medida sin confirmar.",
         "",
     ]
     with open(ruta_md, "w", encoding="utf-8") as f:

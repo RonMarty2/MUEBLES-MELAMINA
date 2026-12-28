@@ -216,11 +216,11 @@ def despiece_ropero(receta):
                 clavos += math.ceil(2 * ((ancho_caja - 2) + (largo_corr - 2)) / 150)
                 eje_relativo = altura_corredera(alto_caja)
                 eje = z_caja + eje_relativo
-                perfs.append(Perforacion(
-                    f"Divisor cajones / Lateral derecho{suf}", "cara interior", 0,
-                    eje, 3.0, "10 mm",
-                    f"eje corredera cajón {num}: centro a {eje_relativo} mm del canto inferior "
-                    f"de la caja y a {eje} mm del piso del mueble (P-02); fijar con tornillos 4×16"))
+                for tabla, base in (("Divisor cajones", ZOCALO + e), ("Lateral derecho", ZOCALO)):
+                    perfs.append(Perforacion(
+                        f"{tabla}{suf}", "cara interior", 0, eje - base, 3.0, "10 mm",
+                        f"eje corredera cajón {num}: centro a {eje_relativo} mm del canto inferior de la caja "
+                        f"y a {eje - base} mm desde abajo de esta tabla (P-02); fijar con tornillos 4×16"))
 
             tiradores_cajones += n if tipo_tirador == "manija" else 0
             corredera_info = (largo_corr, n)
@@ -237,7 +237,7 @@ def despiece_ropero(receta):
         if receta["estante_inferior"]["incluir"]:
             piezas.append(Pieza(f"Estante inferior (zapatos){suf}", P - 20, ancho_barral_zona, e, mat,
                                 (x_zona_barral_ini, 0, ZOCALO + 250), (ancho_barral_zona, P - 20, e),
-                                notas="A 250 mm del piso, para calzado (M-23)"))
+                                notas="A 250 mm desde abajo del lateral, para calzado (M-23)"))
             confirmats += confirmats_por_union(ancho_barral_zona)
             rinconeras += 4
             if ancho_barral_zona > VANO_MAX_ESTANTE:

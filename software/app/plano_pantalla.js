@@ -4,7 +4,7 @@ const PlanoPantalla = (() => {
   const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
   const ANCHOS_REPISAS = [1200, 900, 600];
   const FECHA_HOJA = { ropero: "28-12-2026", repisas: "28-12-2026" };
-  const VERSION_HOJA = { ropero: 4, repisas: 3 };   // ropero 4: agujeros, U de la barra y tapas; repisas 3: dibujo del poste y qué se suelda; repisas 2: la de 90 cm lleva 3 postes
+  const VERSION_HOJA = { ropero: 5, repisas: 3 };   // ropero 4: agujeros, U de la barra y tapas; repisas 3: dibujo del poste y qué se suelda; repisas 2: la de 90 cm lleva 3 postes
 
   function obtenerRoperoMod() {
     return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
@@ -1006,6 +1006,13 @@ const PlanoPantalla = (() => {
       pMano.className = "paso-mano";
       pMano.innerHTML = `<strong>Ten a mano:</strong> ${esc(aMano.map(x => limpiarTexto(x.nombre).replace(" con tuerca M8 común", "")).join(" · "))}`;
       card.appendChild(pMano);
+    }
+
+    if (p.broca) {
+      const pBroca = document.createElement("p");
+      pBroca.className = "paso-mano";
+      pBroca.innerHTML = `<strong>Broca:</strong> ${esc(limpiarTexto(p.broca))}.`;
+      card.appendChild(pBroca);
     }
 
     // Primero el dibujo con sus milímetros; el texto queda plegado debajo (28-12)

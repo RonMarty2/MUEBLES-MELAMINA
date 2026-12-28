@@ -168,7 +168,7 @@ def despiece_escritorio(receta):
                 perfs.append(Perforacion(
                     lado, "cara (por fuera)", y_pos, ALTURA_BANDEJA_CPU + e // 2,
                     4.5, "pasante",
-                    f"confirmat bandeja CPU al {pieza_nombre} (P-01)"))
+                    f"confirmat bandeja CPU al {pieza_nombre} (P-01). NO PERFORAR TODAVÍA: broca del confirmat sin confirmar"))
         x_izq_interior = x_parante + e
 
     # ------------------------------------------------- Cajonera (estructural)
@@ -205,7 +205,7 @@ def despiece_escritorio(receta):
                 y_pos = 50 + (i * (PC - 100) // (n_conf - 1) if n_conf > 1 else PC // 2)
                 perfs.append(Perforacion(
                     lado, "cara (por fuera)", y_pos, e // 2, 4.5, "pasante",
-                    "confirmat piso cajonera (P-01)"))
+                    "confirmat piso cajonera (P-01). NO PERFORAR TODAVÍA: broca del confirmat sin confirmar"))
 
         # ---------------------------------------------------------- Cajones
         n = caj["cantidad_cajones"]
@@ -300,7 +300,7 @@ def despiece_escritorio(receta):
             cx = zona_ini + paso * (k + 1)
             perfs.append(Perforacion(
                 "Tapa" if receta["tapa"]["tipo"] != "doble_18" else "Tapa (ambas capas)",
-                "cara superior", cx, P - 60, pas["diametro"], "pasante",
+                "cara superior", (A - cx) if caj["posicion"] == "izquierda" else cx, P - 60, pas["diametro"], "pasante",
                 f"pasacables {k + 1}: broca copa Ø{pas['diametro']} a 60 mm del borde "
                 "trasero (R-16); colocar grommet (H-06)"))
 

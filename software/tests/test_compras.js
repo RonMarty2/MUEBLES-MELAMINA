@@ -248,7 +248,7 @@ for (const cantidad of [1, 2, 3]) for (const diametro of [60, 80]) {
 verifica(require("fs").readFileSync(path.join(app, "guia_fuente.html"), "utf8").includes("No te sientes"), "«Mi mueble» sin el aviso «No te sientes»");
 
 // La hoja lleva fecha: si cambia lo que dice (el escritorio de la página, en sus dos estilos), se cambian la fecha y la huella
-const HUELLAS = { maderera: "27-12-2026, versión 2 81d379d719b7", ferreteria: "27-12-2026, versión 2 21490f9bd924", soldador: "27-12-2026, versión 2 f5f5b6a265b5" };
+const HUELLAS = { maderera: "27-12-2026, versión 2 81d379d719b7", ferreteria: "28-12-2026, versión 3 b726e8753106", soldador: "27-12-2026, versión 2 f5f5b6a265b5" };
 const Fabricacion = require(path.join(app, "fabricacion.js"));
 const escritorio = { dimensiones: { ancho: 2000, profundidad: 800, alto: 750 }, tapa: { tipo: "doble_18" }, material: { color: "Roble" },
   pasacables: { cantidad: 2, diametro: 60 }, bandeja: true, brazo: { lado: "der", largo: 1200, fondo: 600 } };

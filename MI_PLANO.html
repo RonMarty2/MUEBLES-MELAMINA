@@ -936,7 +936,7 @@ const RoperoMetal = (() => {
 
       if (modInfo.tipo === "A") {
         const lBarra = M - 124;
-        const zBarra = H - 480 - TUBO_FINO / 2; // H - 490..H - 470, eje en H - 480
+        const zBarra = H - 500 - TUBO_FINO / 2; // H - 510..H - 490, eje en H - 500
         const yBarra = 300 - TUBO_FINO / 2;
         poner(`barra_${mNum}`, "Barra de colgar", "marco", "metal", [x0 + 62, yBarra, zBarra], [lBarra, TUBO_FINO, TUBO_FINO], modName);
         largos20.push(lBarra);
@@ -944,10 +944,10 @@ const RoperoMetal = (() => {
         poner(`tapon20_${mNum}_2`, "Tapón 20×20 barra der", "herrajes", "herraje", [x1 - 65, yBarra, zBarra], [3, TUBO_FINO, TUBO_FINO], modName);
         totalTapones20 += 2;
 
-        // Horquillas de z = H - 500 a H - 440 (2 mm libres debajo del ángulo de la repisa alta)
-        poner(`horquilla_${mNum}_1`, "Horquilla izq", "herrajes", "metal", [xCostadoIzqInt, 280, H - 500], [PLANCHA, 40, 60], modName);
+        // Horquillas de z = H - 520 a H - 460 (22 mm libres debajo del ángulo de la repisa alta; así la percha pasa bajo el tubo)
+        poner(`horquilla_${mNum}_1`, "Horquilla izq", "herrajes", "metal", [xCostadoIzqInt, 280, H - 520], [PLANCHA, 40, 60], modName);
         poner(`horquillaAsiento_${mNum}_1`, "Asiento horquilla izq", "herrajes", "metal", [xCostadoIzqInt + PLANCHA, 287, zBarra - PLANCHA], [20, 26, PLANCHA], modName);
-        poner(`horquilla_${mNum}_2`, "Horquilla der", "herrajes", "metal", [xCostadoDerInt - PLANCHA, 280, H - 500], [PLANCHA, 40, 60], modName);
+        poner(`horquilla_${mNum}_2`, "Horquilla der", "herrajes", "metal", [xCostadoDerInt - PLANCHA, 280, H - 520], [PLANCHA, 40, 60], modName);
         poner(`horquillaAsiento_${mNum}_2`, "Asiento horquilla der", "herrajes", "metal", [xCostadoDerInt - PLANCHA - 20, 287, zBarra - PLANCHA], [20, 26, PLANCHA], modName);
         totalHorquillas += 2;
         totalTornillos4x16 += 4;
@@ -978,8 +978,8 @@ const RoperoMetal = (() => {
         poner(`frenteCaja_${mNum}_${cNum}`, `Frente caja cajón ${cNum}`, "cajones", "melamina", [xCaja + ESPESOR, 18, zC + ESPESOR], [lFrenteAtCaja, ESPESOR, 142], modName);
         poner(`atrasCaja_${mNum}_${cNum}`, `Atrás caja cajón ${cNum}`, "cajones", "melamina", [xCaja + ESPESOR, 500, zC + ESPESOR], [lFrenteAtCaja, ESPESOR, 142], modName);
 
-        poner(`correderaIzq_${mNum}_${cNum}`, `Corredera izq cajón ${cNum}`, "herrajes", "herraje", [xCostadoIzqInt, 18, zCorrederas[cIdx]], [13, 500, 46], modName);
-        poner(`correderaDer_${mNum}_${cNum}`, `Corredera der cajón ${cNum}`, "herrajes", "herraje", [xCostadoDerInt - 13, 18, zCorrederas[cIdx]], [13, 500, 46], modName);
+        poner(`correderaIzq_${mNum}_${cNum}`, `Corredera izq cajón ${cNum}`, "herrajes", "herraje", [xCostadoIzqInt, yMarco, zCorrederas[cIdx]], [13, 500, 46], modName);
+        poner(`correderaDer_${mNum}_${cNum}`, `Corredera der cajón ${cNum}`, "herrajes", "herraje", [xCostadoDerInt - 13, yMarco, zCorrederas[cIdx]], [13, 500, 46], modName);
         totalCorrederas++;
         totalTornillos4x16 += 12;
         totalTornillos4x30 += 6;
@@ -1128,6 +1128,13 @@ const RoperoMetal = (() => {
     const huecoAdelante = red(pernoY("adelante") - costadoRef.pos[1], 1);
     const huecoAtras = red(costadoRef.pos[1] + costadoRef.dim[1] - pernoY("atrás"), 1);
 
+    // Lugar de los tornillos que pone el cliente (15_AGUJEROS_DEL_SOLDADOR.md)
+    const tornillos = {
+      esquina: [ESPESOR + 40, ESPESOR + 142 - 40],      // desde abajo de la caja: 40 a cada punta del lado
+      fondoLado: [40, 250, 460],                        // desde el frente de la caja
+      frenteAlto: [45, 97], frentePunta: 60,            // por dentro de la caja: desde el fondo y desde la esquina
+      techo: { punta: 60, borde: TUBO_MARCO / 2 },      // al centro del riel de 40
+    };
     const puertaUno = piezas.find(p => p.id === "puerta_1_1"), cazo = piezas.find(p => p.id === "cazoletaIzq_1_1");
     const alturasCazo = piezas.filter(p => p.id.startsWith("cazoletaIzq_1_")).map(p => Math.round(p.pos[2] + p.dim[2] / 2 - puertaUno.pos[2]));
 
@@ -1149,12 +1156,17 @@ const RoperoMetal = (() => {
         c("fer_tapon20", "Tapón plástico 20×20 mm", totalTapones20, "u", "Uno en cada punta de la barra de colgar."),
         c("fer_bisagra", "Bisagra cazoleta Ø35 mm recta (codo 0) con base", totalBisagras, "u", "3 por puerta; con su base y el tornillo de ajuste."),
         c("fer_corredera", "Corredera telescópica de 500 mm (extensión total)", totalCorrederas, "par", "1 par por cajón; verificar que mida 12,7 a 13 mm de espesor."),
-        c("fer_tirador", "Tirador de 160 mm", totalTiradores, "u", mods.some(m => m.M === 1200) ? "1 por puerta y 2 por cajón. Con sus tornillos M4 × 25 mm, para tabla de 18 mm." : "1 por puerta y 1 por cajón. Con sus tornillos M4 × 25 mm, para tabla de 18 mm."),
-        c("fer_tornillo48x32", "Tornillo autoperforante avellanado 4,8 × 32 mm", totalTornillos48x32, "u", "Costados, techo y ángulos a la pared."),
-        c("fer_tornillo42x16", "Tornillo autoperforante 4,2 × 16 mm", totalTornillos42x16, "u", "Cabeza ancha (lenteja o arandelada). Tapa trasera, cada 25 cm."),
+        c("fer_tirador", "Tirador de 160 mm con sus tornillos M4 × 25", totalTiradores, "u", mods.some(m => m.M === 1200) ? "1 por puerta y 2 por cajón. Con sus tornillos M4 × 25 mm, para tabla de 18 mm." : "1 por puerta y 1 por cajón. Con sus tornillos M4 × 25 mm, para tabla de 18 mm."),
+        c("fer_tornillo48x32", "Tornillo autoperforante avellanado 4,8 × 32 mm", totalTornillos48x32, "u", "Costados, techo y ángulos a la pared. Pide que tengan punta de broca: así entran solos en el tubo de 2 mm."),
+        c("fer_tornillo42x16", "Tornillo autoperforante 4,2 × 16 mm", totalTornillos42x16, "u", "Cabeza ancha (lenteja o arandelada) y punta de broca. Tapa trasera, cada 25 cm."),
         c("fer_tornillo4x16", "Tornillo para madera 4 × 16 mm", totalTornillos4x16, "u", "Cabeza plana avellanada. Ángulos de apoyo, tubos de refuerzo, bisagras, correderas y horquillas."),
         c("fer_tornillo4x30", "Tornillo para madera 4 × 30 mm", totalTornillos4x30, "u", "Cabeza plana avellanada. Frentes de cajón, desde adentro."),
-        c("fer_confirmat", "Tornillo confirmat 7 × 50 mm", totalConfirmat, "u", "Cajas de cajón (esquinas y fondo). Pide también su broca escalonada para 7 × 50: con una broca común la tabla se revienta."),
+        c("fer_confirmat", "Tornillo confirmat 7 × 50 mm", totalConfirmat, "u", "Cajas de cajón (esquinas y fondo). Con una broca común la tabla se revienta: usa su broca escalonada."),
+        c("fer_broca25", "Broca de 2,5 mm para madera", 1, "u", "Agujero guía de los tornillos de 4 mm. Pruébala en un retazo."),
+        c("fer_broca5", "Broca de 5 mm", 1, "u", "Paso de los tornillos de 4,8 por la tabla, de los de 4 × 30 por la caja y de los del tirador."),
+        c("fer_broca12", "Broca de 12 mm para madera", 1, "u", "Lugar para las cabezas de los tornillos del tirador."),
+        c("fer_broca_conf", "Broca escalonada para confirmat 7 × 50", 1, "u", "Hace de una vez el agujero fino, el ancho y el de la cabeza. Pide la del mismo tornillo que compres."),
+        c("fer_broca_pared", "Broca de 8 mm para pared", 1, "u", "Para el taco de 8 × 40."),
         c("fer_taco", "Taco de nylon 8 × 40 mm y tornillo 6 × 70 mm con arandela de 18 mm", totalAngulosPared, "u", "2 por módulo. Para ladrillo u hormigón. Si tu pared es de yeso o adobe, no los compres: pregunta antes."),
         ...(totalPernos > 0 ? [
           c("fer_perno", "Perno M8 × 90 mm con tuerca M8 común, arandela plana 1,6 mm y fijador de roscas", totalPernos, "juego",
@@ -1201,7 +1213,7 @@ const RoperoMetal = (() => {
     const marcas = [
       {
         pieza: "Costados: son tablas de melamina. Estas marcas las hace el cliente, no el soldador (medido desde la punta de abajo de la tabla)",
-        texto: `Correderas: ejes a 87 y 292 mm. Ángulos de apoyo del piso de la ropa: cara de abajo a 388 mm (ocupa hasta 408 mm). Ángulos de repisas: cara de abajo a ${repMarcas}.${notaRep} Horquillas de la barra (módulo A): de ${H - 500 - zCostado} a ${H - 440 - zCostado} mm. Bases de bisagra: centros a ${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm. Desde el borde de adelante de la tabla: bases de bisagra ${enTabla("baseBisagraIzq_")}; ángulos del piso ${enTabla("angPiso_")}${hayRepisa ? `; ángulos de repisa ${enTabla("angRep_")}` : ""}${horq ? `; horquillas ${enTabla("horquilla_")}` : ""}; las correderas sobresalen ${saleCorredera} mm de ese borde.`,
+        texto: `Correderas: ejes a 87 y 292 mm. Ángulos de apoyo del piso de la ropa: cara de abajo a 388 mm (ocupa hasta 408 mm). Ángulos de repisas: cara de abajo a ${repMarcas}.${notaRep} Horquillas de la barra (módulo A): de ${H - 520 - zCostado} a ${H - 460 - zCostado} mm. Bases de bisagra: centros a ${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm. Desde el borde de adelante de la tabla: bases de bisagra ${enTabla("baseBisagraIzq_")}; ángulos del piso ${enTabla("angPiso_")}${hayRepisa ? `; ángulos de repisa ${enTabla("angRep_")}` : ""}${horq ? `; horquillas ${enTabla("horquilla_")}` : ""}; las correderas van ${saleCorredera === 0 ? "al ras de ese borde" : `a ${-saleCorredera} mm de ese borde`}.`,
       },
       {
         pieza: "Tornillos de los costados en los postes (los pone el cliente; medido desde el piso)",
@@ -1265,7 +1277,7 @@ const RoperoMetal = (() => {
           "Averigua de qué material es la pared donde irá el ropero (ladrillo macizo, hueco, hormigón o panel de yeso) para elegir el taco y tornillo de anclaje correcto.",
           "Antes de mandar a cortar todo, haz una prueba con un retazo de tubo 40×40 mm, un retazo de costado y uno de puerta para confirmar que la bisagra recta abre 90° sin rozar el poste.",
         ],
-        "Las medidas del cuarto superan al módulo y la puerta de prueba abre 90° sin tocar el poste.",
+        "La puerta de tu cuarto mide 80 × 205 cm o más y el retazo de puerta abre 90° sin tocar el retazo de tubo.",
         "Todavía no compres ni cortes el lote completo si la puerta roza o si el marco no entra por la puerta o el pasillo.",
         ["fer_taco"]
       ),
@@ -1285,10 +1297,11 @@ const RoperoMetal = (() => {
         "Preparar los costados en la mesa",
         [
           "Trabaja cómodo sobre una mesa: mide siempre desde la punta de abajo de cada costado (que queda a 58 mm del piso).",
-          "Atornilla las correderas telescópicas con 3 tornillos para madera 4 × 16 mm cada una, a 87 mm y 292 mm de eje, " + `sobresaliendo ${saleCorredera} mm del borde de adelante de la tabla, y las bases de bisagra, con 2 tornillos cada una (${enTabla("baseBisagraIzq_")} desde ese borde), a ` +
+          "Son dos costados por módulo, uno izquierdo y uno derecho. Separa cada bisagra de su base: la base, la placa chica, va en el costado; el resto se guarda para la puerta. Separa cada corredera: estírala hasta el final, aprieta la palanquita y tira. La parte de afuera va en el costado y la de adentro en la caja del cajón.",
+          "Atornilla las correderas telescópicas con 3 tornillos para madera 4 × 16 mm cada una, a 87 mm y 292 mm de eje, " + `al ras del borde de adelante de la tabla, y las bases de bisagra, con 2 tornillos cada una (${enTabla("baseBisagraIzq_")} desde ese borde), a ` +
             `${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm.`,
           `Fija con tornillo para madera 4 × 16 mm los ángulos de acero 20×20×3 del piso de la ropa a 388 mm (${enTabla("angPiso_")} desde el borde de adelante de la tabla) y los de las repisas a ${repMarcas}${hayRepisa ? ` (${enTabla("angRep_")} desde ese borde)` : ""}.${notaRep} Cada ángulo lleva 3 tornillos.` +
-            (mods.some(m => m.tipo === "A") ? ` En el módulo A fija también las horquillas de la barra, con 2 tornillos cada una, entre ${H - 500 - zCostado} y ${H - 440 - zCostado} mm.` : ""),
+            (mods.some(m => m.tipo === "A") ? ` En el módulo A fija también las horquillas de la barra, con 2 tornillos cada una, entre ${H - 520 - zCostado} y ${H - 460 - zCostado} mm.` : ""),
         ],
         "Todos los herrajes quedan firmes, escuadrados y a la altura marcada en ambos costados.",
         "Usa tope en la broca guía para no perforar de lado a lado la melamina de 18 mm.",
@@ -1331,10 +1344,10 @@ const RoperoMetal = (() => {
         "Arrimar a la pared, nivelar y anclar",
         [
           "Arrima el marco a la pared y regula las cuatro patas de cada módulo desde adentro, hasta que quede a nivel y a plomo.",
-          "Pon los 2 ángulos de cada módulo sobre el riel de atrás, cada uno con 2 tornillos autoperforantes 4,8 × 32 mm. Si hay menos de 25 cm hasta el techo, usa un adaptador en ángulo para el taladro.", "Desde adentro del marco, taladra la pared por el agujero de 9 mm del ángulo, con broca de 8 mm y 7 cm de hondo. Mete el taco por ese mismo agujero hasta la pared y aprieta el tornillo 6 × 70 mm con su arandela.",
+          "Pon los 2 ángulos de cada módulo sobre el riel de atrás de arriba, cada uno con 2 tornillos autoperforantes 4,8 × 32 mm. Si hay menos de 25 cm hasta el techo, usa un adaptador en ángulo para el taladro.", "Desde adentro del marco, taladra la pared por el agujero de 9 mm del ángulo, con broca de 8 mm y 7 cm de hondo. Mete el taco por ese mismo agujero hasta la pared y aprieta el tornillo 6 × 70 mm con su arandela.",
         ],
         "El mueble no se balancea ni se separa de la pared al tirar suave desde arriba.",
-        "Hazlo ahora, que todavía no hay techo ni costados que estorben. Sin anclar no se ponen cajones ni puertas; si hay zócalo, rellena el hueco detrás del ángulo.",
+        "No taladres en línea con un enchufe, una llave de agua o un grifo. Si la pared es de yeso o adobe, para y pregunta: este taco no sirve. Hazlo ahora, que todavía no hay techo ni costados que estorben. Sin anclar no se ponen cajones ni puertas; si hay zócalo, rellena el hueco detrás del ángulo.",
         ["fer_pata", "fer_tornillo48x32", "fer_taco"]
       ),
       paso(
@@ -1344,14 +1357,14 @@ const RoperoMetal = (() => {
           "Atornilla desde adentro hacia los postes delantero y trasero con tornillo autoperforante avellanado 4,8 × 32 mm a 80, 700, 1400 y " + `${H - 80} mm del piso.`,
         ],
         "Los costados asientan parejos sobre los rieles y no se mueven al empujar.",
-        "Verifica que los tornillos no coincidan con los pernos centrales ni con las bases de bisagra.",
+        "Verifica que los tornillos no coincidan con los pernos que unen los módulos ni con las bases de bisagra.",
         ["fer_tornillo48x32"]
       ),
       paso(
         "Colocar el techo del módulo",
         [
           "Sube el tablero de techo por el frente y apóyalo contra los rieles superiores (cara inferior a " + `${H - 58} mm del piso).`,
-          "Fíjalo desde abajo hacia los rieles largo delantero y trasero con 6 tornillos autoperforantes avellanados 4,8 × 32 mm (3 adelante y 3 atrás).",
+          "Fíjalo desde abajo hacia los rieles largo delantero y trasero con 6 tornillos autoperforantes avellanados 4,8 × 32 mm (3 adelante y 3 atrás): a " + `${tornillos.techo.punta} mm de cada punta y uno al centro, siempre a ${tornillos.techo.borde} mm del borde.`,
         ],
         "El techo queda firme y alineado con el frente del marco.",
         "Sostén el tablero entre dos personas mientras pones los dos primeros tornillos.",
@@ -1371,11 +1384,11 @@ const RoperoMetal = (() => {
         "Colocar la barra de colgar",
         [
           "Coloca un tapón plástico 20×20 mm en cada punta de la barra de colgar y verifica que las horquillas estén firmes con sus tornillos de 4 × 16 mm.",
-          "Baja la barra desde arriba hasta que asiente dentro del asiento en U de ambas horquillas (centro de la barra a " + `${H - 480} mm del piso y a ${300 - costadoUno.pos[1]} mm del borde de adelante del costado).`,
+          "Baja la barra desde arriba hasta que asiente dentro del asiento en U de ambas horquillas (centro de la barra a " + `${H - 500} mm del piso y a ${300 - costadoUno.pos[1]} mm del borde de adelante del costado).`,
         ],
         "La barra apoya completa en ambas horquillas sin girar ni salirse.",
         "Las horquillas deben quedar atornilladas antes de bajar la barra para que entre el destornillador.",
-        ["fer_tapon20", "fer_tornillo4x16"]
+        ["fer_tapon20"]
       ),
       paso(
         "Colocar las repisas y sus tubos de refuerzo",
@@ -1391,7 +1404,7 @@ const RoperoMetal = (() => {
         "Armar las cajas de los cajones",
         [
           "Apoya los dos lados y el frente y atrás de cada caja encima del fondo de melamina de 18 mm (altura total de caja 160 mm).",
-          "Une las 4 esquinas y fija el fondo desde abajo usando tornillos confirmat 7 × 50 mm (8 en esquinas y 8 en el fondo por cajón). Antes, haz cada agujero con la broca escalonada para confirmat 7 × 50 y pruébala en un retazo.",
+          "Une las 4 esquinas y fija el fondo desde abajo usando tornillos confirmat 7 × 50 mm (8 en esquinas y 8 en el fondo por cajón). En cada esquina, a " + `${tornillos.esquina.join(" y ")} mm desde abajo de la caja. En el fondo, 3 por lado (a ${tornillos.fondoLado.join(", ")} mm desde el frente), 1 al centro del frente y 1 al centro de atrás. Todos a 9 mm del borde.` + " Antes, haz cada agujero con la broca escalonada para confirmat 7 × 50 y pruébala en un retazo.",
         ],
         "Cada caja mide 500 mm de fondo y queda a escuadra midiendo las dos diagonales.",
         "Verifica antes que la caja tenga exactamente 26 mm menos que el hueco entre costados.",
@@ -1400,8 +1413,9 @@ const RoperoMetal = (() => {
       paso(
         "Colocar cajones, frentes y tiradores",
         [
-          "Fija las cajas a las correderas telescópicas con 3 tornillos para madera 4 × 16 mm por lado y comprueba que entren y salgan suaves.",
-          "Pon primero los tiradores en los frentes: después la caja tapa sus tornillos. Presenta cada frente (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes) y fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm.",
+          `Atornilla la parte de adentro de cada corredera a la caja con 3 tornillos para madera 4 × 16 mm por lado, ${yMarco - 18} mm detrás del frente de la caja. Corre las bolitas hacia adelante, mete las dos partes a la vez y empuja hasta el fondo: el cajón traba solo.`,
+          "Pon primero los tiradores en los frentes: después la caja tapa sus tornillos. Presenta cada frente (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes) y fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm: 3 abajo y 3 arriba, a " + `${tornillos.frenteAlto.join(" y ")} mm del fondo por dentro; en cada fila, a ${tornillos.frentePunta} mm de cada esquina y uno al centro.`,
+          "Las cabezas de los tornillos del tirador sobresalen: hazles lugar en la caja con agujeros de 12 mm, marcados con el frente en la mano.",
         ],
         "Los frentes quedan alineados con 3 mm de luz y los cajones salen completos sin rozar.",
         mods.some(m => m.M === 1200) ? "Van 2 tiradores por cajón: con uno solo, un cajón tan ancho se cruza al tirar." : "El tornillo de 30 no debe asomar por delante: prueba con uno antes de poner los demás.",
@@ -1410,8 +1424,8 @@ const RoperoMetal = (() => {
       paso(
         "Colgar y ajustar las puertas",
         [
-          "Encaja las 3 bisagras cazoleta Ø35 mm rectas en los huecos que hizo la maderera en cada puerta y fíjalas con tornillo para madera 4 × 16 mm (2 en la cazoleta y 2 en la base).",
-          "Regula los tornillos de las bisagras para dejar 4 mm de luz entre puertas, 2 mm con el poste y 3 mm sobre el cajón superior; coloca un tirador de 160 mm en cada puerta.",
+          "Encaja las 3 bisagras cazoleta Ø35 mm rectas en los huecos que hizo la maderera en cada puerta y fíjalas con tornillo para madera 4 × 16 mm (2 en cada cazoleta). La base ya está en el costado desde el paso de la mesa: engancha ahí la bisagra. Si es de clic, empuja hasta que suene; si es de tornillo, deslízala y aprieta. Manda la hoja de la que compres.",
+          "Regula los tornillos de las bisagras para dejar 4 mm de luz entre puertas, 2 mm con el poste y 3 mm sobre el cajón superior; coloca un tirador de 160 mm en cada puerta: sus agujeros se marcan con el tirador en la mano.",
         ],
         "Las puertas giran 90° sin rozar el poste ni los cajones y cierran parejas.",
         mods.some(m => m.M === 1200) ? "No cuelgues espejos ni ganchos pesados: estas puertas ya están cerca de los 12 kg que aguantan sus bisagras." : "No cuelgues espejos ni ganchos pesados en las puertas.",
@@ -1425,9 +1439,34 @@ const RoperoMetal = (() => {
         ],
         "Ningún estante cede ni el ropero se separa de la pared.",
         "Nunca uses el piso de la ropa ni los cajones como escalón ni abras varios cajones cargados si no está anclado.",
-        ["fer_taco"]
+        []
       ),
     ];
+    // Cada paso dice su broca; ninguno queda callado
+    const GUIA = "2,5 mm, 10 mm de hondo (marca el tope con cinta)", SOLO = "ninguna en el metal: el tornillo trae punta de broca";
+    const BROCAS = [
+      [/^Medir tu cuarto/, "de pared de 8 mm, sin golpe, 40 mm de hondo, en un lugar que tape el ropero. Polvo rojo: ladrillo. Gris y duro: cemento. Blanco y blando: yeso", ["fer_broca_pared"]],
+      [/^Comprar las correderas/, "ninguna"],
+      [/^Preparar los costados/, GUIA, ["fer_broca25"]],
+      [/^Entrar y parar/, "ninguna"],
+      [/^Atornillar la tapa/, SOLO],
+      [/^Unir los dos/, "ninguna: los agujeros los hizo el soldador"],
+      [/^Arrimar a la pared/, "de pared de 8 mm, 70 mm de hondo. En el riel, " + SOLO, ["fer_broca_pared"]],
+      [/^Colocar y atornillar los costados/, "5 mm en la tabla, de lado a lado; " + SOLO, ["fer_broca5"]],
+      [/^Colocar el techo/, "5 mm en la tabla, de lado a lado; " + SOLO, ["fer_broca5"]],
+      [/^Armar el piso/, "2,5 mm. Marca por los agujeros del tubo y del ángulo, separa la tabla y taladra la tabla 10 mm de hondo (marca el tope con cinta)", ["fer_broca25"]],
+      [/^Colocar la barra/, "ninguna: las horquillas ya están puestas"],
+      [/^Colocar las repisas/, "2,5 mm. Marca por los agujeros del tubo y del ángulo, separa la tabla y taladra la tabla 10 mm de hondo (marca el tope con cinta)", ["fer_broca25"]],
+      [/^Armar las cajas/, "escalonada para confirmat 7 × 50. Húndela hasta que haga el lugar de la cabeza. Pruébala en un retazo", ["fer_broca_conf"]],
+      [/^Colocar cajones/, "2,5 mm para la corredera (10 de hondo). Para el frente: 5 mm en la caja y 2,5 mm en el frente (10 de hondo). Tirador: 5 mm en el frente y 12 mm en la caja", ["fer_broca25", "fer_broca5", "fer_broca12"]],
+      [/^Colgar y ajustar/, "2,5 mm para las bisagras (10 de hondo) y 5 mm para el tirador", ["fer_broca25", "fer_broca5"]],
+      [/^Cargar de a poco/, "ninguna"],
+    ];
+    pasos.forEach(p => {
+      const b = BROCAS.find(x => x[0].test(p.titulo));
+      if (!b) throw new Error("Paso sin broca: " + p.titulo);
+      p.broca = b[1]; p.usa = [...(p.usa || []), ...(b[2] || [])];
+    });
 
     const kg40 = largos40.reduce((s, l) => s + l / 1000 * KG_M["40×40×2"], 0);
     const kg20 = largos20.reduce((s, l) => s + l / 1000 * KG_M["20×20×1,6"], 0);
@@ -1459,7 +1498,7 @@ const RoperoMetal = (() => {
       "Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.",
       "Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).",
       "Prueba con retazo: atornilla un ángulo con sus 3 tornillos de 4 × 16 mm y cuélgale 50 kg, el doble de lo que llevará.",
-      ...(piezas.some(p => p.id === "refRep_1_1") ? [`Probar con una percha de verdad antes de soldar: sobre la barra quedan ${H - 418 - (H - 470)} mm hasta la repisa, pero solo ${piezas.find(p => p.id === "refRep_1_1").pos[2] - (H - 470)} mm hasta su tubo de refuerzo, que va un poco más atrás.`] : []),
+      ...(piezas.some(p => p.id === "refRep_1_1") ? [`Sobre la barra quedan ${piezas.find(p => p.id === "refRep_1_1").pos[2] - (H - 490)} mm libres hasta el tubo de la repisa. Las guías piden unos 51. Igual prueba con tu percha más grande antes de soldar.`] : []),
       "Preguntar al soldador si haría así la U que sostiene la barra y los agujeros, y probar una muestra de cada pieza: están calculados, no probados.",
       "Visto bueno de un soldador y revisión independiente antes de fabricar."
     );
@@ -1473,6 +1512,7 @@ const RoperoMetal = (() => {
       marcas,
       taller,
       pasos,
+      tornillos,
       cuentas,
       pesoKg,
       cargaTexto,
@@ -2482,12 +2522,12 @@ const Armado = (() => {
       preparar.push(paso({
         id: "armar-elevador", titulo: "Arma el elevador de los monitores", ayuda: true,
         agarra: [ag("La tabla larga del elevador", 1), ag("Apoyos (las 4 tablas cortas)", 4), ag("La tira de atrás (travesaño)", 1),
-          ag("Escuadras chicas", H["E-01"]), ag("Tornillos de 14 mm", H["E-02"]), ag("Topes de fieltro", H["E-03"]),
+          ag("Escuadras chicas", H["E-01"]), ag("Tornillos de 14 mm", H["E-02"]), ag("Topes de fieltro", H["E-03"]), ag("Broca de 2,5 mm para madera"),
           ag("Lentes de protección"), ag("Taladro o destornillador"), ag("Lápiz"), ag("Metro")],
         donde: "Sobre la manta, con la tabla larga boca abajo.",
         como: ["Pon la tabla larga boca abajo.",
           "Marca dónde va cada apoyo: uno al ras en cada punta y dos repartidos parejo en el medio.",
-          "Pon cada apoyo de pie en su marca, con 2 escuadras. En los del medio va una de cada lado, pero nunca frente a frente: los tornillos chocarían. Atornilla primero a la tabla larga y después al apoyo.",
+          "Pon cada apoyo de pie en su marca, con 2 escuadras. En los del medio va una de cada lado, pero nunca frente a frente: los tornillos chocarían. Atornilla primero a la tabla larga y después al apoyo. Antes de cada tornillo, haz la guía con la broca de 2,5 mm, 10 mm de hondo: marca el tope con cinta.",
           "Acuesta la tira de atrás detrás de los 4 apoyos, al ras del borde de la tabla larga. Sujétala con una escuadra a cada apoyo y 3 a la tabla larga.",
           "Todavía boca abajo, pega 2 topes de fieltro en la punta libre de cada apoyo, uno adelante y otro atrás. Después dalo vuelta entre dos."],
         queda: "Las 4 patas apoyan a la vez y no se mueve de costado.",
@@ -2559,7 +2599,7 @@ const Armado = (() => {
       armar.push(paso({
         id: "repisa-pared", titulo: "Cuelga la repisa de pared", ayuda: true,
         agarra: [ag("La repisa de pared", 1), ag("Escuadras de repisa", H["R-01"]), ag("Tornillos de 16 mm", H["R-02"]), ag("Tarugos (tacos) de 8 × 40 mm con su tornillo", H["R-03"]),
-          ag("Lentes de protección"), ag("Taladro"), ag("Broca para pared de 8 mm"), ag("Broca para pared de 3 mm"), ag("Un alambre fino"), ag("Nivel"), ag("Lápiz"), ag("Metro")],
+          ag("Lentes de protección"), ag("Taladro"), ag("Broca de 8 mm para pared"), ag("Broca de 3 mm para pared"), ag("Broca de 2,5 mm para madera"), ag("Un alambre fino"), ag("Nivel"), ag("Lápiz"), ag("Metro")],
         donde: `En la pared de atrás, a ${cmTxt(piso)} cm del piso. Hazlo ahora, que el escritorio todavía no estorba.`,
         como: [`Marca en la pared a ${cmTxt(piso)} cm del piso: ahí queda la cara de abajo de la repisa. De costado, ${costado}.`,
           "Traza una raya pareja con el nivel.",
@@ -2569,7 +2609,7 @@ const Armado = (() => {
           "Si sale polvo blanco y el alambre pasa a un hueco, es yeso en placa: cambia a un taco mariposa para placa.",
           "Si la tierra se desarma, es adobe: no cuelgues la repisa ahí.",
           "Agujerea la pared, mete los tarugos y atornilla las escuadras.",
-          "Apoya la repisa encima y atorníllala desde abajo con los tornillos de 16 mm."],
+          "Apoya la repisa encima, haz las guías desde abajo con la broca de 2,5 mm (10 mm de hondo, con cinta como tope) y atorníllala con los tornillos de 16 mm."],
         queda: "Pareja con el nivel y firme al empujarla hacia abajo con la mano. Carga máxima: 15 kg en total.",
         mal: [si("un tarugo gira o sale", "no la cargues: mira otra vez de qué es la pared y usa el taco que le toca.")],
         cuidado: "Antes de agujerear, pregunta por dónde pasan los cables y caños de esa pared. Ponte los lentes. No le pongas más de 15 kg en total.",
@@ -3123,8 +3163,8 @@ const RoperoDibujos = (() => {
     });
     b1 += cotaH(52, 312, 46, `${mmEnt(largoCorr)} mm (largo)`, fs1, true);
     b1 += cotaV(326, 62, 106, `${mmEnt(altoCorr)} mm`, fs1, false);
-    b1 += txt(W1 / 2, 146, `Corredera: riel del cajón · Comprar ${nPares} pares`, fs1, "middle", "rd-txt-b");
-    b1 += txt(W1 / 2, 178, "Largo y alto medidos desde el borde del riel", fs1, "middle", "rd-txt-sub");
+    b1 += txt(W1 / 2, 146, `Por ahí corre el cajón · Comprar ${nPares} pares`, fs1, "middle", "rd-txt-b");
+    b1 += txt(W1 / 2, 178, "Largo y alto medidos desde el borde de ella", fs1, "middle", "rd-txt-sub");
 
     // Dibujo 2: Corte con su espesor
     const W2 = 420, H2 = 250, fs2 = 16;
@@ -3234,7 +3274,7 @@ const RoperoDibujos = (() => {
       const rx = yToX(r.pos[1]);
       const rw = Math.min(xC + wC - rx, r.dim[1] * scY);
       body += rect(rx, y1, rw, Math.max(6, y2 - y1), "rd-new", ` data-pieza="${esc(r.id)}"`);
-      etiqs.push({ y: (y1 + y2) / 2, txt: `Repisa ${idx + 1}, cara de abajo: ${mmEnt(zAbajo)}`, xObj: rx + rw });
+      etiqs.push({ y: (y1 + y2) / 2, txt: `Ángulo repisa ${idx + 1}, abajo: ${mmEnt(zAbajo)}`, xObj: rx + rw });
     });
 
     const horq = a.porId(`horquilla_${mNum}_1`);
@@ -3266,21 +3306,21 @@ const RoperoDibujos = (() => {
     body += txt(16, 438, `Alturas desde abajo de la tabla (alto: ${mmEnt(hCost)} mm)`, fs, "start", "rd-txt-b");
     body += linea(16, 452, W - 16, 452, "rd-guia");
     body += txt(16, 480, "Desde el borde de adelante (y tornillos 4×16):", fs, "start", "rd-txt-b");
-    body += txt(16, 512, `${dCorr < 0 ? `Corredera: sale ${-dCorr} mm` : `Corredera: ${dCorr} mm`} · 3 tornillos c/u`, fs, "start", "rd-txt");
-    body += txt(16, 544, `Bisagra: ${dBis0} a ${dBis1} mm · 2 tornillos c/u`, fs, "start", "rd-txt");
+    body += txt(16, 512, `${dCorr < 0 ? `Corredera: sale ${-dCorr} mm` : dCorr === 0 ? "Corredera: al ras del borde" : `Corredera: ${dCorr} mm`} · 3 tornillos c/u`, fs, "start", "rd-txt");
+    body += txt(16, 544, `Base de la bisagra: ${dBis0} a ${dBis1} mm · 2 tornillos c/u`, fs, "start", "rd-txt");
     body += txt(16, 576, `Ángulo piso: ${dPiso0} a ${dPiso1} mm · 3 tornillos`, fs, "start", "rd-txt");
     body += txt(16, 608, `Ángulo repisa: ${dRep0} a ${dRep1} mm · 3 tornillos`, fs, "start", "rd-txt");
     if (horq) {
       const dH0 = Math.round(horq.pos[1] - yFrontCost);
       const dH1 = Math.round(horq.pos[1] + horq.dim[1] - yFrontCost);
       body += txt(16, 640, `Horquilla: ${dH0} a ${dH1} mm · 2 tornillos`, fs, "start", "rd-txt");
-      body += txt(16, 674, "Horquilla: sostiene la barra · Corredera: riel", fs, "start", "rd-txt-sub");
+      body += txt(16, 674, "Horquilla: sostiene la barra", fs, "start", "rd-txt-sub");
     } else {
-      body += txt(16, 646, "Corredera: riel del cajón", fs, "start", "rd-txt-sub");
+      body += txt(16, 646, "Corredera: por ahí corre el cajón", fs, "start", "rd-txt-sub");
     }
 
     return {
-      titulo: `Costado del módulo ${mNum} (${mod.tipo}) sobre la mesa`,
+      titulo: a.modulos.length === 1 ? "Costado sobre la mesa" : `Módulo ${mNum} (${mNum === 1 ? "izquierda" : "derecha"}): sus dos costados llevan esto`,
       svg: hoja(W, H, `Costado del módulo ${mNum} con alturas desde abajo de la tabla y distancias desde el borde de adelante`, body),
     };
   }
@@ -3290,9 +3330,9 @@ const RoperoDibujos = (() => {
     const yTop = 44, hC = 178, wC = 156;
     const xIzq = 58, xDer = 246;
     let body = "";
-    body += txt(xIzq + wC / 2, 28, "Izquierdo", fs, "middle", "rd-txt-b");
+    body += txt(xIzq + wC / 2, 28, "Derecho", fs, "middle", "rd-txt-b");
     body += txt(W / 2, 28, "FRENTE", fs, "middle", "rd-txt-sub");
-    body += txt(xDer + wC / 2, 28, "Derecho", fs, "middle", "rd-txt-b");
+    body += txt(xDer + wC / 2, 28, "Izquierdo", fs, "middle", "rd-txt-b");
 
     // Dos costados acostados con los bordes FRENTE tocándose al medio
     body += rect(xIzq, yTop, wC, hC, "rd-tabla");
@@ -3319,7 +3359,7 @@ const RoperoDibujos = (() => {
   }
 
   function detalleTornilloMelamina(a) {
-    const W = 420, H = 232, fs = 16;
+    const W = 420, H = 260, fs = 16;
     const esp = a.espesor;
     const sc = 4;
     const yTab = 82, hTab = esp * sc;
@@ -3346,11 +3386,26 @@ const RoperoDibujos = (() => {
     body += cotaV(256, yTab, punta, `Entra ${entra} mm`, fs, false);
     body += txt(264, yTab + hTab - 4, "No traspasa", fs, "start", "rd-txt-sub");
     body += txt(W / 2, 218, "3 en corredera/ángulo · 2 en bisagra/horquilla", fs, "middle", "rd-txt-sub");
+    body += txt(W / 2, 246, "Ángulo: su parte acostada queda arriba", fs, "middle", "rd-txt-b");
 
     return {
       titulo: "Cómo entra el tornillo 4 × 16 en el costado",
       svg: hoja(W, H, "Corte de la tabla de melamina con herraje y tornillo 4 por 16 entrando desde arriba", body),
     };
+  }
+
+  function separarCorredera() {
+    const W = 460, H = 290, fs = 17;
+    let b = rect(30, 40, 190, 44, "rd-metal-new") + rect(38, 50, 174, 24, "rd-tabla");
+    b += rect(246, 50, 184, 24, "rd-new2") + rect(254, 57, 34, 10, "rd-tornillo");
+    b += flecha(330, 62, 400, 62);
+    b += txt(125, 110, "Parte del costado", fs, "middle", "rd-txt-b") + txt(338, 110, "Parte del cajón", fs, "middle", "rd-txt-b");
+    b += txt(24, 154, "1) Estira la corredera hasta el final", fs, "start", "rd-txt");
+    b += txt(24, 184, "2) Aprieta la palanquita negra y tira", fs, "start", "rd-txt");
+    b += txt(24, 214, "3) Al costado va la parte de afuera", fs, "start", "rd-txt");
+    b += txt(24, 244, "4) Guarda la otra para la caja", fs, "start", "rd-txt");
+    b += txt(24, 274, "Si la tuya trae hoja, manda su hoja", fs, "start", "rd-txt-sub");
+    return { titulo: "Cómo se separa la corredera en dos partes", svg: hoja(W, H, "La corredera separada en la parte del costado y la parte del cajón, con su palanquita", b) };
   }
 
   function pasoCostadosMesa(d, a) {
@@ -3359,6 +3414,7 @@ const RoperoDibujos = (() => {
       out.push(dibujoCostadoModulo(d, a, a.modulos[1]));
     }
     out.push(dibujoCostadosEspejo(d));
+    out.push(separarCorredera());
     out.push(detalleTornilloMelamina(a));
     return out;
   }
@@ -3456,7 +3512,7 @@ const RoperoDibujos = (() => {
     d2 += flecha(258, yt, 196, yt);
     d2 += txt(264, yt - 6, "4,2 × 16 mm", fs2, "start", "rd-txt-b");
     d2 += txt(264, yt + 15, "cada 250 mm", fs2, "start", "rd-txt-sub");
-    d2 += txt(W2 / 2, 186, "Entra desde atrás (cabeza ancha)", fs2, "middle", "rd-txt-sub");
+    d2 += txt(W2 / 2, 186, "A 20 mm desde el borde de la tapa", fs2, "middle", "rd-txt-sub");
 
     return [
       {
@@ -3586,8 +3642,8 @@ const RoperoDibujos = (() => {
 
     body += cotaV(xPared + 94, yTope - 108, yTope, `${mmEnt(alaV)} mm`, fs, false);
 
-    body += txt(W / 2, 260, `2 ángulos/módulo · Parte acostada: ${mmEnt(alaH)} mm`, fs, "middle", "rd-txt-b");
-    body += txt(W / 2, 286, `Centro a ${distPunta} mm desde cada punta del marco`, fs, "middle", "rd-txt");
+    body += txt(W / 2, 260, `Riel de ARRIBA · Parte acostada: ${mmEnt(alaH)} mm`, fs, "middle", "rd-txt-b");
+    body += txt(W / 2, 286, `Centro a ${distPunta} mm de cada punta del módulo`, fs, "middle", "rd-txt");
     body += txt(W / 2, 312, "1) Broca 8 de pared, 70 mm hondo", fs, "middle", "rd-txt-sub");
     body += txt(W / 2, 336, "2) Meter taco 8×40   3) Apretar tornillo 6×70", fs, "middle", "rd-txt-sub");
 
@@ -3604,6 +3660,36 @@ const RoperoDibujos = (() => {
   }
 
   /* ───────────── Paso 8: Colocar y atornillar los costados ───────────── */
+  // Corte de costado: qué va delante del marco. Todo sale de las piezas
+  function corteFrente(d, a, arriba) {
+    const W = 460, H = 290, fs = 17, K = 1.6;
+    const pu = a.porId("puerta_1_1"), po = a.porId("poste_1_1"), te = a.porId("techo_1"), f1 = a.porId("frenteCajon_1_1");
+    const X = y => 40 + y * K, alto = po.pos[2] + po.dim[2];
+    let b = rect(X(po.pos[1]), 34, po.dim[1] * K, 150, "rd-metal", ` data-poste="${po.pos[1]}"`);
+    const pz = arriba ? pu : f1;
+    b += rect(X(pz.pos[1]), arriba ? 34 + (alto - pu.pos[2] - pu.dim[2]) * K : 34, pz.dim[1] * K, arriba ? 150 - (alto - pu.pos[2] - pu.dim[2]) * K : 150 - (f1.pos[2] - po.pos[2]) * K, "rd-new");
+    if (arriba) b += rect(X(te.pos[1]), 34 + (alto - te.pos[2] - te.dim[2]) * K, 118, te.dim[2] * K, "rd-new2");
+    const luz = po.pos[1] - pz.pos[1] - pz.dim[1];
+    b += txt(218, 56, arriba ? "Puerta: por DELANTE" : "Frente: por DELANTE", fs, "start", "rd-txt-b") + txt(218, 80, "del marco, no adentro", fs, "start", "rd-txt");
+    b += txt(218, 124, `Quedan ${mmEnt(luz)} mm libres`, fs, "start", "rd-txt-b") + txt(218, 148, `desde el marco`, fs, "start", "rd-txt");
+    b += linea(X(0) - 6, 184, 200, 184, "rd-guia");
+    b += txt(W / 2, 218, "Frente del ropero a la izquierda", fs, "middle", "rd-txt-sub");
+    b += txt(W / 2, 246, "Costado, techo y piso de la ropa:", fs, "middle", "rd-txt") + txt(W / 2, 270, "borde de adelante al ras del marco", fs, "middle", "rd-txt-b");
+    return { titulo: "Corte de costado: qué va delante del marco", svg: hoja(W, H, "Corte de costado del frente del ropero: la puerta o el frente pasan por delante del marco", b) };
+  }
+
+  function ajustarBisagra() {
+    const W = 460, H = 264, fs = 17;
+    let b = rect(40, 40, 170, 60, "rd-metal-new") + `<circle class="rd-tornillo" cx="85" cy="70" r="9"/><circle class="rd-tornillo" cx="165" cy="70" r="9"/>`;
+    b += txt(85, 124, "1", fs, "middle", "rd-txt-b") + txt(165, 124, "2", fs, "middle", "rd-txt-b");
+    b += txt(232, 60, "1: mueve de lado", fs, "start", "rd-txt-b") + txt(232, 88, "2: acerca o aleja", fs, "start", "rd-txt-b");
+    b += txt(24, 160, "Media vuelta, cierra y mira", fs, "start", "rd-txt");
+    b += txt(24, 188, "Más arriba o abajo: afloja la base", fs, "start", "rd-txt");
+    b += txt(24, 216, "Si la tuya trae hoja, manda su hoja", fs, "start", "rd-txt-sub");
+    b += txt(24, 244, "Antes: engánchala en su base del costado", fs, "start", "rd-txt-b");
+    return { titulo: "Cómo se ajusta la bisagra", svg: hoja(W, H, "Los dos tornillos de la bisagra: uno mueve la puerta de lado y el otro la acerca o aleja", b) };
+  }
+
   function pasoColocarCostados(d, a) {
     const pAdel = a.porId("poste_1_1");
     const pAtras = a.porId("poste_1_3");
@@ -3671,7 +3757,7 @@ const RoperoDibujos = (() => {
     });
 
     // Dibujo 2: Vista de frente mostrando 3 tornillos adelante y 3 atrás
-    const W2 = 440, H2 = 200, fs2 = 16;
+    const W2 = 440, H2 = 230, fs2 = 16;
     let b2 = "";
     b2 += rect(52, 26, 336, 26, "rd-prev");
     b2 += txt(220, 44, "Rieles de arriba (adelante y atrás)", fs2, "middle", "rd-txt");
@@ -3681,7 +3767,8 @@ const RoperoDibujos = (() => {
       b2 += flecha(tx, 118, tx, 80);
     });
     b2 += txt(W2 / 2, 148, "6 tornillos 4,8×32: 3 adelante y 3 atrás", fs2, "middle", "rd-txt-b");
-    b2 += txt(W2 / 2, 178, `Cara abajo del techo: ${mmEnt(zTecho)} mm desde el piso`, fs2, "middle", "rd-txt-sub");
+    b2 += txt(W2 / 2, 176, `A ${d.tornillos.techo.punta} mm desde cada punta y 1 al centro`, fs2, "middle", "rd-txt");
+    b2 += txt(W2 / 2, 206, `A ${mmEnt(d.tornillos.techo.borde)} mm desde el borde de adelante y de atrás`, fs2, "middle", "rd-txt");
 
     // Dibujo 3: Corte del tornillo desde abajo
     const W = 400, H = 208, fs = 15;
@@ -3703,6 +3790,7 @@ const RoperoDibujos = (() => {
     return [
       { titulo: "Dónde va el techo del módulo", svg: svgIso },
       { titulo: "Vista de frente: 3 tornillos adelante y 3 atrás", svg: hoja(W2, H2, "Vista de frente del techo bajo los rieles mostrando 3 tornillos adelante y 3 atrás", b2) },
+      corteFrente(d, a, true),
       { titulo: "Corte: tornillo 4,8 × 32 desde abajo", svg: hoja(W, H, "Corte del riel superior y el techo con tornillo 4,8 por 32 entrando desde abajo", body) },
     ];
   }
@@ -3735,9 +3823,9 @@ const RoperoDibujos = (() => {
     body += txt(W / 2, yT + hT / 2 - 22, "Tubo 20×20 centrado", fs, "middle", "rd-txt-b");
 
     body += txt(W / 2, 194, `Tubo: ${nTubo} tornillos 4×16 (largo tabla: ${mmEnt(largoTabla)})`, fs, "middle", "rd-txt-b");
-    body += txt(W / 2, 220, `Desde punta: ${a.agRefTxt} mm`, fs, "middle", "rd-txt");
+    body += txt(W / 2, 220, `Punta del tubo: ${a.agRefTxt} mm`, fs, "middle", "rd-txt");
     body += txt(W / 2, 246, `Ángulo: a ${distsAng} desde cualquier punta`, fs, "middle", "rd-txt");
-    body += txt(W / 2, 274, "Los agujeros los hizo el soldador", fs, "middle", "rd-txt-sub");
+    body += txt(W / 2, 274, `Tubo a ${mmEnt((largoTabla - a.porId("refPiso_1").dim[0]) / 2)} mm de la punta (lo hizo el soldador)`, fs, "middle", "rd-txt-sub");
     if (extraNota) {
       body += txt(W / 2, 304, extraNota, fs, "middle", "rd-txt-b");
     }
@@ -3916,6 +4004,35 @@ const RoperoDibujos = (() => {
   }
 
   /* ───────────── Paso 13: Armar cajas de los cajones ───────────── */
+  function ladoCajaAgujeros(d) {
+    const W = 460, H = 270, fs = 17, t = d.tornillos, y = v => 170 - v * 0.8;
+    let b = rect(80, y(160), 300, y(18) - y(160), "rd-new") + rect(80, y(18), 300, 18 * 0.8, "rd-tabla");
+    b += txt(230, y(89) + 6, "Lado de la caja", fs, "middle", "rd-txt");
+    t.esquina.forEach(v => {
+      b += `<circle class="rd-tornillo" cx="89" cy="${num(y(v))}" r="5" data-alto="${v}"/><circle class="rd-tornillo" cx="371" cy="${num(y(v))}" r="5"/>`;
+      b += linea(376, y(v), 392, y(v), "rd-cota") + txt(396, y(v) + 6, `${v}`, fs, "start", "rd-txt-b");
+    });
+    b += txt(W / 2, 200, `En cada punta: a ${t.esquina.join(" y ")} mm desde abajo`, fs, "middle", "rd-txt-b");
+    b += txt(W / 2, 228, "A 9 mm desde la punta del lado", fs, "middle", "rd-txt");
+    b += txt(W / 2, 256, "Cabeza al ras: encima va la corredera", fs, "middle", "rd-txt-sub");
+    return { titulo: "Lado de la caja: los confirmat de las esquinas", svg: hoja(W, H, "Lado de la caja con dos agujeros en cada punta y su altura desde abajo de la caja", b) };
+  }
+
+  function fondoCajaAgujeros(d) {
+    const W = 460, H = 330, fs = 17, t = d.tornillos, y = v => 200 - v * 0.3;
+    const p = (cx, cy) => `<circle class="rd-tornillo" cx="${cx}" cy="${num(cy)}" r="5"/>`;
+    let b = rect(110, 50, 240, 150, "rd-new");
+    t.fondoLado.forEach(v => {
+      b += p(118, y(v)) + p(342, y(v)) + linea(350, y(v), 366, y(v), "rd-cota") + txt(370, y(v) + 6, `${v}`, fs, "start", "rd-txt-b");
+    });
+    b += p(230, 57) + p(230, 193);
+    b += txt(230, 38, "Atrás", fs, "middle", "rd-txt") + txt(230, 224, "Frente", fs, "middle", "rd-txt-b") + txt(230, 131, "Fondo, desde abajo", fs, "middle", "rd-txt");
+    b += txt(W / 2, 256, `Lados: a ${t.fondoLado.join(", ")} mm desde el frente`, fs, "middle", "rd-txt-b");
+    b += txt(W / 2, 284, "Frente y atrás: 1 al centro", fs, "middle", "rd-txt");
+    b += txt(W / 2, 312, "Los 8, a 9 mm desde el borde", fs, "middle", "rd-txt");
+    return { titulo: "Fondo de la caja: 8 confirmat desde abajo", svg: hoja(W, H, "Fondo de la caja visto desde abajo con sus 8 agujeros medidos desde el frente y el borde", b) };
+  }
+
   function pasoCajasCajon(d, a) {
     const fondo = a.porId("fondoCaja_1_1");
     const lado = a.porId("ladoCajaIzq_1_1");
@@ -3977,10 +4094,47 @@ const RoperoDibujos = (() => {
         titulo: "Vista desde arriba: 8 confirmat en las 4 esquinas",
         svg: hoja(W2, H2, "Vista desde arriba de la caja del cajón con el largo de los lados y los 2 confirmat por esquina", d2),
       },
+      ladoCajaAgujeros(d),
+      fondoCajaAgujeros(d),
     ];
   }
 
   /* ───────────── Paso 14: Cajones, frentes y tiradores ───────────── */
+  function encajarCajon() {
+    const W = 460, H = 270, fs = 17;
+    let b = rect(30, 36, 190, 44, "rd-metal") + rect(38, 46, 174, 24, "rd-tabla");
+    [176, 188, 200].forEach(x => { b += `<circle class="rd-tornillo" cx="${x}" cy="58" r="4"/>`; });
+    b += rect(270, 46, 160, 24, "rd-metal-new") + flecha(262, 58, 226, 58);
+    b += txt(125, 108, "Parte del costado", fs, "middle", "rd-txt") + txt(350, 108, "Parte del cajón", fs, "middle", "rd-txt-b");
+    b += txt(24, 150, "1) Corre las bolitas hacia adelante", fs, "start", "rd-txt");
+    b += txt(24, 180, "2) Mete los dos lados a la vez, derecho", fs, "start", "rd-txt");
+    b += txt(24, 210, "3) Empuja hasta el fondo: traba solo", fs, "start", "rd-txt");
+    b += txt(24, 240, "Si roza, afloja y acomoda. No lo fuerces", fs, "start", "rd-txt-sub");
+    return { titulo: "Cómo se encaja el cajón en su corredera", svg: hoja(W, H, "La parte del cajón entrando en la parte del costado con las bolitas adelante", b) };
+  }
+
+  function frentePorDentro(d, a) {
+    const W = 460, H = 350, fs = 17, t = d.tornillos, fr = a.porId("frenteCaja_1_1");
+    const x0 = 70, w = 320, y = v => 170 - v * 0.95;
+    const tirs = a.pref("tiradorCaj_1_1");
+    let b = rect(x0, y(142), w, 142 * 0.95, "rd-new2");
+    t.frenteAlto.forEach(v => {
+      [x0 + 32, x0 + w / 2, x0 + w - 32].forEach(x => { b += `<circle class="rd-tornillo" cx="${x}" cy="${num(y(v))}" r="5" data-frente="${v}"/>`; });
+      b += linea(x0 + w, y(v), x0 + w + 14, y(v), "rd-cota") + txt(x0 + w + 18, y(v) + 6, `${v}`, fs, "start", "rd-txt-b");
+    });
+    const zt = tirs[0].pos[2] + tirs[0].dim[2] / 2 - fr.pos[2];
+    tirs.forEach(p => {
+      const c = x0 + (p.pos[0] + p.dim[0] / 2 - fr.pos[0]) / fr.dim[0] * w;
+      [-26, 26].forEach(k => { b += `<circle class="rd-new" cx="${num(c + k)}" cy="${num(y(zt))}" r="8"/>`; });
+    });
+    b += txt(W / 2, 204, `6 de 4×30: a ${t.frenteAlto.join(" y ")} mm desde abajo, por dentro`, fs, "middle", "rd-txt-b");
+    b += txt(W / 2, 232, `A ${t.frentePunta} mm desde cada esquina y al centro`, fs, "middle", "rd-txt");
+    b += txt(W / 2, 266, "Agujeros claros de 12 mm: para las cabezas", fs, "middle", "rd-txt-b");
+    b += txt(W / 2, 294, "de los tornillos del tirador", fs, "middle", "rd-txt");
+    b += txt(W / 2, 328, "Se marcan con el frente en la mano", fs, "middle", "rd-txt-sub");
+    return { titulo: "Caja por dentro: dónde van los 6 tornillos del frente", svg: hoja(W, H, "Frente de la caja visto por dentro con 6 tornillos y los agujeros para las cabezas del tirador", b) };
+  }
+
   function pasoCajonesFrentes(d, a) {
     const f1 = a.porId("frenteCajon_1_1");
     const f2 = a.porId("frenteCajon_1_2");
@@ -4027,7 +4181,7 @@ const RoperoDibujos = (() => {
     bc += txt(xI, 40, "Corredera en caja:", fsc, "start", "rd-txt-b");
     bc += txt(xI, 66, `centro a ${mmEnt(zCorrCaja)} mm`, fsc, "start", "rd-txt");
     bc += txt(xI, 90, "desde abajo de caja", fsc, "start", "rd-txt-sub");
-    bc += txt(xI, 118, yCorrCaja === 0 ? "Al ras de adelante" : `A ${mmEnt(yCorrCaja)} mm adelante`, fsc, "start", "rd-txt");
+    bc += txt(xI, 118, yCorrCaja === 0 ? "Al ras de adelante" : `a ${mmEnt(yCorrCaja)} mm del frente`, fsc, "start", "rd-txt");
     bc += txt(xI, 144, "3 tornillos 4×16/lado", fsc, "start", "rd-txt-b");
 
     bc += txt(18, 194, `Cajón de abajo: frente baja ${mmEnt(baja1)}, sube ${mmEnt(sube1)} mm`, fsc, "start", "rd-txt-b");
@@ -4081,12 +4235,15 @@ const RoperoDibujos = (() => {
     d3 += flecha(256, yt, 188, yt);
     d3 += txt(262, yt - 6, "6 × (4×30 mm)", fs3, "start", "rd-txt-b");
     d3 += txt(262, yt + 14, "desde adentro", fs3, "start", "rd-txt-sub");
-    d3 += txt(W3 / 2, 188, `Primero tirador · Doble tabla: ${mmEnt(a.espesor * 2)} mm`, fs3, "middle", "rd-txt-sub");
+    d3 += txt(W3 / 2, 188, `Primero el tirador, atornillado desde atrás`, fs3, "middle", "rd-txt-sub");
 
     return [
       { titulo: "Cajones y frentes en su lugar", svg: svgIso },
-      { titulo: "Vista de costado: corredera en la caja y frente", svg: hoja(Wc, Hc, "Vista de costado de la caja con la corredera a 80 mm desde abajo y al ras de adelante, y el frente con su tirador", bc) },
+      encajarCajon(),
+      frentePorDentro(d, a),
+      { titulo: "Vista de costado: corredera en la caja y frente", svg: hoja(Wc, Hc, "Vista de costado de la caja con la corredera a su altura desde abajo de la caja y un poco detrás del frente, y el frente con su tirador", bc) },
       { titulo: "Espacios entre frentes de cajón", svg: hoja(W, H, "Vista frontal de los dos frentes de cajón con sus espacios en milímetros desde el piso", body) },
+      corteFrente(d, a, false),
       { titulo: "Tirador y 6 tornillos 4 × 30 desde adentro", svg: hoja(W3, H3, "Corte del frente de cajón y la caja con el tirador y los 6 tornillos 4 por 30 entrando desde adentro", d3) },
     ];
   }
@@ -4172,10 +4329,12 @@ const RoperoDibujos = (() => {
     d2 += txt(234, 96, "y 2 en base (4×16)", fs2, "start", "rd-txt-sub");
     d2 += txt(234, 134, "Abre 90° sin tocar", fs2, "start", "rd-txt");
     d2 += txt(234, 156, "el poste", fs2, "start", "rd-txt");
-    d2 += txt(W2 / 2, 212, `Cazoleta Ø${mmEnt(caz.dim[0])}: taza (desde arriba)`, fs2, "middle", "rd-txt-sub");
+    d2 += txt(W2 / 2, 212, `Hueco Ø${mmEnt(caz.dim[0])}: lo hizo la maderera (desde arriba)`, fs2, "middle", "rd-txt-sub");
 
     return [
       { titulo: "Puertas colgadas y sus espacios", svg: hoja(W, H, "Vista frontal de las puertas con los espacios entre puertas, borde de puerta y poste, y cajón", body) },
+      corteFrente(d, a, true),
+      ajustarBisagra(),
       { titulo: "Puerta vista por dentro: cazoletas y tirador", svg: hoja(Wd, Hd, "Vista interior de la puerta con los centros de las 3 cazoletas desde abajo de la puerta y desde el borde, y el tirador", bd) },
       { titulo: "Bisagra cazoleta Ø35 vista desde arriba", svg: hoja(W2, H2, "Vista desde arriba de la bisagra cazoleta de 35 mm entre puerta y costado", d2) },
     ];
@@ -4191,6 +4350,7 @@ const RoperoDibujos = (() => {
     let body = "";
     a.modulos.forEach((mod, idx) => {
       const mx = x0 + idx * wMod;
+      const kilos = porMetro => Math.floor(porMetro * a.porId(`repisa_${idx + 1}_1`).dim[0] / 1000);   // lo que aguanta entera
       body += rect(mx, yTop, wMod, hTot, "rd-tabla");
       const yPiso = yBot - 76;
       const yCajMid = yBot - 38;
@@ -4205,14 +4365,14 @@ const RoperoDibujos = (() => {
       if (mod.tipo === "A") {
         const yRep = yTop + 46;
         body += linea(mx + 4, yRep, mx + wMod - 4, yRep, "det-linea");
-        body += txt(mx + wMod / 2, yRep - 10, `Repisa: ${a.cargas.repisa} kg/m`, fs, "middle", "rd-txt-b");
+        body += txt(mx + wMod / 2, yRep - 10, `Repisa: ${kilos(a.cargas.repisa)} kg`, fs, "middle", "rd-txt-b");
         const yBar = yRep + 28;
         body += linea(mx + 12, yBar, mx + wMod - 12, yBar, "rd-flecha");
-        body += txt(mx + wMod / 2, yBar + 26, `Barra: ${a.cargas.barra} kg/m`, fs, "middle", "rd-txt-b");
+        body += txt(mx + wMod / 2, yBar + 26, `Barra: ${kilos(a.cargas.barra)} kg`, fs, "middle", "rd-txt-b");
       } else {
         [yTop + 44, yTop + 94, yTop + 144].forEach(yR => {
           body += linea(mx + 4, yR, mx + wMod - 4, yR, "det-linea");
-          body += txt(mx + wMod / 2, yR - 8, `Repisa: ${a.cargas.repisa} kg/m`, fs, "middle", "rd-txt-b");
+          body += txt(mx + wMod / 2, yR - 8, `Repisa: ${kilos(a.cargas.repisa)} kg`, fs, "middle", "rd-txt-b");
         });
       }
     });
@@ -4269,7 +4429,7 @@ const PlanoPantalla = (() => {
   const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
   const ANCHOS_REPISAS = [1200, 900, 600];
   const FECHA_HOJA = { ropero: "28-12-2026", repisas: "28-12-2026" };
-  const VERSION_HOJA = { ropero: 4, repisas: 3 };   // ropero 4: agujeros, U de la barra y tapas; repisas 3: dibujo del poste y qué se suelda; repisas 2: la de 90 cm lleva 3 postes
+  const VERSION_HOJA = { ropero: 5, repisas: 3 };   // ropero 4: agujeros, U de la barra y tapas; repisas 3: dibujo del poste y qué se suelda; repisas 2: la de 90 cm lleva 3 postes
 
   function obtenerRoperoMod() {
     return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
@@ -5271,6 +5431,13 @@ const PlanoPantalla = (() => {
       pMano.className = "paso-mano";
       pMano.innerHTML = `<strong>Ten a mano:</strong> ${esc(aMano.map(x => limpiarTexto(x.nombre).replace(" con tuerca M8 común", "")).join(" · "))}`;
       card.appendChild(pMano);
+    }
+
+    if (p.broca) {
+      const pBroca = document.createElement("p");
+      pBroca.className = "paso-mano";
+      pBroca.innerHTML = `<strong>Broca:</strong> ${esc(limpiarTexto(p.broca))}.`;
+      card.appendChild(pBroca);
     }
 
     // Primero el dibujo con sus milímetros; el texto queda plegado debajo (28-12)

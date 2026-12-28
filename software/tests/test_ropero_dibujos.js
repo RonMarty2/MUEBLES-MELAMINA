@@ -191,7 +191,7 @@ for (const ancho of ANCHOS) {
       const paso = d.pasos[i];
       const ctx = `${ancho}x${alto} paso ${i + 1} (${paso.titulo})`;
       const dibs = RoperoDibujos.paso(d, i);
-      assert(Array.isArray(dibs) && dibs.length >= 1 && dibs.length <= 4, `${ctx}: debe devolver 1 a 4 dibujos`);
+      assert(Array.isArray(dibs) && dibs.length >= 1 && dibs.length <= 7, `${ctx}: debe devolver 1 a 7 dibujos`);
 
       const etapaPaso = ETAPA_POR_TITULO.find(([re]) => re.test(paso.titulo))[1];
 
@@ -295,7 +295,7 @@ for (const ancho of ANCHOS) {
       }
 
       if (/^Colocar el techo/i.test(paso.titulo)) {
-        assert.strictEqual(dibs.length, 3, `${ctx}: debe traer 3 dibujos (iso, frente y corte)`);
+        assert.strictEqual(dibs.length, 4, `${ctx}: debe traer 4 dibujos (iso, frente y corte)`);
         assert(/3 adelante y 3 atrás/.test(todoTexto), `${ctx}: falta 3 adelante y 3 atrás`);
       }
 
@@ -324,14 +324,14 @@ for (const ancho of ANCHOS) {
 
       if (/^Armar las cajas/i.test(paso.titulo)) {
         const lado = porId("ladoCajaIzq_1_1");
-        assert.strictEqual(dibs.length, 2, `${ctx}: debe traer 2 dibujos`);
+        assert.strictEqual(dibs.length, 4, `${ctx}: debe traer 4 dibujos`);
         assert(todoTexto.includes(`${mmEnt(lado.dim[1])} mm`), `${ctx}: falta largo de los lados`);
         assert(todoTexto.includes("2 en cada esquina, uno arriba del otro"), `${ctx}: falta aclaración de 2 en cada esquina`);
         assert(/Confirmat: tornillo grueso/.test(todoTexto), `${ctx}: falta explicación de confirmat`);
       }
 
       if (/^Colocar cajones/i.test(paso.titulo)) {
-        assert.strictEqual(dibs.length, 4, `${ctx}: debe traer 4 dibujos (iso, costado, frente y corte)`);
+        assert.strictEqual(dibs.length, 7, `${ctx}: debe traer 7 dibujos (iso, costado, frente y corte)`);
         const f1 = porId("frenteCajon_1_1");
         const f2 = porId("frenteCajon_1_2");
         const caja1 = porId("fondoCaja_1_1");
@@ -361,7 +361,7 @@ for (const ancho of ANCHOS) {
       }
 
       if (/^Colgar y ajustar/i.test(paso.titulo)) {
-        assert.strictEqual(dibs.length, 3, `${ctx}: debe traer 3 dibujos (frente, puerta por dentro y vista desde arriba)`);
+        assert.strictEqual(dibs.length, 5, `${ctx}: debe traer 5 dibujos (frente, puerta por dentro y vista desde arriba)`);
         const p1 = porId("puerta_1_1");
         const p2 = porId("puerta_1_2");
         const poste = porId("poste_1_1");
@@ -435,4 +435,72 @@ console.log(`OK: ${ANCHOS.length * ALTOS.length} combinaciones, ${totalDibujos} 
     for (const a of cajas) for (const b of cajas) if (z(a.id) > z(b.id) + 25) ok(a.y < b.y, `espejo ${ancho}: ${a.id} debe ir más arriba que ${b.id}`);
   }
   console.log("OK espejo a escala");
+}
+
+// 28-12 tarde: ningún paso sin broca, ningún tornillo choca con otro y la percha pasa
+{
+  const R = require("../app/ropero_metal.js"), B = require("../app/ropero_dibujos.js"), ok = require("assert");
+  for (const ancho of [2400, 1800, 1500, 900]) for (const alto of [2100, 1870]) {
+    const d = R.despiece({ ancho, fondo: 600, alto }), t = d.tornillos, e = `${ancho}x${alto}`, P = id => d.piezas.find(p => p.id === id);
+    for (const p of d.pasos) {
+      ok(p.broca, `${e}: ${p.titulo} sin broca`);
+      for (const k of p.usa.filter(x => /broca/.test(x))) ok(d.compras.ferreteria.some(c => c.clave === k), `${e}: ${k} no está en la compra`);
+      if (/\b2,5 mm/.test(p.broca)) ok(p.usa.includes("fer_broca25"), `${e}: ${p.titulo} pide 2,5 y no la trae`);
+      if (/\b5 mm (en|para)/.test(p.broca.replace(/2,5 mm/g, ""))) ok(p.usa.includes("fer_broca5"), `${e}: ${p.titulo} pide 5 y no la trae`);
+    }
+    // percha: 51 mm sobre la barra hasta lo primero que estorbe
+    const ba = P("barra_1"), arriba = d.piezas.filter(p => /^(repisa|refRep)_1_/.test(p.id)).map(p => p.pos[2]);
+    ok(Math.min(...arriba) - (ba.pos[2] + ba.dim[2]) >= 51, `${e}: la percha no pasa`);
+    const hq = P("horquilla_1_1");
+    for (const b of d.piezas.filter(p => /^baseBisagraIzq_1_/.test(p.id))) ok(b.pos[1] + b.dim[1] < hq.pos[1] || b.pos[2] > hq.pos[2] + hq.dim[2] || b.pos[2] + b.dim[2] < hq.pos[2], `${e}: horquilla y bisagra`);
+    // caja: el confirmat del fondo sube 32 mm; no llega ni al de la esquina ni al del frente
+    const lado = P("ladoCajaIzq_1_1"), fr = P("frenteCaja_1_1"), sube = 50 - 18;
+    ok(t.fondoLado.length * 2 + 2 === 8 && t.esquina.length * 4 === 8 && t.frenteAlto.length * 3 === 6, `${e}: cantidades`);
+    ok(18 + sube + 3.5 + 3.5 <= t.esquina[0], `${e}: confirmat del fondo contra el de la esquina`);
+    ok(sube + 3.5 + 2 < t.frenteAlto[0], `${e}: confirmat del fondo contra el 4x30`);
+    ok(t.esquina.every(v => v - 18 >= 40 && 18 + lado.dim[2] - v >= 40), `${e}: esquina a menos de 40 de la punta`);
+    ok(t.frentePunta > sube + 3.5 + 2 && t.frenteAlto.every(v => v >= 25 && fr.dim[2] - v >= 25), `${e}: 4x30 y su borde`);
+    // las cabezas del tirador (agujero de 12) no pisan los 4x30 aunque el tirador tenga los agujeros a 64
+    for (const p of d.piezas.filter(p => /^tiradorCaj_1_/.test(p.id))) for (const k of [-64, -48, -32, 32, 48, 64]) {
+      const x = p.pos[0] + 80 + k - fr.pos[0], caja = P(`frenteCaja_1_${p.id.split("_")[2]}`), z = p.pos[2] + 6 - caja.pos[2];
+      for (const c of [t.frentePunta, fr.dim[0] / 2, fr.dim[0] - t.frentePunta]) for (const h of t.frenteAlto) ok(Math.hypot(x - c, z - h) > 6 + 4, `${e}: tirador contra 4x30`);
+    }
+    // techo: los tornillos no caen sobre los ángulos de la pared
+    const te = P("techo_1"), xs = [t.techo.punta, te.dim[0] / 2, te.dim[0] - t.techo.punta].map(x => te.pos[0] + x);
+    const an = d.piezas.filter(p => /pared/i.test(p.id) && p.dim[0] <= 60 && p.pos[0] < te.pos[0] + te.dim[0]);
+    ok(an.length >= 2, `${e}: no hallo los ángulos de pared`);
+    for (const g of an) for (const x of xs) ok(x < g.pos[0] - 5 || x > g.pos[0] + g.dim[0] + 5, `${e}: tornillo del techo sobre ${g.id}`);
+    // corredera: al ras de la tabla y 1,6 a 3,2 mm detrás del frente de la caja (hoja CSH 1170)
+    const co = P("correderaIzq_1_1"), dy = co.pos[1] - P("fondoCaja_1_1").pos[1];
+    ok(co.pos[1] === P("costado_1_1").pos[1] && dy >= 1.6 && dy <= 3.2, `${e}: corredera`);
+    const todo = d.pasos.map((_, i) => B.paso(d, i).map(x => x.svg).join("")).join("");
+    for (const v of [...t.esquina, ...t.fondoLado, ...t.frenteAlto]) ok(todo.includes(`>${v}<`), `${e}: ${v} no está dibujado`);
+  }
+  console.log("OK brocas, percha y tornillos sin choques");
+}
+
+// 28-12: el corte dice la verdad: puertas y frentes por delante del marco; costado, techo y piso al ras
+{
+  const R = require("../app/ropero_metal.js"), ok = require("assert");
+  for (const ancho of [2400, 1800, 900]) {
+    const d = R.despiece({ ancho, fondo: 600, alto: 2100 }), P = id => d.piezas.find(p => p.id === id), marco = P("poste_1_1").pos[1];
+    for (const id of ["puerta_1_1", "frenteCajon_1_1", "frenteCajon_1_2"]) ok(P(id).pos[1] + P(id).dim[1] === marco - 2, `${id} no pasa por delante del marco`);
+    for (const id of ["costado_1_1", "techo_1", "pisoRopa_1"]) ok(P(id).pos[1] === marco, `${id} no está al ras del marco`);
+    const ta = P("tapaTrasera_1"), po = P("poste_1_1");
+    ok(ta.pos[0] === po.pos[0] && ta.pos[2] === po.pos[2] && po.dim[0] === 40, "la tapa no empieza al ras del poste: 20 mm no es su centro");
+  }
+  console.log("OK corte de costado");
+}
+
+// 28-12 (Inés): parado adentro, el costado izquierdo tiene el frente a la izquierda. El espejo decía lo contrario
+{
+  const R = require("../app/ropero_metal.js"), B = require("../app/ropero_dibujos.js"), ok = require("assert");
+  for (const ancho of [2400, 1800, 900]) {
+    const d = R.despiece({ ancho, fondo: 600, alto: 2100 }), i = d.pasos.findIndex(p => p.titulo.startsWith("Preparar los costados"));
+    const svg = B.paso(d, i).find(x => /espejo/.test(x.titulo)).svg, X = n => +new RegExp(`<text [^>]*\\bx="([-\\d.]+)"[^>]*>${n}<`).exec(svg)[1];
+    const bis = [...svg.matchAll(/<rect ([^>]*data-espejo="baseBisagraIzq[^>]*)/g)].map(m => +/ x="([-\d.]+)"/.exec(" " + m[1])[1]).sort((a, b) => a - b);
+    ok(bis.length >= 4, "faltan bisagras en el espejo");
+    ok(X("Derecho") < bis[0] && X("Izquierdo") > bis[bis.length - 1], `espejo ${ancho}: izquierdo y derecho cambiados`);
+  }
+  console.log("OK lados del espejo");
 }

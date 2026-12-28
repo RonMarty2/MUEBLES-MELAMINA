@@ -1849,7 +1849,7 @@ const Compras = (() => {
   const CLAVE_MARCAS = "mi_escritorio_compras";
   const ORDEN = ["maderera", "ferreteria", "soldador"];
   // Fecha del último cambio de cada hoja: tests/test_compras.js falla si la hoja cambia y la fecha no
-  const FECHA_HOJA = { maderera: "27-12-2026, versión 2", ferreteria: "27-12-2026, versión 2", soldador: "27-12-2026, versión 2" };
+  const FECHA_HOJA = { maderera: "27-12-2026, versión 2", ferreteria: "28-12-2026, versión 3", soldador: "27-12-2026, versión 2" };
   const PESTANA = { maderera: "Maderera", ferreteria: "Ferretería", soldador: "Soldador" };
   const COLORES_CON_VETA = ["Roble", "Nogal", "Roble oscuro"];   // los mismos que tienen veta en COLORES_TAPA de la guía
 
@@ -2337,6 +2337,9 @@ const Compras = (() => {
       { id: "her-destornillador", nombre: "Destornillador de estrella (o punta para taladro)", cantidad: 1, unidad: "destornillador", paraQue: "Para apretar los tornillos que sujetan la tapa y las tablas.", comoPedirlo: "Pide un destornillador de estrella (PH2); lleva un tornillo para probar que calce.", dibujo: ICONOS.llave, codigo: null, piezas: [] },
       { id: "her-taladro", nombre: "Taladro", cantidad: 1, unidad: "taladro", paraQue: "Para hacer los agujeros guía de la madera, donde entran los tornillos.", comoPedirlo: "No hace falta comprarlo: mejor si alguien te lo presta.", dibujo: ICONOS.taladro, codigo: null, piezas: [] },
       { id: "her-broca-3", nombre: "Broca de 3 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para hacer la guía (un agujero fino) antes de meter cada tornillo de la tapa, así la madera no se raja. Se hacen después, con el marco puesto, no en la maderera.", comoPedirlo: "Pide una broca fina de 3 mm para madera. Si alguien te la presta, mejor.", dibujo: ICONOS.broca, codigo: null, piezas: [] },
+      c["E-02"] || c["R-02"] ? { id: "her-broca-25", nombre: "Broca de 2,5 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para la guía de los tornillos cortos del elevador o de la repisa de pared.", comoPedirlo: "Pide una broca de 2,5 mm. Pruébala antes en un pedazo sobrante.", dibujo: ICONOS.broca, codigo: null, piezas: [] } : null,
+      c["R-03"] ? { id: "her-broca-pared", nombre: "Broca de 8 mm para pared", cantidad: 1, unidad: "broca", paraQue: "Para el taco de 8 × 40 de la repisa de pared.", comoPedirlo: "Pide «de 8 para pared».", dibujo: ICONOS.broca, codigo: null, piezas: [] } : null,
+      c["R-03"] ? { id: "her-broca-pared-3", nombre: "Broca de 3 mm para pared", cantidad: 1, unidad: "broca", paraQue: "Para el agujero de prueba que muestra de qué es tu pared.", comoPedirlo: "Pide «de 3 para pared». Lo tapa la escuadra.", dibujo: ICONOS.broca, codigo: null, piezas: [] } : null,
       { id: "her-lija", nombre: "Lija fina para metal", cantidad: 1, unidad: "hoja", paraQue: "Para pasar por el metal antes de pintar.", comoPedirlo: "Pide lija para metal, grano 180 o 220 (el número viene atrás de la hoja).", dibujo: ICONOS.lija, codigo: null, piezas: [] },
       { id: "her-brocha", nombre: "Brocha", cantidad: 1, unidad: "brocha", paraQue: "Para pintar el marco.", comoPedirlo: "Pide una brocha para esmalte, de unos 5 cm de ancho.", dibujo: ICONOS.brocha, codigo: null, piezas: [] },
       { id: "her-diluyente", nombre: "Diluyente para pintura (aguarrás)", cantidad: 1, unidad: "frasco", paraQue: "Para lavar la brocha entre una capa de pintura y la otra. Si se seca, ya no sirve.", comoPedirlo: "Muestra tu lata de pintura y pide el diluyente que le corresponde.", dibujo: ICONOS.cola, codigo: null, piezas: [] },
@@ -3514,12 +3517,12 @@ const Armado = (() => {
       preparar.push(paso({
         id: "armar-elevador", titulo: "Arma el elevador de los monitores", ayuda: true,
         agarra: [ag("La tabla larga del elevador", 1), ag("Apoyos (las 4 tablas cortas)", 4), ag("La tira de atrás (travesaño)", 1),
-          ag("Escuadras chicas", H["E-01"]), ag("Tornillos de 14 mm", H["E-02"]), ag("Topes de fieltro", H["E-03"]),
+          ag("Escuadras chicas", H["E-01"]), ag("Tornillos de 14 mm", H["E-02"]), ag("Topes de fieltro", H["E-03"]), ag("Broca de 2,5 mm para madera"),
           ag("Lentes de protección"), ag("Taladro o destornillador"), ag("Lápiz"), ag("Metro")],
         donde: "Sobre la manta, con la tabla larga boca abajo.",
         como: ["Pon la tabla larga boca abajo.",
           "Marca dónde va cada apoyo: uno al ras en cada punta y dos repartidos parejo en el medio.",
-          "Pon cada apoyo de pie en su marca, con 2 escuadras. En los del medio va una de cada lado, pero nunca frente a frente: los tornillos chocarían. Atornilla primero a la tabla larga y después al apoyo.",
+          "Pon cada apoyo de pie en su marca, con 2 escuadras. En los del medio va una de cada lado, pero nunca frente a frente: los tornillos chocarían. Atornilla primero a la tabla larga y después al apoyo. Antes de cada tornillo, haz la guía con la broca de 2,5 mm, 10 mm de hondo: marca el tope con cinta.",
           "Acuesta la tira de atrás detrás de los 4 apoyos, al ras del borde de la tabla larga. Sujétala con una escuadra a cada apoyo y 3 a la tabla larga.",
           "Todavía boca abajo, pega 2 topes de fieltro en la punta libre de cada apoyo, uno adelante y otro atrás. Después dalo vuelta entre dos."],
         queda: "Las 4 patas apoyan a la vez y no se mueve de costado.",
@@ -3591,7 +3594,7 @@ const Armado = (() => {
       armar.push(paso({
         id: "repisa-pared", titulo: "Cuelga la repisa de pared", ayuda: true,
         agarra: [ag("La repisa de pared", 1), ag("Escuadras de repisa", H["R-01"]), ag("Tornillos de 16 mm", H["R-02"]), ag("Tarugos (tacos) de 8 × 40 mm con su tornillo", H["R-03"]),
-          ag("Lentes de protección"), ag("Taladro"), ag("Broca para pared de 8 mm"), ag("Broca para pared de 3 mm"), ag("Un alambre fino"), ag("Nivel"), ag("Lápiz"), ag("Metro")],
+          ag("Lentes de protección"), ag("Taladro"), ag("Broca de 8 mm para pared"), ag("Broca de 3 mm para pared"), ag("Broca de 2,5 mm para madera"), ag("Un alambre fino"), ag("Nivel"), ag("Lápiz"), ag("Metro")],
         donde: `En la pared de atrás, a ${cmTxt(piso)} cm del piso. Hazlo ahora, que el escritorio todavía no estorba.`,
         como: [`Marca en la pared a ${cmTxt(piso)} cm del piso: ahí queda la cara de abajo de la repisa. De costado, ${costado}.`,
           "Traza una raya pareja con el nivel.",
@@ -3601,7 +3604,7 @@ const Armado = (() => {
           "Si sale polvo blanco y el alambre pasa a un hueco, es yeso en placa: cambia a un taco mariposa para placa.",
           "Si la tierra se desarma, es adobe: no cuelgues la repisa ahí.",
           "Agujerea la pared, mete los tarugos y atornilla las escuadras.",
-          "Apoya la repisa encima y atorníllala desde abajo con los tornillos de 16 mm."],
+          "Apoya la repisa encima, haz las guías desde abajo con la broca de 2,5 mm (10 mm de hondo, con cinta como tope) y atorníllala con los tornillos de 16 mm."],
         queda: "Pareja con el nivel y firme al empujarla hacia abajo con la mano. Carga máxima: 15 kg en total.",
         mal: [si("un tarugo gira o sale", "no la cargues: mira otra vez de qué es la pared y usa el taco que le toca.")],
         cuidado: "Antes de agujerear, pregunta por dónde pasan los cables y caños de esa pared. Ponte los lentes. No le pongas más de 15 kg en total.",

@@ -46,8 +46,8 @@ CAMBIOS = [
     ('    mostrarCosas: true,', '    mostrarCosas: false,'),
     ('id="btn-cosas" aria-pressed="true"', 'id="btn-cosas" aria-pressed="false"'),
     ('la tapa y la parte corta, con el color', 'la tapa, con el color'),
-    ('const FECHA_HOJA = { maderera: "27-12-2026, versión 2", ferreteria: "27-12-2026, versión 2", soldador: "27-12-2026, versión 2" };',
-     'const HOJA_DE = "27-12-2026, versión 1, del escritorio de " + MUEBLE.cm;\n  const FECHA_HOJA = { maderera: HOJA_DE, ferreteria: HOJA_DE, soldador: HOJA_DE };'),
+    ('const FECHA_HOJA = { maderera: "27-12-2026, versión 2", ferreteria: "28-12-2026, versión 3", soldador: "27-12-2026, versión 2" };',
+     'const HOJA_DE = "28-12-2026, versión 2, del escritorio de " + MUEBLE.cm;\n  const FECHA_HOJA = { maderera: HOJA_DE, ferreteria: HOJA_DE, soldador: HOJA_DE };'),
 ]
 
 

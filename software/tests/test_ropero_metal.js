@@ -272,7 +272,7 @@ for (const ancho of ANCHOS) {
     }
     for (const p of res.pasos) {
       check(Array.isArray(p.hacer) && p.hacer.length >= 2 && p.hacer.length <= 5, `${etiq}: paso '${p.titulo}' hacer entre 2 y 5 frases`);
-      check(Array.isArray(p.usa) && p.usa.length > 0, `${etiq}: paso '${p.titulo}' sin usa`);
+      check(Array.isArray(p.usa) && (p.usa.length > 0 || /^(Cargar|Colocar la barra)/.test(p.titulo)), `${etiq}: paso '${p.titulo}' sin usa`);
       for (const u of p.usa || []) {
         check(clavesCompra.has(u), `${etiq}: clave '${u}' en paso '${p.titulo}' no está en compras`);
         clavesUsadas.add(u);

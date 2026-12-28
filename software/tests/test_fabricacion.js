@@ -186,6 +186,10 @@ function revisar(etq, r, ex) {
   ok((d.compras["H-23"] || 0) + (d.compras["H-33"] || 0) === d.compras["H-21"] && d.compras["H-22"] === d.compras["H-21"], `${etq}: tornillos o arandelas no calzan con las plaquitas`);
   ok((d.compras["H-34"] || 0) === (r.brazo ? 4 : 0), `${etq}: casquillos ${d.compras["H-34"]}`);
   ok(d.compras["H-35"] === d.compras["H-24"], `${etq}: tapas de pata ${d.compras["H-35"]} y patas ${d.compras["H-24"]}`);
+  // 28-12: toda broca que pide un paso está en la lista de compras, y todo tornillo a tabla tiene su guía
+  const comprable = JSON.stringify(H);
+  (JSON.stringify(todos).match(/Broca de [\d,]+ mm para (madera|pared)/g) || []).forEach(b => ok(comprable.includes(b), `${etq}: el paso pide «${b}» y no se compra`));
+  todos.filter(p => p.usa["E-02"] || p.usa["R-02"]).forEach(p => ok(/broca de 2,5 mm/i.test(JSON.stringify(p)), `${etq}: ${p.id} atornilla sin decir la guía`));
   const ids = todos.map(p => p.id);
   [["estante", ["estante", "guias-estante"]], ["elevador", ["armar-elevador", "elevador"]], ["led", ["led"]], ["repisaPared", ["repisa-pared"]], ["estiloX", ["malla"]]]
     .forEach(([k, l]) => l.forEach(id => ok(ids.includes(id) === Boolean(ex[k]), `${etq}: paso ${id} mal puesto`)));

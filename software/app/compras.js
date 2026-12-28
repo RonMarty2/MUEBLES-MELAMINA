@@ -12,7 +12,7 @@ const Compras = (() => {
   const CLAVE_MARCAS = "mi_escritorio_compras";
   const ORDEN = ["maderera", "ferreteria", "soldador"];
   // Fecha del último cambio de cada hoja: tests/test_compras.js falla si la hoja cambia y la fecha no
-  const FECHA_HOJA = { maderera: "27-12-2026, versión 2", ferreteria: "27-12-2026, versión 2", soldador: "27-12-2026, versión 2" };
+  const FECHA_HOJA = { maderera: "27-12-2026, versión 2", ferreteria: "28-12-2026, versión 3", soldador: "27-12-2026, versión 2" };
   const PESTANA = { maderera: "Maderera", ferreteria: "Ferretería", soldador: "Soldador" };
   const COLORES_CON_VETA = ["Roble", "Nogal", "Roble oscuro"];   // los mismos que tienen veta en COLORES_TAPA de la guía
 
@@ -500,6 +500,9 @@ const Compras = (() => {
       { id: "her-destornillador", nombre: "Destornillador de estrella (o punta para taladro)", cantidad: 1, unidad: "destornillador", paraQue: "Para apretar los tornillos que sujetan la tapa y las tablas.", comoPedirlo: "Pide un destornillador de estrella (PH2); lleva un tornillo para probar que calce.", dibujo: ICONOS.llave, codigo: null, piezas: [] },
       { id: "her-taladro", nombre: "Taladro", cantidad: 1, unidad: "taladro", paraQue: "Para hacer los agujeros guía de la madera, donde entran los tornillos.", comoPedirlo: "No hace falta comprarlo: mejor si alguien te lo presta.", dibujo: ICONOS.taladro, codigo: null, piezas: [] },
       { id: "her-broca-3", nombre: "Broca de 3 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para hacer la guía (un agujero fino) antes de meter cada tornillo de la tapa, así la madera no se raja. Se hacen después, con el marco puesto, no en la maderera.", comoPedirlo: "Pide una broca fina de 3 mm para madera. Si alguien te la presta, mejor.", dibujo: ICONOS.broca, codigo: null, piezas: [] },
+      c["E-02"] || c["R-02"] ? { id: "her-broca-25", nombre: "Broca de 2,5 mm para madera", cantidad: 1, unidad: "broca", paraQue: "Para la guía de los tornillos cortos del elevador o de la repisa de pared.", comoPedirlo: "Pide una broca de 2,5 mm. Pruébala antes en un pedazo sobrante.", dibujo: ICONOS.broca, codigo: null, piezas: [] } : null,
+      c["R-03"] ? { id: "her-broca-pared", nombre: "Broca de 8 mm para pared", cantidad: 1, unidad: "broca", paraQue: "Para el taco de 8 × 40 de la repisa de pared.", comoPedirlo: "Pide «de 8 para pared».", dibujo: ICONOS.broca, codigo: null, piezas: [] } : null,
+      c["R-03"] ? { id: "her-broca-pared-3", nombre: "Broca de 3 mm para pared", cantidad: 1, unidad: "broca", paraQue: "Para el agujero de prueba que muestra de qué es tu pared.", comoPedirlo: "Pide «de 3 para pared». Lo tapa la escuadra.", dibujo: ICONOS.broca, codigo: null, piezas: [] } : null,
       { id: "her-lija", nombre: "Lija fina para metal", cantidad: 1, unidad: "hoja", paraQue: "Para pasar por el metal antes de pintar.", comoPedirlo: "Pide lija para metal, grano 180 o 220 (el número viene atrás de la hoja).", dibujo: ICONOS.lija, codigo: null, piezas: [] },
       { id: "her-brocha", nombre: "Brocha", cantidad: 1, unidad: "brocha", paraQue: "Para pintar el marco.", comoPedirlo: "Pide una brocha para esmalte, de unos 5 cm de ancho.", dibujo: ICONOS.brocha, codigo: null, piezas: [] },
       { id: "her-diluyente", nombre: "Diluyente para pintura (aguarrás)", cantidad: 1, unidad: "frasco", paraQue: "Para lavar la brocha entre una capa de pintura y la otra. Si se seca, ya no sirve.", comoPedirlo: "Muestra tu lata de pintura y pide el diluyente que le corresponde.", dibujo: ICONOS.cola, codigo: null, piezas: [] },

@@ -145,6 +145,7 @@
 </head>
 <body>
 <div id="print-planos"></div>
+<div id="aviso-antiguo" role="alert" style="background:#7a1f12;color:#fff;padding:12px 16px;font-size:16px;line-height:1.45"><b>NO PERFORAR TODAVÍA.</b> No compres, no cortes y no perfores todavía. Es un diseño antiguo: falta confirmar la broca del tornillo confirmat y nadie tiene encargados algunos agujeros (tiradores, corte uñero, barral, rinconeras y rieles de puertas corredizas).</div>
 <header>
   <h1 id="titulo-app">🛠️ Diseñador de Muebles</h1>
   <div id="ia-caja">
@@ -587,7 +588,7 @@ function despieceEscritorio(r, tapaTipo) {
     const nc = confirmatsPorUnion(profPanel);
     confirmats += 2 * nc;
     perfs.push({ pieza: "Lateral izquierdo y Parante CPU", cara: "cara (por fuera)",
-      detalle: `${nc} confirmats por lado a la altura de la bandeja (${ALTURA_CPU + 9} mm del piso), broca 4,5 pasante (P-01)` });
+      detalle: `${nc} confirmats por lado a la altura de la bandeja (${ALTURA_CPU + 9} mm del piso), NO PERFORAR TODAVÍA: broca del confirmat sin confirmar` });
     xIzqInt = xp + e;
   }
 
@@ -603,7 +604,7 @@ function despieceEscritorio(r, tapaTipo) {
     const ncp = confirmatsPorUnion(PC);
     confirmats += 2 * ncp;
     perfs.push({ pieza: "Laterales de cajonera", cara: "cara (por fuera)",
-      detalle: `${ncp} confirmats por lado para el piso, eje a 9 mm del borde inferior, broca 4,5 pasante (P-01)` });
+      detalle: `${ncp} confirmats por lado para el piso, eje a 9 mm del borde inferior, NO PERFORAR TODAVÍA: broca del confirmat sin confirmar` });
 
     const n = caj.cantidad_cajones, altoUtil = altoApoyo - e;
     const altoFrente = Math.floor((altoUtil - 3*n)/n);
@@ -657,7 +658,7 @@ function despieceEscritorio(r, tapaTipo) {
       const cx = xIzqInt + paso*(k+1);
       grommets.push({ x: cx, y: P-60, d: pasD });
       perfs.push({ pieza: "Tapa", cara: "cara superior",
-        detalle: `Pasacables ${k+1}: broca copa Ø${pasD} centrada en x=${cx} mm, a 60 mm del borde trasero (R-16); colocar grommet` });
+        detalle: `Pasacables ${k+1}: broca copa Ø${pasD} centrada en x=${caj.posicion === "izquierda" ? A - cx : cx} mm desde la izquierda, a 60 mm del borde trasero (R-16); colocar grommet` });
     }
   }
 
@@ -901,7 +902,7 @@ function despieceRopero(r) {
         clavos += Math.ceil(2*((anchoCaja-2)+(largoCorr-2))/150);
         const ejeRel = alturaCorredera(altoCaja), ejeMueble = zCaja + ejeRel;
         perfs.push({ pieza: `Divisor cajones / Lateral derecho${suf}`, cara: "cara interior",
-          detalle: `Eje corredera cajón ${num}: centro a ${ejeRel} mm del canto inferior de la caja y a ${ejeMueble} mm del piso del mueble (P-02); tornillos 4×16` });
+          detalle: `Eje corredera cajón ${num}: centro a ${ejeRel} mm del canto inferior de la caja; en el lateral derecho, a ${ejeMueble - ZOCALO} mm desde abajo de esa tabla, y en el divisor, a ${ejeMueble - ZOCALO - e} mm desde abajo de la suya (P-02); tornillos 4×16` });
       }
       tiradoresCajones += tipoTirador === "manija" ? n : 0;
       correderaInfo = [largoCorr, n];
@@ -915,7 +916,7 @@ function despieceRopero(r) {
 
     if (r.estante_inferior.incluir) {
       pieza(`Estante inferior (zapatos)${suf}`, P-20, anchoBarralZona, e, mat,
-            [xZonaBarralIni,0,ZOCALO+250], [anchoBarralZona,P-20,e], "", "A 250 mm del piso, para calzado (M-23)");
+            [xZonaBarralIni,0,ZOCALO+250], [anchoBarralZona,P-20,e], "", "A 250 mm desde abajo del lateral, para calzado (M-23)");
       confirmats += confirmatsPorUnion(anchoBarralZona);
       rinconeras += 4;
       if (anchoBarralZona > VANO_MAX_ESTANTE) {
@@ -1117,9 +1118,9 @@ function datosBisagra(m) {
   };
 }
 
-function datosCorredera(m) {
+function datosCorredera(m, num) {
   const piezas = m?.piezas || [];
-  const lateralCaja = piezas.find(p => p.nombre.startsWith("Lateral caja cajón") && p.nombre.includes("(izq)"))
+  const lateralCaja = (num && piezas.find(p => p.nombre.startsWith(`Lateral caja cajón ${num} (izq)`))) || piezas.find(p => p.nombre.startsWith("Lateral caja cajón") && p.nombre.includes("(izq)"))
     || piezas.find(p => p.nombre.startsWith("Lateral caja cajón"));
   if (!lateralCaja) return null;
   const altoCaja = Math.round(lateralCaja.dim[2]);
@@ -1272,7 +1273,7 @@ function svgColocacionCorredera(datos) {
   </svg>`;
 }
 
-function tarjetasColocacionHerrajes(texto, m) {
+function tarjetasColocacionHerrajes(texto, m, numCajon) {
   if (!texto || !m) return "";
   const t = normalizarTxt(texto);
   let html = "";
@@ -1285,7 +1286,7 @@ function tarjetasColocacionHerrajes(texto, m) {
     </div>`;
   }
   if (/corredera/.test(t)) {
-    const datos = datosCorredera(m);
+    const datos = datosCorredera(m, numCajon);
     if (datos) html += `<div class="colocacion-card">
       <h4>Plano acotado de colocación - correderas</h4>
       ${svgColocacionCorredera(datos)}
@@ -1431,7 +1432,7 @@ const GLOSARIO_HERRAJES = [
     nota: "Suele venir incluido con las correderas telescópicas — no hace falta comprarlo aparte." },
   { patron: /confirmat/, nombre: "Confirmat 7×50", diametro: 7, largo: 50,
     broca: "broca escalonada para confirmat",
-    nota: "No es un tornillo ni una broca comunes de ferretería. La broca escalonada hace, en un solo paso, el agujero pasante (4,5 mm) y el agujero guía (3 mm) en el canto que recibe." },
+    nota: "No es un tornillo ni una broca comunes de ferretería. La broca escalonada hace, en un solo paso, el agujero pasante y el agujero guía en el canto (sus medidas están sin confirmar: no perfores todavía) que recibe." },
   { patron: /exc[eé]ntric/, nombre: "Herraje excéntrico (cam-lock) + espiga", diametro: null, largo: null,
     broca: "Ø8 mm (espiga) + Ø15 mm (cuerpo excéntrico)",
     nota: "Se usan dos brocas distintas: una fina para la espiga metálica y una más ancha para alojar la pieza excéntrica que gira y traba." },
@@ -1616,7 +1617,7 @@ function instruccionesArmadoJS(m, receta) {
     for (let i = 1; i <= nCaj; i++) {
       const subPiezasCajon = [`Lateral caja cajón ${i} (izq)`, `Lateral caja cajón ${i} (der)`, `Frente interno cajón ${i}`, `Contrafrente cajón ${i}`, `Fondo cajón ${i}`];
       paso(`Armá la caja del cajón ${i} de ${nCaj}`,
-        `📦 <b>Son DOS piezas distintas, no una tapa/puerta:</b> el <b>"Frente interno"</b> que armás ACÁ es un panel liso que cierra la caja por adelante (parte de la caja, como los otros 4 lados). El <b>"Frente"</b> (sin "interno") es la tabla decorativa que VE la gente — un panel APARTE que recién se atornilla en el último paso, por encima de este, tapándolo. Por eso el cajón, armado hasta acá, no tiene "cara linda" todavía: es solo la caja funcional.<br><br>⚠️ Esta caja NO se atornilla al mueble. Los ÚNICOS tornillos entre la caja del cajón y el mueble son los de la corredera (próximo paso) — nunca vas a atornillar esta caja a los laterales del mueble. La caja simplemente se desliza sobre los rieles.<br><br>Las piezas se muestran <b>APARTE, en la mesada</b> (a la derecha), separadas para que veas cómo encajan. Cuando termines, "📥 Insertar en el mueble".<br><br>1. <b>Pará los dos laterales</b> del cajón enfrentados, con el frente interior entremedio adelante y el contrafrente entremedio atrás — formando un rectángulo visto desde arriba. 2. <b>Pre-perforá</b> siempre con broca Ø2 mm antes de atornillar. 3. <b>Atornillá</b> el frente interno a los laterales (los laterales "abrazan" al frente/contrafrente). 4. <b>Clavá el fondo de 3 mm</b> por debajo: centrado, clavos cada ~15 cm.`,
+        `📦 <b>Son DOS piezas distintas, no una tapa/puerta:</b> el <b>"Frente interno"</b> que armás ACÁ es un panel liso que cierra la caja por adelante (parte de la caja, como los otros 4 lados). El <b>"Frente"</b> (sin "interno") es la tabla decorativa que VE la gente — un panel APARTE que recién se atornilla en el último paso, por encima de este, tapándolo. Por eso el cajón, armado hasta acá, no tiene "cara linda" todavía: es solo la caja funcional.<br><br>⚠️ Esta caja NO se atornilla al mueble. Los ÚNICOS tornillos entre la caja del cajón y el mueble son los de la corredera (próximo paso) — nunca vas a atornillar esta caja a los laterales del mueble. La caja simplemente se desliza sobre los rieles.<br><br>Las piezas se muestran <b>APARTE, en la mesada</b> (a la derecha), separadas para que veas cómo encajan. Cuando termines, "📥 Insertar en el mueble".<br><br>1. <b>Pará los dos laterales</b> del cajón enfrentados, con el frente interior entremedio adelante y el contrafrente entremedio atrás — formando un rectángulo visto desde arriba. 2. <b>Pre-perforá</b> siempre con la broca del confirmat, que falta confirmar (no perfores todavía), antes de atornillar. 3. <b>Atornillá</b> el frente interno a los laterales (los laterales "abrazan" al frente/contrafrente). 4. <b>Clavá el fondo de 3 mm</b> por debajo: centrado, clavos cada ~15 cm.`,
         subPiezasCajon, "Confirmat + clavos",
         "Armá esta caja igual que las demás, para que todos los cajones corran parejos.",
         { layout: "escuadra", piezas: ["lateral izq.", "lateral der.", "frente interno"], fijacion: "Confirmat + clavos en el fondo" });
@@ -2029,7 +2030,7 @@ function pintarArmado(c) {
       <div class="armado-lista">${lista}</div>
       <div class="armado-detalle">
         ${tarjetasDiagramaPaso(p.diagrama)}
-        ${p.herraje ? tarjetasColocacionHerrajes(p.herraje, mueble) : ""}
+        ${p.herraje ? tarjetasColocacionHerrajes(p.herraje, mueble, +(/cajón (\d+)/.exec(p.titulo) || [])[1] || 0) : ""}
         <p class="texto-paso">${convAvisos(p.texto)}</p>
         ${p.piezas.length ? `<p class="nota">🧩 <b>Piezas de este paso</b> (resaltadas y enfocadas en el 3D de arriba): <b>${p.piezas.join(", ")}</b></p>
         ${p.subEnsamble
@@ -3258,13 +3259,13 @@ function perforacionesDePieza(p, pares) {
       const esPasante = p.dim[i] <= otro.dim[i];
       if (esPasante && i === idxEspesor) {
         marcas.push({ tipo: "pasante", u: pt[EJE[ejeU]] - p.pos[ejeU], v: pt[EJE[ejeV]] - p.pos[ejeV],
-          d: 4.5, nota: "Confirmat pasante Ø4,5 (P-01)" });
+          d: 4.5, nota: "NO PERFORAR TODAVÍA: broca del confirmat sin confirmar" });
       } else if (!esPasante && (i === ejeU || i === ejeV)) {
         const ejeOtro = (i === ejeU) ? ejeV : ejeU;
         const pos = pt[EJE[ejeOtro]] - p.pos[ejeOtro];
         const alInicio = Math.abs(pt[EJE[i]] - p.pos[i]) < Math.abs(pt[EJE[i]] - (p.pos[i] + p.dim[i]));
         marcas.push({ tipo: "canto", eje: i === ejeU ? "u" : "v", extremo: alInicio ? 0 : 1, pos,
-          d: 3, nota: "Confirmat: piloto Ø3 en el canto (pieza que recibe)" });
+          d: 3, nota: "NO PERFORAR TODAVÍA: broca del confirmat sin confirmar" });
       }
     }
   }
@@ -3677,7 +3678,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   $("btn-print-planos").onclick = () => {
     if (!mueble) { alert("Corregí los errores marcados en rojo antes de imprimir los planos."); return; }
-    $("print-planos").innerHTML = construirPlanosImpresion();
+    $("print-planos").innerHTML = `<p style="border:3px solid #000;padding:8px;font-size:16px"><b>NO PERFORAR TODAVÍA.</b> No compres, no cortes y no perfores todavía. Es un diseño antiguo: falta confirmar la broca del tornillo confirmat y nadie tiene encargados algunos agujeros (tiradores, corte uñero, barral, rinconeras y rieles de puertas corredizas).</p>` + construirPlanosImpresion();
     window.print();
   };
 
