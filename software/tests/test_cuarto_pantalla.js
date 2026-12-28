@@ -146,11 +146,11 @@ verifica(
   "frase fabricar escritorio"
 );
 verifica(
-  puro.fraseFabricar("ropero") === "Todavía no se puede: falta diseñar y comprobar su marco de acero.",
+  puro.fraseFabricar("ropero") === "Esta propuesta es de antes y ya no vale. Quítala y elige otra en Propuestas.",
   "frase fabricar ropero"
 );
 verifica(
-  puro.fraseFabricar("repisas") === "Todavía no se puede: falta diseñar y comprobar su marco de acero.",
+  puro.fraseFabricar("repisas") === "Esta propuesta es de antes y ya no vale. Quítala y elige otra en Propuestas.",
   "frase fabricar repisas"
 );
 

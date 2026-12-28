@@ -56,116 +56,16 @@ const CuartoPantalla = (() => {
     return piezas;
   }
 
-  function piezasRopero(ancho, fondo, alto) {
-    const piezas = [];
-    const marco = [
-      [[0, 0, 0], [40, 40, alto]],
-      [[ancho - 40, 0, 0], [40, 40, alto]],
-      [[0, fondo - 40, 0], [40, 40, alto]],
-      [[ancho - 40, fondo - 40, 0], [40, 40, alto]],
-      [[40, 0, 0], [ancho - 80, 40, 40]],
-      [[40, fondo - 40, 0], [ancho - 80, 40, 40]],
-      [[40, 0, alto - 40], [ancho - 80, 40, 40]],
-      [[40, fondo - 40, alto - 40], [ancho - 80, 40, 40]],
-      [[0, 40, 0], [40, fondo - 80, 40]],
-      [[ancho - 40, 40, 0], [40, fondo - 80, 40]],
-      [[0, 40, alto - 40], [40, fondo - 80, 40]],
-      [[ancho - 40, 40, alto - 40], [40, fondo - 80, 40]],
-    ];
-    marco.forEach(([pos, dim], idx) => {
-      piezas.push({ nombre: `Marco ${idx + 1}`, material: "metal", pos, dim });
-    });
-
-    piezas.push(
-      { nombre: "Costado izquierdo", material: "melamina", pos: [10, 40, 40], dim: [18, fondo - 80, alto - 80] },
-      { nombre: "Costado derecho", material: "melamina", pos: [ancho - 28, 40, 40], dim: [18, fondo - 80, alto - 80] },
-      { nombre: "Fondo", material: "melamina", pos: [40, fondo - 22, 40], dim: [ancho - 80, 18, alto - 80] },
-      { nombre: "Techo", material: "melamina", pos: [40, 40, alto - 28], dim: [ancho - 80, fondo - 80, 18] }
-    );
-
-    const hCajon = 194;
-    [44, 244].forEach((z, idx) => {
-      piezas.push({
-        nombre: `Cajón ${idx + 1}`,
-        material: "melamina",
-        pos: [44, 0, z],
-        dim: [ancho - 88, 18, hCajon],
-      });
-      piezas.push({
-        nombre: `Tirador cajón ${idx + 1}`,
-        material: "metal",
-        pos: [Math.round(ancho / 2) - 60, -14, z + 90],
-        dim: [120, 14, 14],
-      });
-    });
-
-    const zPuerta = 444;
-    const altoPuerta = Math.max(200, alto - 44 - zPuerta);
-    const anchoUtil = ancho - 88;
-    const nPuertas = Math.max(2, Math.round(anchoUtil / 500));
-    const anchoPuerta = anchoUtil / nPuertas;
-    for (let i = 0; i < nPuertas; i++) {
-      const px = Math.round(44 + i * anchoPuerta + 2);
-      const pw = Math.round(anchoPuerta - 4);
-      piezas.push({
-        nombre: `Puerta ${i + 1}`,
-        material: "melamina",
-        pos: [px, 0, zPuerta],
-        dim: [pw, 18, altoPuerta],
-      });
-      const tx = i % 2 === 0 ? px + pw - 28 : px + 16;
-      piezas.push({
-        nombre: `Tirador puerta ${i + 1}`,
-        material: "metal",
-        pos: [tx, -14, zPuerta + Math.round(altoPuerta * 0.38)],
-        dim: [12, 14, 140],
-      });
-    }
-    return piezas;
-  }
-
-  function piezasRepisas(ancho, fondo, alto) {
-    const piezas = [];
-    const zs = [
-      120,
-      Math.round((120 + alto - 18) / 2),
-      alto - 18,
-    ];
-    const ex1 = Math.max(0, Math.min(ancho - 20, Math.round(ancho * 0.15)));
-    const ex2 = Math.max(0, Math.min(ancho - 20, Math.round(ancho * 0.85) - 20));
-    zs.forEach((z, idx) => {
-      piezas.push({
-        nombre: `Tabla ${idx + 1}`,
-        material: "melamina",
-        pos: [0, 0, z],
-        dim: [ancho, fondo, 18],
-      });
-      [ex1, ex2].forEach((ex, j) => {
-        piezas.push({
-          nombre: `Escuadra ${idx + 1}.${j + 1}`,
-          material: "metal",
-          pos: [ex, fondo - 20, z - 120],
-          dim: [20, 20, 120],
-        });
-        piezas.push({
-          nombre: `Brazo escuadra ${idx + 1}.${j + 1}`,
-          material: "metal",
-          pos: [ex, 20, z - 20],
-          dim: [20, fondo - 40, 20],
-        });
-      });
-    });
-    return piezas;
-  }
-
   function piezasDe(puesto) {
     if (!puesto || typeof puesto !== "object") return [];
     const ancho = puesto.ancho || 1200;
     const fondo = puesto.fondo || 600;
     const alto = puesto.alto || 750;
 
-    if (puesto.tipo === "ropero") return piezasRopero(ancho, fondo, alto);
-    if (puesto.tipo === "repisas") return piezasRepisas(ancho, fondo, alto);
+    // El mismo mueble que se fabrica: sale de sus motores.
+    const motor = puesto.tipo === "ropero" ? (typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js"))
+      : puesto.tipo === "repisas" ? (typeof RepisasMetal !== "undefined" ? RepisasMetal : require("./repisas_metal.js")) : null;
+    if (motor) return motor.despiece({ ancho, fondo, alto }).piezas.filter(p => p.pos && p.dim);
 
     const esActual = puesto.id === "actual" || Boolean(puesto.brazo);
     const receta = {
@@ -355,6 +255,8 @@ const CuartoPantalla = (() => {
   const TALLAS_FABRICAR = ["1800x700", "1600x700", "1400x600", "1200x600", "1000x600"];
   function enlaceFabricar(p) {
     const talla = `${p.ancho}x${p.fondo}`;
+    if (p.tipo === "ropero" && [2400, 1800, 1500, 1200, 900, 800].includes(p.ancho) && p.fondo === 600 && p.alto >= 1800 && p.alto <= 2100 && p.alto % 10 === 0) return `MI_PLANO.html?t=ropero&m=${talla}x${p.alto}`;
+    if (p.tipo === "repisas" && [1200, 900, 600].includes(p.ancho) && p.fondo === 295 && p.alto === 710) return `MI_PLANO.html?t=repisas&m=${talla}x${p.alto}`;
     return p.tipo === "escritorio" && p.alto === 750 && !p.brazo && TALLAS_FABRICAR.includes(talla)
       ? `MI_MUEBLE.html?m=${talla}` : null;
   }
@@ -363,7 +265,7 @@ const CuartoPantalla = (() => {
     if (tipo === "escritorio") {
       return "En este tamaño todavía no se puede: sus planos no están comprobados.";
     }
-    return "Todavía no se puede: falta diseñar y comprobar su marco de acero.";
+    return "Esta propuesta es de antes y ya no vale. Quítala y elige otra en Propuestas.";
   }
 
   const puro = {

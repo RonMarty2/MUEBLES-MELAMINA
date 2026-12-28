@@ -19,6 +19,8 @@ THREE = RAIZ / "software" / "salidas" / "recursos" / "three.min.js"
 MOTOR = APP / "motor_metal.js"
 ESTILO_X = APP / "estilo_x.js"
 FABRICACION = APP / "fabricacion.js"
+ROPERO = APP / "ropero_metal.js"
+REPISAS = APP / "repisas_metal.js"
 CUARTO_JS = APP / "cuarto.js"
 CUARTO_PANTALLA_JS = APP / "cuarto_pantalla.js"
 CUARTO_CSS = APP / "cuarto.css"
@@ -39,6 +41,8 @@ def construir():
         "__MOTOR_METAL__": MOTOR.read_text(encoding="utf-8"),
         "__ESTILO_X__": ESTILO_X.read_text(encoding="utf-8"),
         "__FABRICACION__": FABRICACION.read_text(encoding="utf-8"),
+        "__ROPERO_METAL__": ROPERO.read_text(encoding="utf-8"),
+        "__REPISAS_METAL__": REPISAS.read_text(encoding="utf-8"),
         "__CUARTO_JS__": CUARTO_JS.read_text(encoding="utf-8"),
         "__CUARTO_PANTALLA_JS__": CUARTO_PANTALLA_JS.read_text(encoding="utf-8"),
         "__CUARTO_CSS__": CUARTO_CSS.read_text(encoding="utf-8"),

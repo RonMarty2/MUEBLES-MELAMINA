@@ -146,8 +146,8 @@
     },
     {
      "que": "Planos, materiales, compras y pasos salen solo de lo marcado «Me interesa», con su verificar-mueble propio; de lo demás, nada",
-     "valor": 25,
-     "prueba": "«Fabricar» abre planos, compras y pasos del escritorio marcado en sus 5 tamaños (test_mueble.js); ropero y repisas apagados; ninguno tiene aún su verificar-mueble completo"
+     "valor": 75,
+     "prueba": "«Fabricar» abre planos, compras y pasos del escritorio (5 tamaños), el ropero (6 anchos) y las repisas (3); cada uno con su verificar-mueble; en ropero y repisas faltan tienda, soldador, retazo y medidas del cuarto"
     }
    ],
    "no_entra": "Otros muebles (cama, cocina), foto del cuarto, precios, varios cuartos a la vez"
@@ -155,7 +155,7 @@
  ],
  "ahora": {
   "meta": "M6",
-  "paso": "Diseñar y comprobar el marco de acero del ropero (experto-fabricacion y verificar-mueble); después las repisas"
+  "paso": "Que Ronald mire «Mi cuarto» y marque lo que le interesa; después, prueba con retazo y soldador"
  },
  "despues": [
   "Pasar el escritorio común al mismo formato (el ropero entra ahora por M6)",
@@ -177,7 +177,8 @@
   "27-12-2026: Ronald pidió que el programa parta del cuarto y proponga muebles, y eligió A (primera versión): se suma M6. El total baja porque la meta nueva empieza en 0; lo hecho no se perdió. Espera de Ronald en M4: recorrer los pasos",
   "27-12-2026: instalado MI_CUARTO.html: cuarto, 3 propuestas y «Me interesa»; «Fabricar» sigue apagado",
   "27-12-2026: «Fabricar» encendido para el escritorio marcado de 180, 160 y 140 cm (MI_MUEBLE.html, dice «todavía no comprar»)",
-  "27-12-2026: «Fabricar» también en 120 y 100 cm; en escritorios de menos de 140 cm la bandeja de cables es más corta y sus tornillos salen bien ubicados (desde 140 cm nada cambió)"
+  "27-12-2026: «Fabricar» también en 120 y 100 cm; en escritorios de menos de 140 cm la bandeja de cables es más corta y sus tornillos salen bien ubicados (desde 140 cm nada cambió)",
+  "27-12-2026: «Fabricar» encendido también en ropero y repisas (MI_PLANO.html), con aviso «Todavía no comprar» en pantalla y en cada hoja impresa"
  ],
  "decide_ronald": [
   "¿Te gusta cómo quedó la guía? ¿Qué cambiarías?"

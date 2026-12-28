@@ -24,6 +24,8 @@ js.forEach(t => {
   ok(n[0] === 100 && n[3] === b - 100 && n[1] > n[0] && n[2] > n[1], t + ": tornillos de la bandeja en " + n + " y mide " + b);
 });
 ok(!p(1400, 600, { tipo: "ropero" }) && !p(1400, 600, { tipo: "repisas" }) && !p(1400, 600, { alto: 800 }), "abre algo sin comprobar");
+ok(p(2400, 600, { tipo: "ropero", alto: 2100 }) === "MI_PLANO.html?t=ropero&m=2400x600x2100" && p(900, 295, { tipo: "repisas", alto: 710 }) === "MI_PLANO.html?t=repisas&m=900x295x710", "ropero o repisas no abren");
+ok(!p(1200, 250, { tipo: "repisas", alto: 700 }) && !p(2400, 600, { tipo: "ropero", alto: 1700 }), "abre un ropero o repisas sin comprobar");
 let faltan = js.length;
 js.forEach(t => {
   const [A, F] = t.split("x");

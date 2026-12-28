@@ -1,0 +1,1034 @@
+const PlanoPantalla = (() => {
+  "use strict";
+
+  const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
+  const ANCHOS_REPISAS = [1200, 900, 600];
+  const FECHA_HOJA = "27-12-2026";
+  const VERSION_HOJA = 1;
+
+  function obtenerRoperoMod() {
+    return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
+  }
+
+  function obtenerRepisasMod() {
+    return typeof RepisasMetal !== "undefined" ? RepisasMetal : require("./repisas_metal.js");
+  }
+
+  function esc(texto) {
+    return String(texto == null ? "" : texto)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function cmTexto(mm) {
+    const val = Math.round((Number(mm) / 10) * 10) / 10;
+    return String(val).replace(".", ",");
+  }
+
+  function numTexto(val, dec = 1) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return "0";
+    const f = 10 ** dec;
+    return String(Math.round(n * f) / f).replace(".", ",");
+  }
+
+  function leerDireccion(search) {
+    const raw = typeof search === "string" ? search : "";
+    const query = raw.startsWith("?") ? raw.slice(1) : raw;
+    const params = new URLSearchParams(query);
+    const tipo = params.get("t");
+    const m = params.get("m");
+    if (tipo !== "ropero" && tipo !== "repisas") return null;
+    if (!m || !/^\d+x\d+x\d+$/.test(m)) return null;
+    const partes = m.split("x").map(Number);
+    const [ancho, fondo, alto] = partes;
+    if (!partes.every(Number.isInteger)) return null;
+
+    if (tipo === "ropero") {
+      if (!ANCHOS_ROPERO.includes(ancho)) return null;
+      if (fondo !== 600) return null;
+      if (alto < 1800 || alto > 2100 || alto % 10 !== 0) return null;
+    } else {
+      if (!ANCHOS_REPISAS.includes(ancho)) return null;
+      if (fondo !== 295 || alto !== 710) return null;
+    }
+
+    return { tipo, ancho, fondo, alto, m: `${ancho}x${fondo}x${alto}` };
+  }
+
+  function clave(tipo, m) {
+    return `mi_plano_${tipo}_${m}`;
+  }
+
+  function tituloMueble(info) {
+    const nombre = info.tipo === "ropero" ? "Ropero" : "Repisas";
+    return `${nombre} de ${cmTexto(info.ancho)} × ${cmTexto(info.fondo)} × ${cmTexto(info.alto)} cm`;
+  }
+
+  function limpiarTexto(txt) {
+    return String(txt == null ? "" : txt)
+      .replace(/\b(fer|mad|sol)_[a-z0-9_]+\b/gi, "")
+      .replace(/_/g, " ")
+      .replace(/\bundefined\b|\bNaN\b/gi, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  // Puerta abierta a 90 grados: la hoja, su tirador y sus cazoletas giran juntos sobre
+  // la esquina de adelante, del lado de la bisagra. Devuelve el centro nuevo en metros.
+  function giroPuerta(p, piezas) {
+    const m = /^(puerta|tiradorPta|cazoletaIzq|cazoletaDer)_(\d+)_(\d+)$/.exec(p.id || "");
+    if (!m) return null;
+    const izquierda = m[1] === "cazoletaIzq" || (m[1] !== "cazoletaDer" && m[3] === "1");
+    const hoja = piezas.find(q => q.id === `puerta_${m[2]}_${izquierda ? 1 : 2}`);
+    if (!hoja) return null;
+    const bx = (izquierda ? hoja.pos[0] : hoja.pos[0] + hoja.dim[0]) / 1000;
+    const bz = -hoja.pos[1] / 1000;
+    const dx = (p.pos[0] + p.dim[0] / 2) / 1000 - bx;
+    const dz = -(p.pos[1] + p.dim[1] / 2) / 1000 - bz;
+    return izquierda ? { x: bx - dz, z: bz + dx, rotY: -Math.PI / 2 } : { x: bx + dz, z: bz - dx, rotY: Math.PI / 2 };
+  }
+
+  function fraseCuenta(cuenta) {
+    if (!cuenta || typeof cuenta !== "object") return "";
+    const que = limpiarTexto(cuenta.que || "");
+    const val = numTexto(cuenta.valor, 2);
+    const lim = numTexto(cuenta.limite, 2);
+    const u = limpiarTexto(cuenta.unidad || "");
+    const uTxt = u ? ` ${u}` : "";
+
+    const lower = que.toLowerCase();
+    if (lower.includes("flecha de la repisa")) {
+      return `${que.replace(/flecha de la repisa/i, "la repisa se dobla")} ${val}${uTxt}; el tope es ${lim}${uTxt}.`;
+    }
+    if (lower.includes("flecha del piso")) {
+      return `${que.replace(/flecha del piso/i, "el piso")}, se dobla ${val}${uTxt}; el tope es ${lim}${uTxt}.`;
+    }
+    if (lower.includes("flecha de la barra")) {
+      return `${que.replace(/flecha de la barra/i, "la barra")} se dobla ${val}${uTxt}; el tope es ${lim}${uTxt}.`;
+    }
+    if (lower.includes("esfuerzo de la barra")) {
+      return `${que.replace(/esfuerzo de la barra/i, "la fuerza en el tubo de la barra")} es ${val}${uTxt}; el tope es ${lim}${uTxt}.`;
+    }
+    if (lower.includes("tabla: cuánto se hunde")) {
+      return `${que.replace(/tabla:\s*cuánto se hunde/i, "La repisa se dobla")} ${val}${uTxt}; el tope es ${lim}${uTxt}.`;
+    }
+    if (lower.includes("peso de cada puerta")) {
+      return `${que}: pesa ${val}${uTxt}; el tope es ${lim}${uTxt}.`;
+    }
+    if (lower.includes("ancho de cada puerta")) {
+      return `${que}: mide ${val}${uTxt}; el tope es ${lim}${uTxt}.`;
+    }
+    return `${que}: da ${val}${uTxt}; el tope es ${lim}${uTxt}.`;
+  }
+
+  const PLURAL = { barra: "barras", par: "pares", juego: "juegos", servicio: "servicios", trabajo: "trabajos", u: "unidades" };
+  function enPlural(n, u) { return n === 1 ? (u === "u" ? "unidad" : u) : (PLURAL[u] || u); }
+
+  function hojas(despiece, info) {
+    const modNombre = info.tipo === "ropero"
+      ? `del ropero de ${cmTexto(info.ancho)} × ${cmTexto(info.fondo)} × ${cmTexto(info.alto)} cm`
+      : `de las repisas de ${cmTexto(info.ancho)} × ${cmTexto(info.fondo)} × ${cmTexto(info.alto)} cm`;
+    const encabezado = `Hoja del ${FECHA_HOJA}, versión ${VERSION_HOJA}, ${modNombre}`;
+
+    const compras = (despiece && despiece.compras) || {};
+    const mapItems = (lista, prefijo) =>
+      (Array.isArray(lista) ? lista : []).map((it, idx) => ({
+        id: `${prefijo}-${idx}`,
+        nombre: limpiarTexto(it.nombre),
+        cantidad: it.cantidad,
+        unidad: limpiarTexto(it.unidad || "u"),
+        detalle: limpiarTexto(it.detalle || ""),
+      }));
+
+    const tablas = (Array.isArray(despiece && despiece.tablas) ? despiece.tablas : []).map(t => ({
+      nombre: limpiarTexto(t.nombre),
+      largo: t.largo,
+      ancho: t.ancho,
+      espesor: t.espesor,
+      cantidad: t.cantidad,
+      cantos: limpiarTexto(t.cantos || ""),
+      para: limpiarTexto(t.para || ""),
+    }));
+
+    const tubos = (Array.isArray(despiece && despiece.tubos) ? despiece.tubos : []).map(t => ({
+      tubo: limpiarTexto(t.tubo),
+      largo: t.largo,
+      cantidad: t.cantidad,
+      para: limpiarTexto(t.para || ""),
+    }));
+
+    const barras = (Array.isArray(despiece && despiece.barras) ? despiece.barras : []).map(b => ({
+      tubo: limpiarTexto(b.tubo),
+      barras: b.barras,
+      metros: b.metros,
+    }));
+
+    const marcas = (Array.isArray(despiece && despiece.marcas) ? despiece.marcas : []).map(m => ({
+      pieza: limpiarTexto(m.pieza),
+      texto: limpiarTexto(m.texto),
+    }));
+
+    return {
+      maderera: {
+        lugar: "maderera",
+        titulo: "Maderera",
+        encabezado: `${encabezado}. Melamina de 18 mm, color Roble oscuro`,
+        items: mapItems(compras.maderera, "mad"),
+        tablas,
+      },
+      ferreteria: {
+        lugar: "ferreteria",
+        titulo: "Ferretería",
+        encabezado,
+        items: mapItems(compras.ferreteria, "fer"),
+      },
+      soldador: {
+        lugar: "soldador",
+        titulo: "Soldador",
+        encabezado,
+        items: mapItems(compras.soldador, "sol"),
+        tubos,
+        barras,
+        marcas,
+      },
+    };
+  }
+
+  function piezasDePaso(paso, piezas) {
+    if (!paso || !Array.isArray(piezas)) return null;
+    const texto = `${paso.titulo || ""} ${(paso.hacer || []).join(" ")} ${paso.comprueba || ""}`.toLowerCase();
+    const grupos = [
+      ["costado", p => /costado/i.test(p.nombre)],
+      ["techo", p => /techo/i.test(p.nombre)],
+      ["piso de la ropa", p => /piso de la ropa/i.test(p.nombre)],
+      ["tapa trasera", p => /tapa trasera/i.test(p.nombre)],
+      ["barra de colgar", p => /barra de colgar|horquilla/i.test(p.nombre)],
+      ["repisa", p => /repisa/i.test(p.nombre)],
+      ["cajón", p => /caj[oó]n/i.test(p.nombre)],
+      ["frente", p => /frente de caj[oó]n|tirador/i.test(p.nombre)],
+      ["puerta", p => /puerta|bisagra/i.test(p.nombre)],
+      ["perno", p => /perno/i.test(p.nombre)],
+      ["marco", p => /poste|riel|pata|tap[oó]n 40/i.test(p.nombre)],
+      ["brazo", p => /brazo|oreja/i.test(p.nombre)],
+      ["poste", p => /poste/i.test(p.nombre)],
+      ["tabla", p => /tabla/i.test(p.nombre)],
+      ["taco", p => /tornillo 6×70|ángulo a la pared/i.test(p.nombre)],
+    ];
+    const seleccion = new Set();
+    let huboCoincidencia = false;
+    grupos.forEach(([clavePalabra, pred]) => {
+      if (texto.includes(clavePalabra)) {
+        huboCoincidencia = true;
+        piezas.forEach(p => {
+          if (pred(p)) seleccion.add(p.id);
+        });
+      }
+    });
+    if (!huboCoincidencia || seleccion.size === 0) return null;
+    return seleccion;
+  }
+
+  const puro = {
+    leerDireccion,
+    hojas,
+    fraseCuenta,
+    clave,
+    tituloMueble,
+    piezasDePaso,
+    esc,
+  };
+
+  if (typeof document === "undefined" || typeof window === "undefined") {
+    return { leerDireccion, hojas, fraseCuenta, clave, giroPuerta, puro };
+  }
+
+  // --- Navegador ---
+  const info = leerDireccion(window.location.search);
+  if (!info) {
+    window.location.replace("MI_CUARTO.html");
+    return { leerDireccion, hojas, fraseCuenta, clave, giroPuerta, puro };
+  }
+
+  const despiece = info.tipo === "ropero"
+    ? obtenerRoperoMod().despiece({ ancho: info.ancho, fondo: info.fondo, alto: info.alto })
+    : obtenerRepisasMod().despiece({ ancho: info.ancho, fondo: info.fondo, alto: info.alto });
+
+  const hojasData = hojas(despiece, info);
+  const claveStorage = clave(info.tipo, info.m);
+
+  function leerEstado() {
+    try {
+      const raw = localStorage.getItem(claveStorage);
+      if (!raw) return { marcados: {}, hechos: {}, paso: 0 };
+      const parsed = JSON.parse(raw);
+      return {
+        marcados: parsed && typeof parsed.marcados === "object" && parsed.marcados ? parsed.marcados : {},
+        hechos: parsed && typeof parsed.hechos === "object" && parsed.hechos ? parsed.hechos : {},
+        paso: Number.isInteger(parsed && parsed.paso) ? parsed.paso : 0,
+      };
+    } catch (_) {
+      return { marcados: {}, hechos: {}, paso: 0 };
+    }
+  }
+
+  let estado = leerEstado();
+  function guardarEstado() {
+    try {
+      localStorage.setItem(claveStorage, JSON.stringify(estado));
+    } catch (_) {
+      // Si el navegador bloquea localStorage, sigue funcionando en memoria.
+    }
+  }
+
+  const $ = id => document.getElementById(id);
+  const titulo = tituloMueble(info);
+  document.title = titulo;
+  $("aviso-superior").textContent = `${titulo}. Todavía no comprar: falta la prueba con un retazo y que un soldador revise la hoja.`;
+
+  let pantalla = "mueble";
+  let lugarCompra = "maderera";
+  let abierto = false;
+  let soloAcero = false;
+
+  // --- Motor 3D ---
+  let renderer = null;
+  let scene = null;
+  let camera = null;
+  let webglOk = false;
+  let grupoMueble = null;
+  let texTapa = null;
+  let texParada = null;
+  let camTheta = 0.45;
+  let camPhi = 1.12;
+  let camDist = 3.2;
+  let camTarget = null;
+  let dibujoPendiente = false;
+  let mallasPiezas = [];
+
+  const colorLineal = hex => new THREE.Color(hex).convertSRGBToLinear();
+
+  function semillaAzar(s) {
+    let n = s % 2147483647;
+    if (n <= 0) n += 2147483646;
+    return () => { n = (n * 16807) % 2147483647; return (n - 1) / 2147483646; };
+  }
+
+  function crearTexturaTapa(hex) {
+    const c = document.createElement("canvas");
+    c.width = 1024; c.height = 512;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = hex;
+    ctx.fillRect(0, 0, c.width, c.height);
+    const rnd = semillaAzar(137);
+    for (let i = 0; i < 620; i++) {
+      const y = rnd() * c.height;
+      const h = 0.6 + rnd() * 1.3;
+      const oscuro = rnd() > 0.35;
+      ctx.fillStyle = oscuro
+        ? `rgba(48,28,12,${(0.03 + rnd() * 0.08).toFixed(3)})`
+        : `rgba(255,235,205,${(0.015 + rnd() * 0.03).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      const amp = 0.6 + rnd() * 1.4;
+      const freq = 0.008 + rnd() * 0.015;
+      const fase = rnd() * Math.PI * 2;
+      for (let x = 0; x <= c.width; x += 32) {
+        ctx.lineTo(x, y + Math.sin(x * freq + fase) * amp);
+      }
+      ctx.lineTo(c.width, y + h);
+      ctx.lineTo(0, y + h);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return tex;
+  }
+
+  function crearEntorno(r, s) {
+    const pmrem = new THREE.PMREMGenerator(r);
+    pmrem.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    envScene.background = colorLineal("#d8e0dd");
+    const cuartoBox = new THREE.Mesh(
+      new THREE.BoxGeometry(10, 6, 10),
+      new THREE.MeshBasicMaterial({ color: colorLineal("#d7dedb"), side: THREE.BackSide })
+    );
+    cuartoBox.position.set(0, 3, 0);
+    envScene.add(cuartoBox);
+    const ventana = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 2.8),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.15, 2.0) })
+    );
+    ventana.position.set(-4.9, 2.4, 1.5);
+    ventana.lookAt(0, 0.8, 0);
+    envScene.add(ventana);
+    const envRT = pmrem.fromScene(envScene, 0.04);
+    s.environment = envRT.texture;
+    pmrem.dispose();
+  }
+
+  function iniciar3D() {
+    if (typeof THREE === "undefined") {
+      $("sin-webgl").hidden = false;
+      return;
+    }
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: true });
+    } catch (_) {
+      $("sin-webgl").hidden = false;
+      return;
+    }
+    webglOk = true;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.85;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    scene = new THREE.Scene();
+    scene.background = colorLineal("#c3cec9");
+    crearEntorno(renderer, scene);
+
+    const sol = new THREE.DirectionalLight(0xfff1dc, 1.35);
+    sol.position.set(-2.6, 3.8, 2.8);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(2048, 2048);
+    sol.shadow.camera.near = 0.5;
+    sol.shadow.camera.far = 14;
+    sol.shadow.camera.left = -3;
+    sol.shadow.camera.right = 3;
+    sol.shadow.camera.top = 3;
+    sol.shadow.camera.bottom = -3;
+    sol.shadow.bias = -0.0005;
+    sol.shadow.normalBias = 0.015;
+    scene.add(sol);
+
+    scene.add(new THREE.HemisphereLight(0xeaf2f0, 0x9b8265, 0.22));
+    const relleno = new THREE.DirectionalLight(0xd9e8ee, 0.22);
+    relleno.position.set(3.2, 2.2, 1.6);
+    scene.add(relleno);
+
+    camera = new THREE.PerspectiveCamera(38, 1, 0.05, 50);
+    texTapa = crearTexturaTapa("#36302d");
+    texParada = crearTexturaTapa("#36302d");
+    texParada.center.set(0.5, 0.5);
+    texParada.rotation = Math.PI / 2;
+
+    const piso = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8),
+      new THREE.MeshStandardMaterial({ color: colorLineal("#b8c4bf"), roughness: 0.88 })
+    );
+    piso.rotation.x = -Math.PI / 2;
+    piso.position.set(info.ancho / 2000, -0.001, -info.fondo / 2000);
+    piso.receiveShadow = true;
+    scene.add(piso);
+
+    grupoMueble = new THREE.Group();
+    scene.add(grupoMueble);
+    camTarget = new THREE.Vector3(info.ancho / 2000, info.alto / 2000, -info.fondo / 2000);
+  }
+
+  function limpiarMueble() {
+    if (!grupoMueble) return;
+    while (grupoMueble.children.length > 0) {
+      const h = grupoMueble.children.pop();
+      if (h.geometry) h.geometry.dispose();
+      if (h.material) {
+        const mats = Array.isArray(h.material) ? h.material : [h.material];
+        mats.forEach(m => m.dispose());
+      }
+    }
+    mallasPiezas = [];
+  }
+
+  function reconstruirMueble3D() {
+    if (!webglOk) return;
+    limpiarMueble();
+
+    const resaltadas = pantalla === "armar"
+      ? piezasDePaso((despiece.pasos || [])[estado.paso], despiece.piezas)
+      : null;
+
+    const matMetalBase = new THREE.MeshStandardMaterial({
+      color: colorLineal("#1d1f21"),
+      roughness: 0.34,
+      metalness: 0.4,
+    });
+    const matHerrajeBase = new THREE.MeshStandardMaterial({
+      color: colorLineal("#6f7b7d"),
+      roughness: 0.4,
+      metalness: 0.55,
+    });
+    const matMelaminaBase = new THREE.MeshStandardMaterial({
+      map: texTapa,
+      roughness: 0.7,
+      metalness: 0,
+    });
+    const matParadaBase = matMelaminaBase.clone();
+    matParadaBase.map = texParada;
+
+    const matResalte = new THREE.MeshStandardMaterial({
+      color: colorLineal("#0d5b58"),
+      emissive: colorLineal("#0a4542"),
+      roughness: 0.45,
+      metalness: 0.2,
+    });
+
+    const piezas = despiece.piezas || [];
+    for (let i = 0; i < piezas.length; i++) {
+      const p = piezas[i];
+      const esMetal = p.material === "metal";
+      const esHerraje = p.material === "herraje";
+      if (soloAcero && !esMetal) continue;
+
+      const dx = Math.max(0.004, p.dim[0] / 1000);
+      const dy = Math.max(0.004, p.dim[2] / 1000);
+      const dz = Math.max(0.004, p.dim[1] / 1000);
+
+      let px = (p.pos[0] + p.dim[0] / 2) / 1000;
+      let py = (p.pos[2] + p.dim[2] / 2) / 1000;
+      let pz = -(p.pos[1] + p.dim[1] / 2) / 1000;
+      let rotY = 0;
+
+      if (abierto && info.tipo === "ropero") {
+        const nom = p.nombre || "";
+        if (/caj[oó]n/i.test(nom) || /Corredera/i.test(nom)) {
+          pz += 0.4;
+        } else {
+          const g = giroPuerta(p, piezas);
+          if (g) { px = g.x; pz = g.z; rotY = g.rotY; }
+        }
+      }
+
+      let mat;
+      const esResaltada = resaltadas && resaltadas.has(p.id);
+      if (esResaltada) {
+        mat = matResalte.clone();
+      } else {
+        const base = esMetal ? matMetalBase : (esHerraje ? matHerrajeBase : (dy > 0.5 ? matParadaBase : matMelaminaBase));
+        mat = base.clone();
+        if (resaltadas) {
+          mat.transparent = true;
+          mat.opacity = 0.28;
+        }
+      }
+
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(dx, dy, dz), mat);
+      mesh.position.set(px, py, pz);
+      mesh.rotation.y = rotY;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData.pieza = p;
+      grupoMueble.add(mesh);
+      mallasPiezas.push(mesh);
+    }
+
+    matMetalBase.dispose();
+    matHerrajeBase.dispose();
+    matMelaminaBase.dispose();
+    matParadaBase.dispose();
+    matResalte.dispose();
+    solicitarDibujo();
+  }
+
+  function actualizarCamara() {
+    if (!webglOk) return;
+    const sinP = Math.sin(camPhi);
+    camera.position.set(
+      camTarget.x + camDist * sinP * Math.sin(camTheta),
+      camTarget.y + camDist * Math.cos(camPhi),
+      camTarget.z + camDist * sinP * Math.cos(camTheta)
+    );
+    camera.lookAt(camTarget);
+  }
+
+  function encuadrar(theta, phi) {
+    if (!webglOk) return;
+    camTheta = theta;
+    camPhi = phi;
+    const A = info.ancho / 1000;
+    const F = info.fondo / 1000;
+    const H = info.alto / 1000;
+    camTarget.set(A / 2, H * 0.5, -F / 2);
+    const puntos = [];
+    [0, A].forEach(x => [abierto ? 0.6 : 0, -F].forEach(z => [0, H].forEach(y => puntos.push(new THREE.Vector3(x, y, z)))));
+    for (camDist = 1.2; camDist < 24; camDist += 0.15) {
+      actualizarCamara();
+      camera.updateMatrixWorld(true);
+      if (puntos.every(q => {
+        const n = q.clone().project(camera);
+        return n.z < 1 && Math.abs(n.x) < 0.9 && Math.abs(n.y) < 0.86;
+      })) break;
+    }
+    solicitarDibujo();
+  }
+
+  function ajustarTamano3D() {
+    if (!webglOk) return;
+    const cont = $("visor");
+    const w = cont.clientWidth || 300;
+    const h = cont.clientHeight || 300;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    solicitarDibujo();
+  }
+
+  function solicitarDibujo() {
+    if (!webglOk || dibujoPendiente) return;
+    dibujoPendiente = true;
+    requestAnimationFrame(() => {
+      dibujoPendiente = false;
+      if (!webglOk) return;
+      actualizarCamara();
+      renderer.render(scene, camera);
+    });
+  }
+
+  function conectarControles3D() {
+    const lienzo = $("lienzo");
+    let arrastrando = false;
+    let inicioX = 0, inicioY = 0;
+    let ultX = 0, ultY = 0;
+    let distPinch = 0;
+
+    lienzo.addEventListener("pointerdown", e => {
+      arrastrando = true;
+      inicioX = ultX = e.clientX;
+      inicioY = ultY = e.clientY;
+      lienzo.setPointerCapture(e.pointerId);
+    });
+    lienzo.addEventListener("pointermove", e => {
+      if (!arrastrando) return;
+      const dx = e.clientX - ultX;
+      const dy = e.clientY - ultY;
+      ultX = e.clientX;
+      ultY = e.clientY;
+      camTheta -= dx * 0.008;
+      camPhi = Math.max(0.15, Math.min(1.48, camPhi - dy * 0.008));
+      solicitarDibujo();
+    });
+    const soltar = e => {
+      if (!arrastrando) return;
+      arrastrando = false;
+      if (webglOk && Math.hypot(e.clientX - inicioX, e.clientY - inicioY) < 6) {
+        const rect = lienzo.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        const ray = new THREE.Raycaster();
+        ray.setFromCamera(ndc, camera);
+        const hits = ray.intersectObjects(mallasPiezas, false);
+        if (hits.length > 0 && hits[0].object.userData.pieza) {
+          const p = hits[0].object.userData.pieza;
+          $("ayuda-visor").textContent = `${limpiarTexto(p.nombre)}: ${p.dim[0]} × ${p.dim[1]} × ${p.dim[2]} mm`;
+        }
+      }
+    };
+    lienzo.addEventListener("pointerup", soltar);
+    lienzo.addEventListener("pointercancel", () => { arrastrando = false; });
+
+    lienzo.addEventListener("wheel", e => {
+      e.preventDefault();
+      camDist = Math.max(0.8, Math.min(20, camDist + e.deltaY * 0.003));
+      solicitarDibujo();
+    }, { passive: false });
+
+    lienzo.addEventListener("touchstart", e => {
+      if (e.touches.length === 2) {
+        arrastrando = false;
+        distPinch = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+    lienzo.addEventListener("touchmove", e => {
+      if (e.touches.length === 2) {
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        if (distPinch > 0) {
+          camDist = Math.max(0.8, Math.min(20, camDist - (d - distPinch) * 0.01));
+          solicitarDibujo();
+        }
+        distPinch = d;
+      }
+    }, { passive: true });
+
+    if (info.tipo === "ropero") {
+      $("btn-abrir").hidden = false;
+      $("btn-abrir").addEventListener("click", () => {
+        abierto = !abierto;
+        $("btn-abrir").setAttribute("aria-pressed", abierto ? "true" : "false");
+        $("btn-abrir").textContent = abierto ? "Cerrar puertas y cajones" : "Abrir puertas y cajones";
+        reconstruirMueble3D();
+        encuadrar(camTheta, camPhi);
+      });
+    }
+
+    $("btn-acero").addEventListener("click", () => {
+      soloAcero = !soloAcero;
+      $("btn-acero").setAttribute("aria-pressed", soloAcero ? "true" : "false");
+      reconstruirMueble3D();
+    });
+
+    $("btn-frente").addEventListener("click", () => encuadrar(0, 1.15));
+    $("btn-costado").addEventListener("click", () => encuadrar(Math.PI / 2, 1.15));
+    window.addEventListener("resize", ajustarTamano3D);
+  }
+
+  // --- Vistas ---
+  function renderMueble() {
+    const cont = $("vista-mueble");
+    cont.innerHTML = "";
+
+    const h1 = document.createElement("h1");
+    h1.textContent = titulo;
+    cont.appendChild(h1);
+
+    const resumen = document.createElement("div");
+    resumen.className = "tarjeta";
+    resumen.innerHTML =
+      `<div class="dato-fila"><span>Peso estimado</span><strong>${esc(numTexto(despiece.pesoKg, 1))} kg</strong></div>` +
+      `<div class="dato-fila"><span>Carga máxima</span><strong>${esc(limpiarTexto(despiece.cargaTexto))}</strong></div>`;
+    cont.appendChild(resumen);
+
+    const secAvisos = document.createElement("section");
+    secAvisos.className = "seccion";
+    secAvisos.innerHTML = `<h2 class="seccion-titulo">Para tener en cuenta</h2>`;
+    (despiece.avisos || []).forEach(txt => {
+      const p = document.createElement("p");
+      p.className = "aviso-ambar";
+      p.textContent = limpiarTexto(txt);
+      secAvisos.appendChild(p);
+    });
+    cont.appendChild(secAvisos);
+  }
+
+  function renderListaCompras(hoja) {
+    const ul = document.createElement("ul");
+    ul.className = "lista-compra";
+    hoja.items.forEach(it => {
+      const li = document.createElement("li");
+      const marcado = Boolean(estado.marcados[it.id]);
+      li.className = "item-compra" + (marcado ? " marcado" : "");
+
+      const label = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = marcado;
+      cb.addEventListener("change", () => {
+        estado.marcados[it.id] = cb.checked;
+        guardarEstado();
+        li.classList.toggle("marcado", cb.checked);
+      });
+
+      const texto = document.createElement("span");
+      texto.className = "item-compra-texto";
+      const nombre = document.createElement("span");
+      nombre.className = "item-compra-nombre";
+      nombre.textContent = `${it.nombre} — ${numTexto(it.cantidad, 2)} ${enPlural(it.cantidad, it.unidad)}`;
+      texto.appendChild(nombre);
+      if (it.detalle) {
+        const det = document.createElement("span");
+        det.className = "item-compra-detalle";
+        det.textContent = it.detalle;
+        texto.appendChild(det);
+      }
+
+      label.append(cb, texto);
+      li.appendChild(label);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function renderComprar() {
+    const cont = $("vista-comprar");
+    cont.innerHTML = "";
+
+    const h1 = document.createElement("h1");
+    h1.textContent = "Qué comprar";
+    cont.appendChild(h1);
+
+    const selector = document.createElement("div");
+    selector.className = "selector-tipo";
+    ["maderera", "ferreteria", "soldador"].forEach(lugar => {
+      const h = hojasData[lugar];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-tipo";
+      btn.textContent = h.titulo;
+      btn.setAttribute("aria-pressed", lugarCompra === lugar ? "true" : "false");
+      btn.addEventListener("click", () => {
+        lugarCompra = lugar;
+        renderComprar();
+      });
+      selector.appendChild(btn);
+    });
+    cont.appendChild(selector);
+
+    ["maderera", "ferreteria", "soldador"].forEach(lugar => {
+      const hoja = hojasData[lugar];
+      const sec = document.createElement("section");
+      sec.className = "hoja-compra";
+      sec.dataset.lugar = lugar;
+      sec.hidden = lugar !== lugarCompra;
+
+      const cab = document.createElement("div");
+      cab.className = "hoja-cabecera";
+      const tit = document.createElement("p");
+      tit.className = "hoja-titulo";
+      tit.textContent = `${hoja.titulo}: ${hoja.encabezado}`;
+      const btnImp = document.createElement("button");
+      btnImp.type = "button";
+      btnImp.className = "btn-sec btn-imprimir";
+      btnImp.textContent = `Imprimir hoja de ${hoja.titulo.toLowerCase()}`;
+      btnImp.addEventListener("click", () => {
+        document.body.classList.remove("imprimiendo-maderera", "imprimiendo-ferreteria", "imprimiendo-soldador");
+        document.body.classList.add(`imprimiendo-${lugar}`);
+        window.print();
+        document.body.classList.remove("imprimiendo-maderera", "imprimiendo-ferreteria", "imprimiendo-soldador");
+      });
+      cab.append(tit, btnImp);
+      sec.appendChild(cab);
+
+      sec.appendChild(renderListaCompras(hoja));
+
+      if (lugar === "soldador") {
+        const hTubos = document.createElement("h2");
+        hTubos.textContent = "Cortes de tubo y ángulo (en mm)";
+        sec.appendChild(hTubos);
+
+        const wrapT = document.createElement("div");
+        wrapT.className = "tabla-wrap";
+        const rowsT = hoja.tubos.map(t =>
+          `<tr><td>${esc(t.tubo)}</td><td class="num">${esc(t.largo)} mm</td><td class="num">${esc(t.cantidad)}</td><td>${esc(t.para)}</td></tr>`
+        ).join("");
+        wrapT.innerHTML =
+          `<table class="tabla-corte"><thead><tr><th>Perfil</th><th>Largo</th><th>Cantidad</th><th>Para</th></tr></thead><tbody>${rowsT}</tbody></table>`;
+        sec.appendChild(wrapT);
+
+        const hBarras = document.createElement("h2");
+        hBarras.textContent = "Barras de 6 m";
+        sec.appendChild(hBarras);
+
+        const wrapB = document.createElement("div");
+        wrapB.className = "tabla-wrap";
+        const rowsB = hoja.barras.map(b =>
+          `<tr><td>${esc(b.tubo)}</td><td class="num">${esc(b.barras)}</td><td class="num">${esc(numTexto(b.metros, 1))} m</td></tr>`
+        ).join("");
+        wrapB.innerHTML =
+          `<table class="tabla-corte"><thead><tr><th>Perfil</th><th>Barras</th><th>Total</th></tr></thead><tbody>${rowsB}</tbody></table>`;
+        sec.appendChild(wrapB);
+
+        const hMarcas = document.createElement("h2");
+        hMarcas.textContent = "Marcas y perforaciones";
+        sec.appendChild(hMarcas);
+
+        const wrapM = document.createElement("div");
+        wrapM.className = "tabla-wrap";
+        const rowsM = hoja.marcas.map(m =>
+          `<tr><td>${esc(m.pieza)}</td><td>${esc(m.texto)}</td></tr>`
+        ).join("");
+        wrapM.innerHTML =
+          `<table class="tabla-corte"><thead><tr><th>Pieza</th><th>Dónde marcar</th></tr></thead><tbody>${rowsM}</tbody></table>`;
+        sec.appendChild(wrapM);
+      }
+
+      cont.appendChild(sec);
+    });
+  }
+
+  function renderArmar() {
+    const cont = $("vista-armar");
+    cont.innerHTML = "";
+    const pasos = despiece.pasos || [];
+    if (pasos.length === 0) return;
+
+    if (estado.paso < 0) estado.paso = 0;
+    if (estado.paso >= pasos.length) estado.paso = pasos.length - 1;
+    const idx = estado.paso;
+    const p = pasos[idx];
+
+    const h1 = document.createElement("h1");
+    h1.textContent = "Armar";
+    cont.appendChild(h1);
+
+    const nav = document.createElement("div");
+    nav.className = "paso-nav";
+    const btnAnt = document.createElement("button");
+    btnAnt.type = "button";
+    btnAnt.className = "btn-sec";
+    btnAnt.textContent = "Anterior";
+    btnAnt.disabled = idx === 0;
+    btnAnt.addEventListener("click", () => {
+      estado.paso = Math.max(0, idx - 1);
+      guardarEstado();
+      renderArmar();
+      reconstruirMueble3D();
+    });
+
+    const spanC = document.createElement("span");
+    spanC.className = "paso-contador";
+    spanC.textContent = `Paso ${idx + 1} de ${pasos.length}`;
+
+    const btnSig = document.createElement("button");
+    btnSig.type = "button";
+    btnSig.className = "btn-sec";
+    btnSig.textContent = "Siguiente";
+    btnSig.disabled = idx === pasos.length - 1;
+    btnSig.addEventListener("click", () => {
+      estado.paso = Math.min(pasos.length - 1, idx + 1);
+      guardarEstado();
+      renderArmar();
+      reconstruirMueble3D();
+    });
+
+    nav.append(btnAnt, spanC, btnSig);
+    cont.appendChild(nav);
+
+    const card = document.createElement("div");
+    card.className = "tarjeta";
+    const h2 = document.createElement("h2");
+    h2.textContent = limpiarTexto(p.titulo);
+    card.appendChild(h2);
+
+    const bHacer = document.createElement("div");
+    bHacer.className = "paso-bloque";
+    bHacer.innerHTML = `<h3>Qué hacer</h3>`;
+    const ulH = document.createElement("ul");
+    (p.hacer || []).forEach(txt => {
+      const li = document.createElement("li");
+      li.textContent = limpiarTexto(txt);
+      ulH.appendChild(li);
+    });
+    bHacer.appendChild(ulH);
+    card.appendChild(bHacer);
+
+    const bComp = document.createElement("div");
+    bComp.className = "paso-bloque";
+    bComp.innerHTML = `<h3>Cómo comprobar</h3>`;
+    const pComp = document.createElement("p");
+    pComp.textContent = limpiarTexto(p.comprueba);
+    bComp.appendChild(pComp);
+    card.appendChild(bComp);
+
+    const bCuid = document.createElement("div");
+    bCuid.className = "paso-bloque";
+    const pCuid = document.createElement("p");
+    pCuid.className = "aviso-ambar";
+    pCuid.textContent = `Cuidado: ${limpiarTexto(p.cuidado)}`;
+    bCuid.appendChild(pCuid);
+    card.appendChild(bCuid);
+
+    const hecho = Boolean(estado.hechos[idx]);
+    const labelH = document.createElement("label");
+    labelH.className = "casilla-hecho" + (hecho ? " hecho" : "");
+    const cbH = document.createElement("input");
+    cbH.type = "checkbox";
+    cbH.checked = hecho;
+    cbH.addEventListener("change", () => {
+      estado.hechos[idx] = cbH.checked;
+      guardarEstado();
+      labelH.classList.toggle("hecho", cbH.checked);
+    });
+    const txtH = document.createElement("span");
+    txtH.textContent = "Hecho";
+    labelH.append(cbH, txtH);
+    card.appendChild(labelH);
+
+    cont.appendChild(card);
+  }
+
+  function renderFalta() {
+    const cont = $("vista-falta");
+    cont.innerHTML = "";
+
+    const h1 = document.createElement("h1");
+    h1.textContent = "Lo que falta";
+    cont.appendChild(h1);
+
+    const secFaltan = document.createElement("section");
+    secFaltan.className = "seccion";
+    secFaltan.innerHTML = `<h2 class="seccion-titulo">Antes de comprar o fabricar</h2>`;
+    const ulF = document.createElement("ul");
+    ulF.className = "lista-simple";
+    (despiece.faltan || []).forEach(txt => {
+      const li = document.createElement("li");
+      li.textContent = limpiarTexto(txt);
+      ulF.appendChild(li);
+    });
+    secFaltan.appendChild(ulF);
+    cont.appendChild(secFaltan);
+
+    const secCuentas = document.createElement("section");
+    secCuentas.className = "seccion";
+    secCuentas.innerHTML = `<h2 class="seccion-titulo">Cuentas de resistencia y espacio</h2>`;
+    const ulC = document.createElement("ul");
+    ulC.className = "lista-simple";
+    (despiece.cuentas || []).forEach(c => {
+      const li = document.createElement("li");
+      li.textContent = fraseCuenta(c);
+      ulC.appendChild(li);
+    });
+    secCuentas.appendChild(ulC);
+    cont.appendChild(secCuentas);
+  }
+
+  function irA(destino) {
+    pantalla = destino;
+    $("vista-mueble").hidden = destino !== "mueble";
+    $("vista-comprar").hidden = destino !== "comprar";
+    $("vista-armar").hidden = destino !== "armar";
+    $("vista-falta").hidden = destino !== "falta";
+
+    [
+      ["mueble", "nav-mueble"],
+      ["comprar", "nav-comprar"],
+      ["armar", "nav-armar"],
+      ["falta", "nav-falta"],
+    ].forEach(([claveP, id]) => {
+      const btn = $(id);
+      const li = btn.parentElement;
+      const activo = claveP === destino;
+      li.classList.toggle("activo", activo);
+      if (activo) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+
+    if (destino === "mueble") renderMueble();
+    else if (destino === "comprar") renderComprar();
+    else if (destino === "armar") renderArmar();
+    else renderFalta();
+
+    reconstruirMueble3D();
+  }
+
+  $("nav-mueble").addEventListener("click", () => irA("mueble"));
+  $("nav-comprar").addEventListener("click", () => irA("comprar"));
+  $("nav-armar").addEventListener("click", () => irA("armar"));
+  $("nav-falta").addEventListener("click", () => irA("falta"));
+
+  iniciar3D();
+  conectarControles3D();
+  ajustarTamano3D();
+  irA("mueble");
+  encuadrar(0.45, 1.12);
+
+  return { leerDireccion, hojas, fraseCuenta, clave, giroPuerta, puro };
+})();
+
+if (typeof module !== "undefined") module.exports = PlanoPantalla;

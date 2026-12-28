@@ -1,0 +1,82 @@
+{
+ "mueble": "Repisas de pared con postes de acero",
+ "controles": {
+  "calzan": {
+   "estado": "pasa",
+   "evidencia": "test_repisas_metal.js: 4761 comprobaciones en 3 anchos",
+   "quien": "programa",
+   "fecha": "2026-12-27",
+   "falta": ""
+  },
+  "uniones": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "foto real de cada unión"
+  },
+  "herrajes": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": "medidas de catálogo; falta verlos en la tienda"
+  },
+  "uso": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": ""
+  },
+  "resistencia": {
+   "estado": "pendiente",
+   "evidencia": "Cuentas dentro del tope en todos los tamaños, con lo que cede la melamina con los años (pestaña «Lo que falta»)",
+   "quien": "",
+   "fecha": "",
+   "falta": "que lo confirme alguien del oficio"
+  },
+  "se_puede_armar": {
+   "estado": "pasa",
+   "evidencia": "El revisor midió el espacio del destornillador paso a paso; se ancla a la pared antes de costados y techo",
+   "quien": "IA",
+   "fecha": "2026-12-27",
+   "falta": ""
+  },
+  "critico": {
+   "estado": "pasa",
+   "evidencia": "agy, revisor aparte: 20261227-202559_revision (12 hallazgos, corregidos) y 20261227-203738_revision (1 grave, corregida y con prueba fija)",
+   "quien": "otra IA",
+   "fecha": "2026-12-27",
+   "falta": ""
+  },
+  "cuarto": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": ""
+  },
+  "oficio": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": ""
+  },
+  "retazo": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": ""
+  },
+  "marco_medido": {
+   "estado": "pendiente",
+   "evidencia": "",
+   "quien": "",
+   "fecha": "",
+   "falta": ""
+  }
+ }
+}

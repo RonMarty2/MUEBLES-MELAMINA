@@ -632,7 +632,8 @@ const Cuarto = (() => {
       };
     }
     if (tipo === "ropero") {
-      const alto = Math.min(2100, cuarto.alto - 100);
+      // Lo más alto que se puede parar bajo ese techo (fondo 600, 30 de margen); con menos de 1800 no hay ropero.
+      const alto = Math.min(2100, Math.floor(Math.sqrt((cuarto.alto - 30) ** 2 - 600 ** 2) / 10) * 10);
       return {
         nombre: "Ropero",
         estructura: "Marco de acero soldado; costados, puertas y cajones de melamina",
@@ -651,13 +652,13 @@ const Cuarto = (() => {
     if (tipo === "repisas") {
       return {
         nombre: "Repisas",
-        estructura: "Escuadras de acero a la pared y tablas de melamina",
+        estructura: "Postes de acero a la pared y tablas de melamina",
         frenteLibre: 300,
-        desdePiso: 1400,
+        desdePiso: 1390,
         tamanos: [
-          [1200, 250, 700],
-          [900, 250, 700],
-          [600, 250, 700],
+          [1200, 295, 710],
+          [900, 295, 710],
+          [600, 295, 710],
         ],
       };
     }
