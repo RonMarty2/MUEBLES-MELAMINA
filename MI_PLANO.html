@@ -645,6 +645,9 @@ button, input, select {
   }
 }
 
+/* 28-12: un titulo o un dibujo no quedan partidos entre dos hojas */
+@media print { h2, h3, h4 { break-after: avoid; } tr, svg, li { break-inside: avoid; } }
+
 </style>
 </head>
 <body>
@@ -716,6 +719,11 @@ const RoperoMetal = (() => {
   const DENS_MELAMINA = 680, DENS_FIBRO = 800;
   const E_MELAMINA = 1600, ANOS = 3.25, E_ACERO = 200000, G = 9.81;
   const ACERO_LIM = 115;
+  // Agujeros del soldador (cuentas y fuentes: AI_OPERATING_SYSTEM/15_AGUJEROS_DEL_SOLDADOR.md)
+  const AG_4 = 5, AG_M8 = 9;                    // tornillo de 4 (el mismo de los refuerzos) y rosca M8
+  const PUNTA_ANG = 30, PUNTA_ANG_TABLA = 80;   // ángulos de apoyo: del extremo al primer agujero
+  const U_DENTRO = 20.5, U_PARED = 15;          // asiento de la barra
+  const AG_HORQ = 10;                           // de la horquilla: a los bordes
 
   const MODULOS_POR_ANCHO = {
     2400: [{ M: 1200, tipo: "A", x0: 0 }, { M: 1200, tipo: "B", x0: 1200 }],
@@ -1031,7 +1039,7 @@ const RoperoMetal = (() => {
 
       if (modInfo.tipo === "A") {
         const L_bar = M - 124;
-        cu(`Módulo ${mNum} (${M} mm): tornillos 4 × 16 de cada horquilla`, uso4x16((25 + KG_M["20×20×1,6"]) * L_bar / 1000 / 2, 2, 13, 40, 1), 100, "%");
+        cu(`Módulo ${mNum} (${M} mm): tornillos 4 × 16 de cada horquilla`, uso4x16((25 + KG_M["20×20×1,6"]) * L_bar / 1000 / 2, 2, 13, 60 - AG_HORQ, 2), 100, "%");
         const qBar = ((25 + KG_M["20×20×1,6"]) * G) / 1000;
         const flechaBar = (5 * qBar * L_bar ** 4) / (384 * EI_tubo);
         const momentoBar = (qBar * L_bar ** 2) / 8;
@@ -1161,10 +1169,15 @@ const RoperoMetal = (() => {
 
     // ---- MARCAS (alturas desde abajo del costado = 58 mm del piso; postes desde el piso) ----
     const repMarcas = mods.some(m => m.tipo === "B")
-      ? `${alturasRepisasB.map(z => red(z - 18 - 20 - zCostado, 1)).join(", ")} mm`
+      ? `${alturasRepisasB.map(z => Math.round(z - 18 - 20 - zCostado)).join(", ")} mm`
       : `${H - 438 - zCostado} mm`;
 
     const notaRep = nMod === 2 ? ` El módulo de la barra (A) lleva solo la de ${H - 438 - zCostado} mm.` : "";
+
+    const lista = xs => `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`;
+    const lRef = mods[0].M - 160, nRef = Math.max(2, Math.ceil((lRef - 80) / 250) + 1);
+    const agRef = Array.from({ length: nRef }, (_, i) => Math.round(40 + i * (lRef - 80) / (nRef - 1)));
+    const horq = piezas.find(p => p.id === "horquilla_1_1"), asiento = piezas.find(p => p.id === "horquillaAsiento_1_1");
 
     const marcas = [
       {
@@ -1177,11 +1190,27 @@ const RoperoMetal = (() => {
       },
       ...(nMod === 2 ? [{
         pieza: "Agujeros de los postes del medio (medido desde la punta de abajo del tubo, sin contar la tapa)",
-        texto: `3 agujeros de 13 mm de lado a lado, a ${250 - ALTO_PATA}, ${1000 - ALTO_PATA} y ${H - 250 - ALTO_PATA} mm, cada uno con su casquillo soldado. En uno solo de los dos marcos, suelda además una tuerca M8 sobre cada casquillo, en la cara que mira hacia adentro de su marco, nunca en la que toca al otro marco. Suéldala con el perno puesto para que quede derecha.`,
+        texto: `3 agujeros de 13 mm de lado a lado, al centro de la cara, a ${250 - ALTO_PATA}, ${1000 - ALTO_PATA} y ${H - 250 - ALTO_PATA} mm, cada uno con su casquillo soldado. Si usas otro casquillo, el agujero va a la medida de afuera de ese. En uno solo de los dos marcos, suelda además una tuerca M8 sobre cada casquillo, en la cara que mira hacia adentro de su marco, nunca en la que toca al otro marco. Suéldala con el perno puesto para que quede derecha.`,
       }] : []),
       {
         pieza: "Tubos de refuerzo 20×20×1,6",
-        texto: "Cada 250 mm como máximo (los de las puntas a 40 mm), un agujero de 10 mm en la cara de abajo y uno de 5 mm en la de arriba, uno frente al otro. Por el de 10 entra la cabeza del tornillo de 4 × 16 mm, que aprieta sobre la cara de arriba.",
+        texto: `En cada tubo, a ${lista(agRef)} mm de una punta: un agujero de 10 mm en la cara de abajo y uno de 5 mm en la de arriba, uno frente al otro. Por el de 10 entra la cabeza del tornillo de 4 × 16 mm, que aprieta sobre la cara de arriba.`,
+      },
+      {
+        pieza: "Tapas de los postes",
+        texto: `Cuadrado de 40 × 40 mm con un agujero de ${AG_M8} mm al centro. La tuerca M8 va soldada en la cara que queda dentro del tubo, con un perno puesto para que quede centrada. Prueba que la pata enrosque antes de soldar la tapa al poste.`,
+      },
+      {
+        pieza: "Ángulos de apoyo 20×20×3 (sirven igual a la izquierda y a la derecha)",
+        texto: `Agujeros de ${AG_4} mm, al medio del ala: a 10 mm del borde. En un ala, 3 agujeros para el costado; en la otra, 2 para la tabla. ` + [...new Set(largosAng)].map(l => `El de ${l} mm: a ${lista([PUNTA_ANG, l / 2, l - PUNTA_ANG])} mm en un ala, y a ${lista([PUNTA_ANG_TABLA, l - PUNTA_ANG_TABLA])} mm en la otra.`).join(" "),
+      },
+      ...(horq ? [{
+        pieza: "Horquillas (las 2 iguales)",
+        texto: `Placa de ${horq.dim[1]} × ${horq.dim[2]} mm, parada. 2 agujeros de ${AG_4} mm, a ${AG_HORQ} mm del borde de arriba y a ${AG_HORQ} mm de cada lado. Asiento: tira de ${asiento.dim[0]} mm de ancho doblada en U abierta hacia arriba, de ${String(U_DENTRO).replace(".", ",")} a 22 mm por dentro y paredes de ${U_PARED} mm por dentro. Va soldada de canto en el medio de la placa, con su cara de abajo a ${asiento.pos[2] - horq.pos[2]} mm del borde de abajo. La barra ya pintada tiene que entrar sin golpes. Si no la quieres doblar, haz la U con 3 pedazos soldados.`,
+      }] : []),
+      {
+        pieza: "Ángulos a la pared, en la mesa",
+        texto: `Ala de abajo, de 43 mm: 2 agujeros de 5 mm a 15 mm del borde de adelante (el que no se dobla) y a 10 mm de cada lado. Ala de arriba, de 60 mm: 1 agujero de 9 mm centrado, a 30 mm de la punta. Las alas se miden por fuera, ya dobladas; si la de arriba sale más larga, corta la punta antes de perforar.`,
       },
       {
         pieza: "Ángulos a la pared, sobre el riel de atrás de arriba (los atornilla el cliente)",
@@ -1202,8 +1231,9 @@ const RoperoMetal = (() => {
         "Los ángulos de apoyo 20×20×3: el cliente los atornilla a las tablas.",
         "Los tubos de refuerzo 20×20×1,6, perforados, y la barra de colgar. No llegan de poste a poste y así está bien: van debajo de las tablas o sobre las horquillas.",
         `Las ${totalHorquillas} horquillas y los ${totalAngulosPared} ángulos a la pared, ya doblados y perforados.`,
+        "Todo va pintado igual que el marco, también lo suelto. Tapa las roscas antes de pintar.",
       ],
-      pregunta: "Antes de empezar, pregunta al cliente: todavía no están en esta hoja la medida y el lugar de los agujeros de los ángulos de apoyo y de las horquillas, la forma del asiento en U, el agujero del centro de las tapas ni el lugar de los agujeros de 5 mm de los ángulos a la pared.",
+      pregunta: "Primero haz solo una muestra, con retazos de tu taller: una horquilla, un ángulo de apoyo y una tapa. Pruébalas con un pedazo del tubo de la barra, y con la pata y los tornillos que te da el cliente: la cabeza del tornillo de 4 mm no tiene que pasar por el agujero de 5. Si algo no entra o lo harías de otra forma, dilo. El resto se hace cuando el cliente te avise.",
     };
 
     // ---- PASOS (15 en simple, 16 en doble; orden del diseño; sin nombres internos ni '_') ----
@@ -1410,7 +1440,7 @@ const RoperoMetal = (() => {
       "Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.",
       "Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).",
       "Prueba con retazo: atornilla un ángulo con sus 3 tornillos de 4 × 16 mm y cuélgale 50 kg, el doble de lo que llevará.",
-      "Definir para el soldador: los agujeros de los ángulos de apoyo y de las horquillas, la forma del asiento en U, el agujero del centro de las tapas y el lugar de los agujeros de 5 mm de los ángulos a la pared.",
+      "Preguntar al soldador si haría así la U que sostiene la barra y los agujeros, y probar una muestra de cada pieza: están calculados, no probados.",
       "Visto bueno de un soldador y revisión independiente antes de fabricar."
     );
 
@@ -1651,13 +1681,25 @@ const RepisasMetal = (() => {
     // ---- marcas ----
     const marcas = [];
     const m = (pieza, texto) => marcas.push({ pieza, texto });
-    m("Pared", `Línea a nivel a ${DESDE_PISO} mm del piso: ahí va la punta de abajo de cada poste.`);
-    m("Pared", `Centros de los postes, desde la punta izquierda de las tablas: ${centros.join(", ")} mm.`);
-    m("Cada poste", `Agujeros en las dos caras, centrados: 14 mm en la de adelante y 7 mm en la de atrás, a ${tacos.join(", ")} mm desde la punta de abajo.`);
+    m("Pared (la marca el cliente)", `Línea a nivel a ${DESDE_PISO} mm del piso: ahí va la punta de abajo de cada poste.`);
+    m("Pared (la marca el cliente)", `Centros de los postes, desde la punta izquierda de las tablas: ${centros.join(", ")} mm.`);
+    m("Cada poste", `Agujeros en las dos caras, uno frente al otro y centrados: 14 mm en la de adelante (la de los brazos) y 7 mm en la de atrás (la que toca la pared), a ${tacos.join(", ")} mm desde la punta de abajo.`);
     m("Cada poste", `Cara de abajo de los brazos a ${Z_BRAZOS.join(", ")} mm desde la punta de abajo. Brazo a 90°, centrado, soldado por los 4 lados.`);
     centros.forEach((cx, i) => m(`Poste ${i + 1}`, `Orejas en el costado ${i < nPostes - 1 ? "derecho" : "izquierdo"} de cada brazo (mirando de frente).`));
     m("Cada brazo", `Oreja al ras por arriba, con su centro a ${OREJA_DEL_POSTE} mm del poste (${LARGO_BRAZO - OREJA_DEL_POSTE} mm desde la punta). Agujero de 6 mm en el centro de la oreja.`);
-    m("Cada tabla", `Agujeros guía de 3 mm y 10 mm de hondo, por abajo, a ${yOreja - yTabla} mm del borde de adelante y a ${xTornillos.join(", ")} mm desde la punta izquierda.`);
+    m("Cada tabla (la perfora el cliente)", `Agujeros guía de 3 mm y 10 mm de hondo, por abajo, a ${yOreja - yTabla} mm del borde de adelante y a ${xTornillos.join(", ")} mm desde la punta izquierda.`);
+
+    // ---- TALLER: lo que ve el soldador antes de la lista (28-12, igual que en el ropero) ----
+    const taller = {
+      que: `Son ${nPostes} postes separados que van atornillados a una pared. Cada poste es un tubo de ${LARGO_POSTE} mm con ${Z_BRAZOS.length} brazos de ${LARGO_BRAZO} mm que salen hacia adelante. Encima de los brazos, el cliente pone tablas. Mirando de frente, el poste 1 es el de la izquierda. El dibujo muestra ese; las medidas de los ${nPostes} son iguales.`,
+      suelda: [
+        `En cada poste, sus ${Z_BRAZOS.length} brazos, a 90° y centrados en la cara de adelante, por los 4 lados.`,
+        `En cada brazo, su oreja: una plaquita de ${OREJA} × ${OREJA} mm, acostada (paralela al piso), pegada al costado del brazo y al ras por arriba. Por su agujero sube el tornillo que sujeta la tabla. Si queda soldadura por arriba, límala: la tabla tiene que asentar.`,
+        nPostes > 1 ? `Lo único que cambia es el lado de las orejas: en ${nPostes === 3 ? "los postes 1 y 2 van a la derecha" : "el poste 1 van a la derecha"} y en el poste ${nPostes} a la izquierda, mirando de frente.` : "",
+      ].filter(Boolean),
+      suelto: ["Ninguna pieza: cada poste sale entero, pintado y con sus agujeros. Las puntas de los tubos quedan abiertas; el cliente les pone tapones de plástico."],
+      pregunta: `Primero haz solo una muestra, con retazos de tu taller: un brazo de ${LARGO_BRAZO} mm soldado a un trozo del mismo tubo del poste. El cliente le cuelga 40 kg a 13 cm del poste. Si el brazo baja o la pared del poste se hunde, no sirve. Si lo harías de otra forma, dilo. El resto se hace cuando el cliente te avise.`,
+    };
 
     // ---- pasos ----
     const paso = (titulo, hacer, comprueba, cuidado) => ({ titulo, hacer, comprueba, cuidado });
@@ -1718,7 +1760,7 @@ const RepisasMetal = (() => {
       "Lugar para atornillar desde abajo: se supuso que el taladro con la punta mide 25 cm. Mide el tuyo.",
       "Falta que un soldador y un revisor aparte miren el diseño.");
     if (nPostes === 3) faltan.push("El diseño no dice hacia qué lado mira la oreja del poste del medio: se puso a la derecha.");
-    return { piezas, tubos, barras, tablas, compras, marcas, pasos, cuentas, pesoKg, cargaTexto, avisos, faltan, desdePiso: DESDE_PISO };
+    return { piezas, tubos, barras, tablas, compras, marcas, taller, pasos, cuentas, pesoKg, cargaTexto, avisos, faltan, desdePiso: DESDE_PISO };
   }
 
   return { despiece };
@@ -1732,8 +1774,8 @@ const PlanoPantalla = (() => {
 
   const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
   const ANCHOS_REPISAS = [1200, 900, 600];
-  const FECHA_HOJA = { ropero: "28-12-2026", repisas: "27-12-2026" };
-  const VERSION_HOJA = { ropero: 3, repisas: 2 };   // ropero 3: dibujo del marco, qué se suelda y tuercas de las patas; repisas 2: la de 90 cm lleva 3 postes
+  const FECHA_HOJA = { ropero: "28-12-2026", repisas: "28-12-2026" };
+  const VERSION_HOJA = { ropero: 4, repisas: 3 };   // ropero 4: agujeros, U de la barra y tapas; repisas 3: dibujo del poste y qué se suelda; repisas 2: la de 90 cm lleva 3 postes
 
   function obtenerRoperoMod() {
     return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
@@ -1924,9 +1966,60 @@ const PlanoPantalla = (() => {
         barras,
         marcas,
         taller: (despiece && despiece.taller) || null,
-        dibujo: despiece && despiece.taller ? dibujoMarco(despiece.piezas) : "",
+        dibujo: despiece && despiece.taller ? (info.tipo === "repisas" ? dibujoPoste(despiece) : dibujoMarco(despiece.piezas) + dibujoHorquilla(despiece)) : "",
       },
     };
+  }
+
+  // Dibujos planos en mm: ninguna medida se escribe a mano, sale de las piezas o de las marcas.
+  const cotaV = (x, a, b, t, letra) => `<path d="M${x - letra / 4} ${a}h${letra / 2}M${x} ${a}V${b}M${x - letra / 4} ${b}h${letra / 2}" stroke="#000" stroke-width="${letra / 14}" fill="none"/><text x="${x + letra / 2}" y="${(a + b) / 2 + letra / 3}" font-size="${letra}">${t}</text>`;
+  const cotaH = (y, a, b, t, letra) => `<path d="M${a} ${y - letra / 4}v${letra / 2}M${a} ${y}H${b}M${b} ${y - letra / 4}v${letra / 2}" stroke="#000" stroke-width="${letra / 14}" fill="none"/><text x="${(a + b) / 2}" y="${y + letra * 1.15}" font-size="${letra}" text-anchor="middle">${t}</text>`;
+  const rec = (x, y, w, h, g, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="${g}" ${extra}/>`;
+  const marcoSvg = (w, h, etiqueta, dentro, alto) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${etiqueta}" style="display:block;width:100%;max-width:${Math.round(alto * w / h)}px;font-family:inherit">${dentro}</svg>`;
+
+  function dibujoHorquilla(d) {
+    const h = d.piezas.find(p => p.id === "horquilla_1_1"), a = d.piezas.find(p => p.id === "horquillaAsiento_1_1");
+    const t = ((d.marcas.find(m => m.pieza.startsWith("Horquillas")) || {}).texto) || "";
+    const r = /(\d+) agujeros de (\d+) mm, a (\d+) mm del borde.*?de ([\d,]+) a \d+ mm por dentro y paredes de (\d+)/.exec(t);
+    if (!h || !a || !r) return "";
+    const ag = +r[2], borde = +r[3], dentro = +r[4].replace(",", "."), pared = +r[5], e = a.dim[2], L = 6.5;
+    const W = h.dim[1], H = h.dim[2], X = 22, Y = 16, baja = a.pos[2] - h.pos[2], u0 = X + (W - dentro) / 2 - e, base = Y + H - baja;
+    let s = `<g fill="#000"><text x="${X + W / 2}" y="8" font-size="${L}" text-anchor="middle">Horquilla de frente</text>` + rec(X, Y, W, H, .7);
+    s += [X + borde, X + W - borde].map(x => `<circle cx="${x}" cy="${Y + borde}" r="${ag / 2}" fill="#fff" stroke="#000" stroke-width=".7"/>`).join("");
+    s += `<path d="M${u0} ${base - e - pared}V${base}H${u0 + dentro + 2 * e}V${base - e - pared}h${-e}v${pared}h${-dentro}v${-pared}z" fill="#ccc" stroke="#000" stroke-width=".7"/>`;
+    s += cotaV(X + W + 6, Y, Y + H, H, L) + cotaH(Y + H + 6, X, X + W, W, L) + `<text x="${X - 2}" y="${Y + borde + 2}" font-size="${L}" text-anchor="end">Ø${ag}</text><text x="${X + W / 2}" y="${base - e - 3}" font-size="${L}" text-anchor="middle">${r[4]}</text>`;
+    const x2 = 118;
+    s += `<text x="${x2 + 12}" y="8" font-size="${L}" text-anchor="middle">De costado</text>` + rec(x2, Y, h.dim[0], H, .7) + `<rect x="${x2 + h.dim[0]}" y="${base - e - pared}" width="${a.dim[0]}" height="${e + pared}" fill="#ccc" stroke="#000" stroke-width=".7"/>`;
+    s += cotaH(Y + H + 6, x2 + h.dim[0], x2 + h.dim[0] + a.dim[0], a.dim[0], L) + cotaV(x2 + h.dim[0] + a.dim[0] + 5, base - e - pared, base, e + pared, L) + "</g>";
+    // ángulo a la pared, de costado
+    const pv = d.piezas.find(p => p.id === "anguloParedV_1_1"), ph = d.piezas.find(p => p.id === "anguloParedH_1_1");
+    const m = /de (\d+) mm: 2 agujeros de (\d+) mm a (\d+) mm del borde.*?1 agujero de (\d+) mm centrado, a (\d+) mm/.exec((d.marcas.find(q => q.pieza.startsWith("Ángulos a la pared, en")) || {}).texto || "");
+    if (pv && ph && m) {
+      const x3 = 186, al = ph.dim[1], av = pv.dim[2], g = ph.dim[2], y0 = Y, y1 = Y + av;
+      s += `<text x="${x3 + al / 2}" y="8" font-size="${L}" text-anchor="middle">Ángulo a la pared</text><path d="M${x3} ${y1}v${-g}h${al - g}V${y0}h${g}V${y1}z" fill="#ccc" stroke="#000" stroke-width=".7"/>`;
+      s += `<path d="M${x3 + al - g - 3} ${y0 + +m[5]}h${g + 6}M${x3 + +m[3]} ${y1 - g - 3}v${g + 6}" stroke="#000" stroke-width="1.2"/><text x="${x3 + al - g - 5}" y="${y0 + +m[5] + 2}" font-size="${L}" text-anchor="end">Ø${m[4]}</text><text x="${x3 + +m[3]}" y="${y1 - g - 6}" font-size="${L}" text-anchor="middle">2 × Ø${m[2]}</text>`;
+      s += cotaV(x3 + al + 5, y0, y0 + +m[5], m[5], L) + cotaV(x3 + al + 20, y0, y1, av, L) + cotaH(y1 + 5, x3, x3 + +m[3], m[3], L) + cotaH(y1 + 17, x3, x3 + al, al, L);
+    }
+    return `<div>${marcoSvg(270, Y + H + 30, "Horquilla con su asiento en U y ángulo a la pared, en milímetros", s, 260)}<p>Horquilla: en gris, el asiento en U donde se apoya la barra de colgar. Los agujeros van a 10 mm de los bordes. Ángulo a la pared: visto de costado, con la pared a la derecha.</p></div>`;
+  }
+
+  function dibujoPoste(d) {
+    const suyo = id => d.piezas.filter(p => p.id.startsWith(id));
+    const po = suyo("poste1")[0], br = suyo("brazo1-"), or = suyo("oreja1-"), tor = suyo("tornilloPared1-").map(p => p.pos[2] + p.dim[2] / 2);
+    const H = po.dim[2], L = 26, X = 150, Y = 60, suelo = Y + H;
+    const t = (x, y, m, an = "middle") => `<text x="${x}" y="${y}" font-size="${L}" text-anchor="${an}">${m}</text>`;
+    let s = `<g fill="#000">` + t(X + 20, 32, "De frente") + rec(X, Y, po.dim[0], H, 3);
+    tor.forEach(z => { s += `<circle cx="${X + 20}" cy="${suelo - z}" r="7" fill="#000"/>` + t(X - 14, suelo - z + 9, z, "end"); });
+    br.forEach((b, i) => { s += rec(X + b.pos[0] - po.pos[0], suelo - b.pos[2] - b.dim[2], b.dim[0], b.dim[2], 3) + rec(X + or[i].pos[0] - po.pos[0], suelo - or[i].pos[2] - or[i].dim[2], or[i].dim[0], or[i].dim[2], 3); });
+    const Q = 480, fin = po.pos[1] + po.dim[1], px = y => Q + (fin - y);   // de costado: la pared a la izquierda
+    s += t(px(fin) + 130, 32, "De costado") + `<path d="M${Q - 6} ${Y - 10}V${suelo + 10}" stroke="#000" stroke-width="8"/>` + rec(Q, Y, po.dim[1], H, 3);
+    br.forEach((b, i) => {
+      const x = px(b.pos[1] + b.dim[1]), y = suelo - b.pos[2] - b.dim[2];
+      s += rec(x, y, b.dim[1], b.dim[2], 3) + `<rect x="${px(or[i].pos[1] + or[i].dim[1])}" y="${suelo - or[i].pos[2] - or[i].dim[2]}" width="${or[i].dim[1]}" height="${or[i].dim[2]}" fill="#000" stroke="#000" stroke-width="3"/>` + t(x + b.dim[1] + 14, y + b.dim[2], `alto ${b.pos[2]}`, "start");
+    });
+    const b0 = br[0], xb = px(b0.pos[1] + b0.dim[1]), co = px(or[0].pos[1] + or[0].dim[1] / 2);
+    s += cotaH(suelo + 34, xb, xb + b0.dim[1], `brazo ${b0.dim[1]}`, L) + cotaH(suelo - b0.pos[2] - 70, xb, co, Math.round(co - xb), L) + cotaV(X + 110, Y, suelo, `poste ${H}`, L) + "</g>";
+    return `<div>${marcoSvg(920, suelo + 80, "Un poste con sus brazos, de frente y de costado, en milímetros", s, 420)}<p>Medidas en mm, desde la punta de abajo del poste. De frente: a la izquierda, la altura de cada agujero (puntos negros). De costado: a la derecha, la altura de la cara de abajo de cada brazo; la raya gruesa es la oreja, que va acostada; los 150 mm van del poste a su centro. Poste de tubo 40×40×2 y brazos de 20×20×1,6.</p></div>`;
   }
 
   // Marco visto de frente y de costado, sacado de las piezas: ninguna medida se escribe a mano.
@@ -2051,7 +2144,7 @@ const PlanoPantalla = (() => {
   const $ = id => document.getElementById(id);
   const titulo = tituloMueble(info);
   document.title = titulo;
-  $("aviso-superior").textContent = `${titulo}. Todavía no comprar: falta probar una unión con un retazo (pedazo sobrante) y que un soldador revise su hoja: él hace el marco de acero.`;
+  $("aviso-superior").textContent = `${titulo}. Todavía no comprar: falta probar una unión con un retazo (pedazo sobrante) y que un soldador revise su hoja: él hace ${info.tipo === "repisas" ? "los postes" : "el marco"} de acero.`;
 
   let pantalla = "mueble";
   let lugarCompra = "maderera";
@@ -2573,15 +2666,15 @@ const PlanoPantalla = (() => {
         const t = document.createElement("div");
         const lista = xs => `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
         t.innerHTML = `<h2>Qué es</h2><p>${esc(hoja.taller.que)}</p><div class="tabla-wrap">${hoja.dibujo}</div>`
-          + `<h2>Qué se suelda</h2>${lista(hoja.taller.suelda)}<h2>Qué se entrega suelto, sin soldar al marco</h2>${lista(hoja.taller.suelto)}`
-          + `<p><strong>${esc(hoja.taller.pregunta)}</strong></p><h2>Material y trabajo</h2>`;
+          + `<h2>Qué se suelda</h2>${lista(hoja.taller.suelda)}<h2>Qué se entrega suelto</h2>${lista(hoja.taller.suelto)}`
+          + `<p><strong>${esc(hoja.taller.pregunta)}</strong></p><p>Cliente y teléfono: ______________________________<br>Quién compra el material: ______________________<br>Precio y fecha de entrega: _____________________</p><h2>Material y trabajo</h2>`;
         sec.appendChild(t);
       }
       sec.appendChild(renderListaCompras(hoja));
 
       if (lugar === "soldador") {
         const hTubos = document.createElement("h2");
-        hTubos.textContent = "Cortes de tubo y ángulo (en mm)";
+        hTubos.textContent = (info.tipo === "repisas" ? "Cortes de tubo (en mm)" : "Cortes de tubo y ángulo (en mm)");
         sec.appendChild(hTubos);
 
         const wrapT = document.createElement("div");

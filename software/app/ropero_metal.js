@@ -17,6 +17,11 @@ const RoperoMetal = (() => {
   const DENS_MELAMINA = 680, DENS_FIBRO = 800;
   const E_MELAMINA = 1600, ANOS = 3.25, E_ACERO = 200000, G = 9.81;
   const ACERO_LIM = 115;
+  // Agujeros del soldador (cuentas y fuentes: AI_OPERATING_SYSTEM/15_AGUJEROS_DEL_SOLDADOR.md)
+  const AG_4 = 5, AG_M8 = 9;                    // tornillo de 4 (el mismo de los refuerzos) y rosca M8
+  const PUNTA_ANG = 30, PUNTA_ANG_TABLA = 80;   // ángulos de apoyo: del extremo al primer agujero
+  const U_DENTRO = 20.5, U_PARED = 15;          // asiento de la barra
+  const AG_HORQ = 10;                           // de la horquilla: a los bordes
 
   const MODULOS_POR_ANCHO = {
     2400: [{ M: 1200, tipo: "A", x0: 0 }, { M: 1200, tipo: "B", x0: 1200 }],
@@ -332,7 +337,7 @@ const RoperoMetal = (() => {
 
       if (modInfo.tipo === "A") {
         const L_bar = M - 124;
-        cu(`Módulo ${mNum} (${M} mm): tornillos 4 × 16 de cada horquilla`, uso4x16((25 + KG_M["20×20×1,6"]) * L_bar / 1000 / 2, 2, 13, 40, 1), 100, "%");
+        cu(`Módulo ${mNum} (${M} mm): tornillos 4 × 16 de cada horquilla`, uso4x16((25 + KG_M["20×20×1,6"]) * L_bar / 1000 / 2, 2, 13, 60 - AG_HORQ, 2), 100, "%");
         const qBar = ((25 + KG_M["20×20×1,6"]) * G) / 1000;
         const flechaBar = (5 * qBar * L_bar ** 4) / (384 * EI_tubo);
         const momentoBar = (qBar * L_bar ** 2) / 8;
@@ -462,10 +467,15 @@ const RoperoMetal = (() => {
 
     // ---- MARCAS (alturas desde abajo del costado = 58 mm del piso; postes desde el piso) ----
     const repMarcas = mods.some(m => m.tipo === "B")
-      ? `${alturasRepisasB.map(z => red(z - 18 - 20 - zCostado, 1)).join(", ")} mm`
+      ? `${alturasRepisasB.map(z => Math.round(z - 18 - 20 - zCostado)).join(", ")} mm`
       : `${H - 438 - zCostado} mm`;
 
     const notaRep = nMod === 2 ? ` El módulo de la barra (A) lleva solo la de ${H - 438 - zCostado} mm.` : "";
+
+    const lista = xs => `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`;
+    const lRef = mods[0].M - 160, nRef = Math.max(2, Math.ceil((lRef - 80) / 250) + 1);
+    const agRef = Array.from({ length: nRef }, (_, i) => Math.round(40 + i * (lRef - 80) / (nRef - 1)));
+    const horq = piezas.find(p => p.id === "horquilla_1_1"), asiento = piezas.find(p => p.id === "horquillaAsiento_1_1");
 
     const marcas = [
       {
@@ -478,11 +488,27 @@ const RoperoMetal = (() => {
       },
       ...(nMod === 2 ? [{
         pieza: "Agujeros de los postes del medio (medido desde la punta de abajo del tubo, sin contar la tapa)",
-        texto: `3 agujeros de 13 mm de lado a lado, a ${250 - ALTO_PATA}, ${1000 - ALTO_PATA} y ${H - 250 - ALTO_PATA} mm, cada uno con su casquillo soldado. En uno solo de los dos marcos, suelda además una tuerca M8 sobre cada casquillo, en la cara que mira hacia adentro de su marco, nunca en la que toca al otro marco. Suéldala con el perno puesto para que quede derecha.`,
+        texto: `3 agujeros de 13 mm de lado a lado, al centro de la cara, a ${250 - ALTO_PATA}, ${1000 - ALTO_PATA} y ${H - 250 - ALTO_PATA} mm, cada uno con su casquillo soldado. Si usas otro casquillo, el agujero va a la medida de afuera de ese. En uno solo de los dos marcos, suelda además una tuerca M8 sobre cada casquillo, en la cara que mira hacia adentro de su marco, nunca en la que toca al otro marco. Suéldala con el perno puesto para que quede derecha.`,
       }] : []),
       {
         pieza: "Tubos de refuerzo 20×20×1,6",
-        texto: "Cada 250 mm como máximo (los de las puntas a 40 mm), un agujero de 10 mm en la cara de abajo y uno de 5 mm en la de arriba, uno frente al otro. Por el de 10 entra la cabeza del tornillo de 4 × 16 mm, que aprieta sobre la cara de arriba.",
+        texto: `En cada tubo, a ${lista(agRef)} mm de una punta: un agujero de 10 mm en la cara de abajo y uno de 5 mm en la de arriba, uno frente al otro. Por el de 10 entra la cabeza del tornillo de 4 × 16 mm, que aprieta sobre la cara de arriba.`,
+      },
+      {
+        pieza: "Tapas de los postes",
+        texto: `Cuadrado de 40 × 40 mm con un agujero de ${AG_M8} mm al centro. La tuerca M8 va soldada en la cara que queda dentro del tubo, con un perno puesto para que quede centrada. Prueba que la pata enrosque antes de soldar la tapa al poste.`,
+      },
+      {
+        pieza: "Ángulos de apoyo 20×20×3 (sirven igual a la izquierda y a la derecha)",
+        texto: `Agujeros de ${AG_4} mm, al medio del ala: a 10 mm del borde. En un ala, 3 agujeros para el costado; en la otra, 2 para la tabla. ` + [...new Set(largosAng)].map(l => `El de ${l} mm: a ${lista([PUNTA_ANG, l / 2, l - PUNTA_ANG])} mm en un ala, y a ${lista([PUNTA_ANG_TABLA, l - PUNTA_ANG_TABLA])} mm en la otra.`).join(" "),
+      },
+      ...(horq ? [{
+        pieza: "Horquillas (las 2 iguales)",
+        texto: `Placa de ${horq.dim[1]} × ${horq.dim[2]} mm, parada. 2 agujeros de ${AG_4} mm, a ${AG_HORQ} mm del borde de arriba y a ${AG_HORQ} mm de cada lado. Asiento: tira de ${asiento.dim[0]} mm de ancho doblada en U abierta hacia arriba, de ${String(U_DENTRO).replace(".", ",")} a 22 mm por dentro y paredes de ${U_PARED} mm por dentro. Va soldada de canto en el medio de la placa, con su cara de abajo a ${asiento.pos[2] - horq.pos[2]} mm del borde de abajo. La barra ya pintada tiene que entrar sin golpes. Si no la quieres doblar, haz la U con 3 pedazos soldados.`,
+      }] : []),
+      {
+        pieza: "Ángulos a la pared, en la mesa",
+        texto: `Ala de abajo, de 43 mm: 2 agujeros de 5 mm a 15 mm del borde de adelante (el que no se dobla) y a 10 mm de cada lado. Ala de arriba, de 60 mm: 1 agujero de 9 mm centrado, a 30 mm de la punta. Las alas se miden por fuera, ya dobladas; si la de arriba sale más larga, corta la punta antes de perforar.`,
       },
       {
         pieza: "Ángulos a la pared, sobre el riel de atrás de arriba (los atornilla el cliente)",
@@ -503,8 +529,9 @@ const RoperoMetal = (() => {
         "Los ángulos de apoyo 20×20×3: el cliente los atornilla a las tablas.",
         "Los tubos de refuerzo 20×20×1,6, perforados, y la barra de colgar. No llegan de poste a poste y así está bien: van debajo de las tablas o sobre las horquillas.",
         `Las ${totalHorquillas} horquillas y los ${totalAngulosPared} ángulos a la pared, ya doblados y perforados.`,
+        "Todo va pintado igual que el marco, también lo suelto. Tapa las roscas antes de pintar.",
       ],
-      pregunta: "Antes de empezar, pregunta al cliente: todavía no están en esta hoja la medida y el lugar de los agujeros de los ángulos de apoyo y de las horquillas, la forma del asiento en U, el agujero del centro de las tapas ni el lugar de los agujeros de 5 mm de los ángulos a la pared.",
+      pregunta: "Primero haz solo una muestra, con retazos de tu taller: una horquilla, un ángulo de apoyo y una tapa. Pruébalas con un pedazo del tubo de la barra, y con la pata y los tornillos que te da el cliente: la cabeza del tornillo de 4 mm no tiene que pasar por el agujero de 5. Si algo no entra o lo harías de otra forma, dilo. El resto se hace cuando el cliente te avise.",
     };
 
     // ---- PASOS (15 en simple, 16 en doble; orden del diseño; sin nombres internos ni '_') ----
@@ -711,7 +738,7 @@ const RoperoMetal = (() => {
       "Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.",
       "Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).",
       "Prueba con retazo: atornilla un ángulo con sus 3 tornillos de 4 × 16 mm y cuélgale 50 kg, el doble de lo que llevará.",
-      "Definir para el soldador: los agujeros de los ángulos de apoyo y de las horquillas, la forma del asiento en U, el agujero del centro de las tapas y el lugar de los agujeros de 5 mm de los ángulos a la pared.",
+      "Preguntar al soldador si haría así la U que sostiene la barra y los agujeros, y probar una muestra de cada pieza: están calculados, no probados.",
       "Visto bueno de un soldador y revisión independiente antes de fabricar."
     );
 

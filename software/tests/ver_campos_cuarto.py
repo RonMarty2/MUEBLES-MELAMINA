@@ -41,6 +41,13 @@ with sync_playwright() as p:
         ver(f"{w}: medida imposible avisa y frena", g.locator(".lista-errores").is_visible() and g.locator("#btn-necesito").is_disabled())
         g.keyboard.press("Control+A"); g.keyboard.type("300"); g.keyboard.press("Tab"); time.sleep(.3)
         ver(f"{w}: corregida, se quita el aviso y sigue el foco", g.locator(".lista-errores").count() == 0 and "Sumar 5 cm" in (g.evaluate("document.activeElement.getAttribute('aria-label')") or ""), g.evaluate("document.activeElement.getAttribute('aria-label')"))
+        for boton, dice in (("Ropero", "Ver roperos"), ("Repisas", "Ver repisas")):   # elegir el mueble antes de las propuestas
+            g.click("#nav-cuarto"); g.locator("#vista-cuarto .btn-tipo", has_text=boton).click()
+            if len(sys.argv) > 2 and boton == "Ropero": g.screenshot(path=f"{sys.argv[2]}/cuarto_{w}.png")
+            texto = g.locator("#btn-necesito").inner_text(); g.click("#btn-necesito"); time.sleep(.3)
+            puesto = g.locator('#vista-propuestas .btn-tipo[aria-pressed="true"]').inner_text()
+            g.click("#nav-cuarto"); sigue = g.locator('#vista-cuarto .btn-tipo[aria-pressed="true"]').inner_text()
+            ver(f"{w}: elegir {boton} primero", (texto, puesto, sigue) == (dice, boton, boton), (texto, puesto, sigue))
         ver(f"{w}: sin errores", not err, err); c.close()
     b.close()
 print("TODO BIEN" if not mal else f"{mal} MAL"); sys.exit(bool(mal))

@@ -13,7 +13,7 @@
    "evidencia": "",
    "quien": "",
    "fecha": "",
-   "falta": "foto real de cada unión; definir agujeros de los ángulos de apoyo y de las horquillas, asiento en U, agujero de las tapas y lugar de los de 5 mm de los ángulos a la pared"
+   "falta": "foto real de cada unión; que un soldador real confirme la U de la barra y los agujeros (calculados en AI_OPERATING_SYSTEM/15, no probados) con una muestra de cada pieza"
   },
   "herrajes": {
    "estado": "pendiente",

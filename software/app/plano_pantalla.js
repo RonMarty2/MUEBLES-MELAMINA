@@ -3,8 +3,8 @@ const PlanoPantalla = (() => {
 
   const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
   const ANCHOS_REPISAS = [1200, 900, 600];
-  const FECHA_HOJA = { ropero: "28-12-2026", repisas: "27-12-2026" };
-  const VERSION_HOJA = { ropero: 3, repisas: 2 };   // ropero 3: dibujo del marco, qué se suelda y tuercas de las patas; repisas 2: la de 90 cm lleva 3 postes
+  const FECHA_HOJA = { ropero: "28-12-2026", repisas: "28-12-2026" };
+  const VERSION_HOJA = { ropero: 4, repisas: 3 };   // ropero 4: agujeros, U de la barra y tapas; repisas 3: dibujo del poste y qué se suelda; repisas 2: la de 90 cm lleva 3 postes
 
   function obtenerRoperoMod() {
     return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
@@ -195,9 +195,60 @@ const PlanoPantalla = (() => {
         barras,
         marcas,
         taller: (despiece && despiece.taller) || null,
-        dibujo: despiece && despiece.taller ? dibujoMarco(despiece.piezas) : "",
+        dibujo: despiece && despiece.taller ? (info.tipo === "repisas" ? dibujoPoste(despiece) : dibujoMarco(despiece.piezas) + dibujoHorquilla(despiece)) : "",
       },
     };
+  }
+
+  // Dibujos planos en mm: ninguna medida se escribe a mano, sale de las piezas o de las marcas.
+  const cotaV = (x, a, b, t, letra) => `<path d="M${x - letra / 4} ${a}h${letra / 2}M${x} ${a}V${b}M${x - letra / 4} ${b}h${letra / 2}" stroke="#000" stroke-width="${letra / 14}" fill="none"/><text x="${x + letra / 2}" y="${(a + b) / 2 + letra / 3}" font-size="${letra}">${t}</text>`;
+  const cotaH = (y, a, b, t, letra) => `<path d="M${a} ${y - letra / 4}v${letra / 2}M${a} ${y}H${b}M${b} ${y - letra / 4}v${letra / 2}" stroke="#000" stroke-width="${letra / 14}" fill="none"/><text x="${(a + b) / 2}" y="${y + letra * 1.15}" font-size="${letra}" text-anchor="middle">${t}</text>`;
+  const rec = (x, y, w, h, g, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="${g}" ${extra}/>`;
+  const marcoSvg = (w, h, etiqueta, dentro, alto) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${etiqueta}" style="display:block;width:100%;max-width:${Math.round(alto * w / h)}px;font-family:inherit">${dentro}</svg>`;
+
+  function dibujoHorquilla(d) {
+    const h = d.piezas.find(p => p.id === "horquilla_1_1"), a = d.piezas.find(p => p.id === "horquillaAsiento_1_1");
+    const t = ((d.marcas.find(m => m.pieza.startsWith("Horquillas")) || {}).texto) || "";
+    const r = /(\d+) agujeros de (\d+) mm, a (\d+) mm del borde.*?de ([\d,]+) a \d+ mm por dentro y paredes de (\d+)/.exec(t);
+    if (!h || !a || !r) return "";
+    const ag = +r[2], borde = +r[3], dentro = +r[4].replace(",", "."), pared = +r[5], e = a.dim[2], L = 6.5;
+    const W = h.dim[1], H = h.dim[2], X = 22, Y = 16, baja = a.pos[2] - h.pos[2], u0 = X + (W - dentro) / 2 - e, base = Y + H - baja;
+    let s = `<g fill="#000"><text x="${X + W / 2}" y="8" font-size="${L}" text-anchor="middle">Horquilla de frente</text>` + rec(X, Y, W, H, .7);
+    s += [X + borde, X + W - borde].map(x => `<circle cx="${x}" cy="${Y + borde}" r="${ag / 2}" fill="#fff" stroke="#000" stroke-width=".7"/>`).join("");
+    s += `<path d="M${u0} ${base - e - pared}V${base}H${u0 + dentro + 2 * e}V${base - e - pared}h${-e}v${pared}h${-dentro}v${-pared}z" fill="#ccc" stroke="#000" stroke-width=".7"/>`;
+    s += cotaV(X + W + 6, Y, Y + H, H, L) + cotaH(Y + H + 6, X, X + W, W, L) + `<text x="${X - 2}" y="${Y + borde + 2}" font-size="${L}" text-anchor="end">Ø${ag}</text><text x="${X + W / 2}" y="${base - e - 3}" font-size="${L}" text-anchor="middle">${r[4]}</text>`;
+    const x2 = 118;
+    s += `<text x="${x2 + 12}" y="8" font-size="${L}" text-anchor="middle">De costado</text>` + rec(x2, Y, h.dim[0], H, .7) + `<rect x="${x2 + h.dim[0]}" y="${base - e - pared}" width="${a.dim[0]}" height="${e + pared}" fill="#ccc" stroke="#000" stroke-width=".7"/>`;
+    s += cotaH(Y + H + 6, x2 + h.dim[0], x2 + h.dim[0] + a.dim[0], a.dim[0], L) + cotaV(x2 + h.dim[0] + a.dim[0] + 5, base - e - pared, base, e + pared, L) + "</g>";
+    // ángulo a la pared, de costado
+    const pv = d.piezas.find(p => p.id === "anguloParedV_1_1"), ph = d.piezas.find(p => p.id === "anguloParedH_1_1");
+    const m = /de (\d+) mm: 2 agujeros de (\d+) mm a (\d+) mm del borde.*?1 agujero de (\d+) mm centrado, a (\d+) mm/.exec((d.marcas.find(q => q.pieza.startsWith("Ángulos a la pared, en")) || {}).texto || "");
+    if (pv && ph && m) {
+      const x3 = 186, al = ph.dim[1], av = pv.dim[2], g = ph.dim[2], y0 = Y, y1 = Y + av;
+      s += `<text x="${x3 + al / 2}" y="8" font-size="${L}" text-anchor="middle">Ángulo a la pared</text><path d="M${x3} ${y1}v${-g}h${al - g}V${y0}h${g}V${y1}z" fill="#ccc" stroke="#000" stroke-width=".7"/>`;
+      s += `<path d="M${x3 + al - g - 3} ${y0 + +m[5]}h${g + 6}M${x3 + +m[3]} ${y1 - g - 3}v${g + 6}" stroke="#000" stroke-width="1.2"/><text x="${x3 + al - g - 5}" y="${y0 + +m[5] + 2}" font-size="${L}" text-anchor="end">Ø${m[4]}</text><text x="${x3 + +m[3]}" y="${y1 - g - 6}" font-size="${L}" text-anchor="middle">2 × Ø${m[2]}</text>`;
+      s += cotaV(x3 + al + 5, y0, y0 + +m[5], m[5], L) + cotaV(x3 + al + 20, y0, y1, av, L) + cotaH(y1 + 5, x3, x3 + +m[3], m[3], L) + cotaH(y1 + 17, x3, x3 + al, al, L);
+    }
+    return `<div>${marcoSvg(270, Y + H + 30, "Horquilla con su asiento en U y ángulo a la pared, en milímetros", s, 260)}<p>Horquilla: en gris, el asiento en U donde se apoya la barra de colgar. Los agujeros van a 10 mm de los bordes. Ángulo a la pared: visto de costado, con la pared a la derecha.</p></div>`;
+  }
+
+  function dibujoPoste(d) {
+    const suyo = id => d.piezas.filter(p => p.id.startsWith(id));
+    const po = suyo("poste1")[0], br = suyo("brazo1-"), or = suyo("oreja1-"), tor = suyo("tornilloPared1-").map(p => p.pos[2] + p.dim[2] / 2);
+    const H = po.dim[2], L = 26, X = 150, Y = 60, suelo = Y + H;
+    const t = (x, y, m, an = "middle") => `<text x="${x}" y="${y}" font-size="${L}" text-anchor="${an}">${m}</text>`;
+    let s = `<g fill="#000">` + t(X + 20, 32, "De frente") + rec(X, Y, po.dim[0], H, 3);
+    tor.forEach(z => { s += `<circle cx="${X + 20}" cy="${suelo - z}" r="7" fill="#000"/>` + t(X - 14, suelo - z + 9, z, "end"); });
+    br.forEach((b, i) => { s += rec(X + b.pos[0] - po.pos[0], suelo - b.pos[2] - b.dim[2], b.dim[0], b.dim[2], 3) + rec(X + or[i].pos[0] - po.pos[0], suelo - or[i].pos[2] - or[i].dim[2], or[i].dim[0], or[i].dim[2], 3); });
+    const Q = 480, fin = po.pos[1] + po.dim[1], px = y => Q + (fin - y);   // de costado: la pared a la izquierda
+    s += t(px(fin) + 130, 32, "De costado") + `<path d="M${Q - 6} ${Y - 10}V${suelo + 10}" stroke="#000" stroke-width="8"/>` + rec(Q, Y, po.dim[1], H, 3);
+    br.forEach((b, i) => {
+      const x = px(b.pos[1] + b.dim[1]), y = suelo - b.pos[2] - b.dim[2];
+      s += rec(x, y, b.dim[1], b.dim[2], 3) + `<rect x="${px(or[i].pos[1] + or[i].dim[1])}" y="${suelo - or[i].pos[2] - or[i].dim[2]}" width="${or[i].dim[1]}" height="${or[i].dim[2]}" fill="#000" stroke="#000" stroke-width="3"/>` + t(x + b.dim[1] + 14, y + b.dim[2], `alto ${b.pos[2]}`, "start");
+    });
+    const b0 = br[0], xb = px(b0.pos[1] + b0.dim[1]), co = px(or[0].pos[1] + or[0].dim[1] / 2);
+    s += cotaH(suelo + 34, xb, xb + b0.dim[1], `brazo ${b0.dim[1]}`, L) + cotaH(suelo - b0.pos[2] - 70, xb, co, Math.round(co - xb), L) + cotaV(X + 110, Y, suelo, `poste ${H}`, L) + "</g>";
+    return `<div>${marcoSvg(920, suelo + 80, "Un poste con sus brazos, de frente y de costado, en milímetros", s, 420)}<p>Medidas en mm, desde la punta de abajo del poste. De frente: a la izquierda, la altura de cada agujero (puntos negros). De costado: a la derecha, la altura de la cara de abajo de cada brazo; la raya gruesa es la oreja, que va acostada; los 150 mm van del poste a su centro. Poste de tubo 40×40×2 y brazos de 20×20×1,6.</p></div>`;
   }
 
   // Marco visto de frente y de costado, sacado de las piezas: ninguna medida se escribe a mano.
@@ -322,7 +373,7 @@ const PlanoPantalla = (() => {
   const $ = id => document.getElementById(id);
   const titulo = tituloMueble(info);
   document.title = titulo;
-  $("aviso-superior").textContent = `${titulo}. Todavía no comprar: falta probar una unión con un retazo (pedazo sobrante) y que un soldador revise su hoja: él hace el marco de acero.`;
+  $("aviso-superior").textContent = `${titulo}. Todavía no comprar: falta probar una unión con un retazo (pedazo sobrante) y que un soldador revise su hoja: él hace ${info.tipo === "repisas" ? "los postes" : "el marco"} de acero.`;
 
   let pantalla = "mueble";
   let lugarCompra = "maderera";
@@ -844,15 +895,15 @@ const PlanoPantalla = (() => {
         const t = document.createElement("div");
         const lista = xs => `<ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
         t.innerHTML = `<h2>Qué es</h2><p>${esc(hoja.taller.que)}</p><div class="tabla-wrap">${hoja.dibujo}</div>`
-          + `<h2>Qué se suelda</h2>${lista(hoja.taller.suelda)}<h2>Qué se entrega suelto, sin soldar al marco</h2>${lista(hoja.taller.suelto)}`
-          + `<p><strong>${esc(hoja.taller.pregunta)}</strong></p><h2>Material y trabajo</h2>`;
+          + `<h2>Qué se suelda</h2>${lista(hoja.taller.suelda)}<h2>Qué se entrega suelto</h2>${lista(hoja.taller.suelto)}`
+          + `<p><strong>${esc(hoja.taller.pregunta)}</strong></p><p>Cliente y teléfono: ______________________________<br>Quién compra el material: ______________________<br>Precio y fecha de entrega: _____________________</p><h2>Material y trabajo</h2>`;
         sec.appendChild(t);
       }
       sec.appendChild(renderListaCompras(hoja));
 
       if (lugar === "soldador") {
         const hTubos = document.createElement("h2");
-        hTubos.textContent = "Cortes de tubo y ángulo (en mm)";
+        hTubos.textContent = (info.tipo === "repisas" ? "Cortes de tubo (en mm)" : "Cortes de tubo y ángulo (en mm)");
         sec.appendChild(hTubos);
 
         const wrapT = document.createElement("div");

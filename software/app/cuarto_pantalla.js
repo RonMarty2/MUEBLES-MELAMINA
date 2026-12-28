@@ -1094,6 +1094,12 @@ const CuartoPantalla = (() => {
     h1.textContent = "Tu cuarto";
     cont.appendChild(h1);
 
+    const quiero = document.createElement("p");
+    quiero.textContent = "¿Qué mueble quieres ver primero?";
+    cont.appendChild(quiero);
+    cont.appendChild(selectorMueble(nombrarBoton));
+    nombrarBoton();
+
     const avisos = document.createElement("div");
     cont.appendChild(avisos);
     const pintarAvisos = () => {
@@ -1233,6 +1239,30 @@ const CuartoPantalla = (() => {
     cont.appendChild(secEsc);
   }
 
+  // El mismo selector en «Tu cuarto» y en «Propuestas»: lo que se elige en una vale en la otra
+  function selectorMueble(alElegir) {
+    const selector = document.createElement("div");
+    selector.className = "selector-tipo";
+    selector.setAttribute("role", "group");
+    selector.setAttribute("aria-label", "Mueble que quieres ver");
+    const botones = [["escritorio", "Escritorio"], ["ropero", "Ropero"], ["repisas", "Repisas"]].map(([tipo, etiqueta]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-tipo";
+      btn.textContent = etiqueta;
+      btn.addEventListener("click", () => { tipoPropuesta = tipo; marcar(); alElegir(); });
+      selector.appendChild(btn);
+      return [tipo, btn];
+    });
+    const marcar = () => botones.forEach(([tipo, btn]) => btn.setAttribute("aria-pressed", tipo === tipoPropuesta ? "true" : "false"));
+    marcar();
+    return selector;
+  }
+
+  function nombrarBoton() {
+    $("btn-necesito").textContent = { escritorio: "Ver escritorios", ropero: "Ver roperos", repisas: "Ver repisas" }[tipoPropuesta];
+  }
+
   function renderVistaPropuestas() {
     const cont = $("vista-propuestas");
     cont.innerHTML = "";
@@ -1246,26 +1276,10 @@ const CuartoPantalla = (() => {
     aviso.textContent = "Es un dibujo para elegir. Todavía no comprar.";
     cont.appendChild(aviso);
 
-    const selector = document.createElement("div");
-    selector.className = "selector-tipo";
-    [
-      ["escritorio", "Escritorio"],
-      ["ropero", "Ropero"],
-      ["repisas", "Repisas"],
-    ].forEach(([tipo, etiqueta]) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn-tipo";
-      btn.textContent = etiqueta;
-      btn.setAttribute("aria-pressed", tipo === tipoPropuesta ? "true" : "false");
-      btn.addEventListener("click", () => {
-        tipoPropuesta = tipo;
-        propuestaActivaId = null;
-        renderVistaPropuestas();
-      });
-      selector.appendChild(btn);
-    });
-    cont.appendChild(selector);
+    cont.appendChild(selectorMueble(() => {
+      propuestaActivaId = null;
+      renderVistaPropuestas();
+    }));
 
     const res = conMarcaPropia(Cuarto.proponer(cuartoConActual(), tipoPropuesta));
     const lista = res.propuestas || [];

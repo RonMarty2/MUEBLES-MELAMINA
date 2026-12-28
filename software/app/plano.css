@@ -623,3 +623,6 @@ button, input, select {
     display: none !important;
   }
 }
+
+/* 28-12: un titulo o un dibujo no quedan partidos entre dos hojas */
+@media print { h2, h3, h4 { break-after: avoid; } tr, svg, li { break-inside: avoid; } }

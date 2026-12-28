@@ -142,6 +142,22 @@ for (const info of casos) {
   if (info.tipo === "ropero") for (const tb of d.tubos.filter(x => x.tubo === "40×40×2"))
     comprobar(new RegExp(`(poste|riel) ${tb.largo}<`).test(h.soldador.dibujo), `El dibujo del marco no muestra ${tb.largo} (${tag})`);
 
+  comprobar(h.soldador.taller && h.soldador.taller.suelda.length >= 2 && /muestra/.test(h.soldador.taller.pregunta), `Falta qué se suelda (${tag})`);
+  if (info.tipo === "repisas") {
+    const alturas = [...d.piezas.filter(p => p.id.startsWith("tornilloPared1-")).map(p => p.pos[2] + p.dim[2] / 2), ...d.piezas.filter(p => p.id.startsWith("brazo1-")).map(p => `alto ${p.pos[2]}`)];
+    for (const z of alturas) comprobar(h.soldador.dibujo.includes(`>${z}<`), `El dibujo del poste no muestra ${z} (${tag})`);
+    comprobar(/>150</.test(h.soldador.dibujo) && /brazo 230</.test(h.soldador.dibujo) && /poste 702</.test(h.soldador.dibujo), `Cotas del poste (${tag})`);
+  } else comprobar(/Horquilla de frente/.test(h.soldador.dibujo) && />20,5</.test(h.soldador.dibujo) && /Ángulo a la pared</.test(h.soldador.dibujo) && />60</.test(h.soldador.dibujo) && />43</.test(h.soldador.dibujo), `Falta el dibujo de la horquilla (${tag})`);
+  for (const [, ancho, dentro] of h.soldador.dibujo.matchAll(/<svg viewBox="0 0 ([\d.]+) [^>]*>([\s\S]*?)<\/svg>/g)) {
+    for (const [, x, resto, t] of dentro.matchAll(/<text x="([-\d.]+)"([^>]*)>([^<]*)</g)) {   // ningún rótulo cortado
+      if (/rotate/.test(resto)) continue;
+      const letra = +((/font-size="([\d.]+)"/.exec(resto) || [])[1] || 0), w = t.length * letra * 0.6;
+      const a = /"middle"/.test(resto) ? +x - w / 2 : /"end"/.test(resto) ? +x - w : +x;
+      comprobar(letra === 0 || (a >= -1 && a + w <= +ancho + 1), `Rótulo cortado «${t}» (${tag})`);
+    }
+  }
+  comprobar(!/NaN|undefined/.test(h.soldador.dibujo), `Dibujo con datos rotos (${tag})`);
+
   // Cuentas como frases simples
   for (const c of d.cuentas) {
     const f = fraseCuenta(c);

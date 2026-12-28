@@ -214,13 +214,25 @@ const RepisasMetal = (() => {
     // ---- marcas ----
     const marcas = [];
     const m = (pieza, texto) => marcas.push({ pieza, texto });
-    m("Pared", `Línea a nivel a ${DESDE_PISO} mm del piso: ahí va la punta de abajo de cada poste.`);
-    m("Pared", `Centros de los postes, desde la punta izquierda de las tablas: ${centros.join(", ")} mm.`);
-    m("Cada poste", `Agujeros en las dos caras, centrados: 14 mm en la de adelante y 7 mm en la de atrás, a ${tacos.join(", ")} mm desde la punta de abajo.`);
+    m("Pared (la marca el cliente)", `Línea a nivel a ${DESDE_PISO} mm del piso: ahí va la punta de abajo de cada poste.`);
+    m("Pared (la marca el cliente)", `Centros de los postes, desde la punta izquierda de las tablas: ${centros.join(", ")} mm.`);
+    m("Cada poste", `Agujeros en las dos caras, uno frente al otro y centrados: 14 mm en la de adelante (la de los brazos) y 7 mm en la de atrás (la que toca la pared), a ${tacos.join(", ")} mm desde la punta de abajo.`);
     m("Cada poste", `Cara de abajo de los brazos a ${Z_BRAZOS.join(", ")} mm desde la punta de abajo. Brazo a 90°, centrado, soldado por los 4 lados.`);
     centros.forEach((cx, i) => m(`Poste ${i + 1}`, `Orejas en el costado ${i < nPostes - 1 ? "derecho" : "izquierdo"} de cada brazo (mirando de frente).`));
     m("Cada brazo", `Oreja al ras por arriba, con su centro a ${OREJA_DEL_POSTE} mm del poste (${LARGO_BRAZO - OREJA_DEL_POSTE} mm desde la punta). Agujero de 6 mm en el centro de la oreja.`);
-    m("Cada tabla", `Agujeros guía de 3 mm y 10 mm de hondo, por abajo, a ${yOreja - yTabla} mm del borde de adelante y a ${xTornillos.join(", ")} mm desde la punta izquierda.`);
+    m("Cada tabla (la perfora el cliente)", `Agujeros guía de 3 mm y 10 mm de hondo, por abajo, a ${yOreja - yTabla} mm del borde de adelante y a ${xTornillos.join(", ")} mm desde la punta izquierda.`);
+
+    // ---- TALLER: lo que ve el soldador antes de la lista (28-12, igual que en el ropero) ----
+    const taller = {
+      que: `Son ${nPostes} postes separados que van atornillados a una pared. Cada poste es un tubo de ${LARGO_POSTE} mm con ${Z_BRAZOS.length} brazos de ${LARGO_BRAZO} mm que salen hacia adelante. Encima de los brazos, el cliente pone tablas. Mirando de frente, el poste 1 es el de la izquierda. El dibujo muestra ese; las medidas de los ${nPostes} son iguales.`,
+      suelda: [
+        `En cada poste, sus ${Z_BRAZOS.length} brazos, a 90° y centrados en la cara de adelante, por los 4 lados.`,
+        `En cada brazo, su oreja: una plaquita de ${OREJA} × ${OREJA} mm, acostada (paralela al piso), pegada al costado del brazo y al ras por arriba. Por su agujero sube el tornillo que sujeta la tabla. Si queda soldadura por arriba, límala: la tabla tiene que asentar.`,
+        nPostes > 1 ? `Lo único que cambia es el lado de las orejas: en ${nPostes === 3 ? "los postes 1 y 2 van a la derecha" : "el poste 1 van a la derecha"} y en el poste ${nPostes} a la izquierda, mirando de frente.` : "",
+      ].filter(Boolean),
+      suelto: ["Ninguna pieza: cada poste sale entero, pintado y con sus agujeros. Las puntas de los tubos quedan abiertas; el cliente les pone tapones de plástico."],
+      pregunta: `Primero haz solo una muestra, con retazos de tu taller: un brazo de ${LARGO_BRAZO} mm soldado a un trozo del mismo tubo del poste. El cliente le cuelga 40 kg a 13 cm del poste. Si el brazo baja o la pared del poste se hunde, no sirve. Si lo harías de otra forma, dilo. El resto se hace cuando el cliente te avise.`,
+    };
 
     // ---- pasos ----
     const paso = (titulo, hacer, comprueba, cuidado) => ({ titulo, hacer, comprueba, cuidado });
@@ -281,7 +293,7 @@ const RepisasMetal = (() => {
       "Lugar para atornillar desde abajo: se supuso que el taladro con la punta mide 25 cm. Mide el tuyo.",
       "Falta que un soldador y un revisor aparte miren el diseño.");
     if (nPostes === 3) faltan.push("El diseño no dice hacia qué lado mira la oreja del poste del medio: se puso a la derecha.");
-    return { piezas, tubos, barras, tablas, compras, marcas, pasos, cuentas, pesoKg, cargaTexto, avisos, faltan, desdePiso: DESDE_PISO };
+    return { piezas, tubos, barras, tablas, compras, marcas, taller, pasos, cuentas, pesoKg, cargaTexto, avisos, faltan, desdePiso: DESDE_PISO };
   }
 
   return { despiece };

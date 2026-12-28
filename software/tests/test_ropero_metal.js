@@ -235,6 +235,22 @@ for (const ancho of ANCHOS) {
     check(tue && tue.cantidad === tap && tap > 0, `${etiq}: una tuerca M8 por tapa de poste`);
     if (nPer) check(!/1000 y|a 250,/.test(res.marcas.map(m => m.texto).join()) && /232, 982 y/.test(JSON.stringify(res.marcas)), `${etiq}: los agujeros del medio, con una sola medida (desde el tubo)`);
     check(/ángulos de apoyo/.test(res.taller.suelto.join()) && /refuerzo/.test(res.taller.suelto.join()) && !/apoyo|refuerzo/.test(res.taller.suelda.join()), `${etiq}: qué se suelda y qué va suelto`);
+    // 28-12: agujeros del soldador, comprobados contra las piezas y los tornillos que se compran
+    const mk = t => (res.marcas.find(m => m.pieza.startsWith(t)) || { texto: "" }).texto;
+    const nums = t => (t.match(/\d+/g) || []).map(Number);
+    for (const l of [460, 500]) {
+      const [a1, a2, a3, b1, b2] = nums(new RegExp(`El de ${l} mm: a ([^.]*)\\.`).exec(mk("Ángulos de apoyo"))[1]);
+      check(a1 === l - a3 && a2 === l / 2 && b1 === l - b2 && a1 >= 6 && b1 - a1 >= 20 && a2 - b1 >= 20, `${etiq}: agujeros del ángulo de ${l}`);
+    }
+    const agR = nums(/a ([^:]*) mm de una punta/.exec(mk("Tubos de refuerzo"))[1]), lR = res.piezas.find(p => p.id.startsWith("refPiso_")).dim[0];
+    check(agR[0] === 40 && agR[agR.length - 1] === lR - 40 && agR.every((x, i) => !i || x - agR[i - 1] <= 250), `${etiq}: agujeros del refuerzo ${agR}`);
+    const nRefs = res.piezas.filter(p => /^ref(Piso|Rep)_/.test(p.id)).length, nAng = res.piezas.filter(p => /^ang(Piso|Rep)_/.test(p.id)).length;
+    const n4 = nRefs * agR.length + nAng * 5 + res.piezas.filter(p => /^horquilla_/.test(p.id)).length * 2 + res.piezas.filter(p => /^cazoleta/.test(p.id)).length * 4 + res.piezas.filter(p => /^frenteCajon_/.test(p.id)).length * 12;
+    check(res.compras.ferreteria.find(x => x.clave === "fer_tornillo4x16").cantidad === n4, `${etiq}: tornillos 4×16 comprados contra agujeros (${n4})`);
+    const ba = res.piezas.find(p => p.id === "barra_1"), hq = res.piezas.find(p => p.id === "horquilla_1_1"), as = res.piezas.find(p => p.id === "horquillaAsiento_1_1"), ar = res.piezas.find(p => p.id === "angRep_1_1_1");
+    const [, uMin, uMax, uPared] = /de ([\d,]+) a (\d+) mm por dentro y paredes de (\d+)/.exec(mk("Horquillas")).map(x => +String(x).replace(",", "."));
+    check(uMin > ba.dim[1] && uMax + 6 < hq.dim[1] && ba.pos[2] + ba.dim[2] + uPared <= ar.pos[2], `${etiq}: la barra entra desde arriba en la U`);
+    check(as.pos[2] + as.dim[2] + uPared < hq.pos[2] + hq.dim[2] - 10 - 4, `${etiq}: la U no tapa los tornillos de la horquilla`);
     const refT = res.marcas.find(m => m.pieza.startsWith("Tubos de refuerzo")).texto;
     check(/10 mm en la cara de abajo/.test(refT) && /5 mm en la de arriba/.test(refT), `${etiq}: agujeros del tubo de refuerzo`);
     const todoTxt = JSON.stringify([res.pasos, res.compras, res.marcas]);
