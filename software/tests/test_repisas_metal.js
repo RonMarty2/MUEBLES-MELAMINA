@@ -17,13 +17,28 @@ const LIMITE_TACO = 12.5, ALTURA_TACO_PRUEBA = [80, 300, 640];
 // Valores a mano: centro del poste, postes por ancho, y el peso que da el diseño al poste más cargado (kg)
 const CASOS = {
   1200: { postes: [100, 600, 1100], brazos: 9, pared: 15, tornillosTabla: 9, taponesPoste: 6, taponesBrazo: 9, carga: 45, canto: 8.7 },
-  900:  { postes: [170, 730],       brazos: 6, pared: 10, tornillosTabla: 6, taponesPoste: 4, taponesBrazo: 6, carga: 44, canto: 6.9 },
+  900:  { postes: [100, 450, 800], brazos: 9, pared: 15, tornillosTabla: 9, taponesPoste: 6, taponesBrazo: 9, carga: 34, canto: 6.9 },
   600:  { postes: [120, 480],       brazos: 6, pared: 10, tornillosTabla: 6, taponesPoste: 4, taponesBrazo: 6, carga: 43, canto: 5.1 },
 };
 
 const fallas = [];
 let comprobaciones = 0;
 const chequea = (cond, texto) => { comprobaciones++; if (!cond) fallas.push(texto); };
+
+// ---------- peso solo entre dos postes (lo encontró PADRE el 27-12) ----------
+{
+  const hunde = (kg, L) => 5 * (kg / L + 0.00306) * 9.81 * L ** 4 / (384 * 1600 * 121500) * 3.25;
+  chequea(hunde(25 / 900 * 560, 560) > 560 / 150, "la prueba no detecta los 2 postes a 56 cm de antes");
+  for (const ancho of [1200, 900, 600]) {
+    const d = require("../app/repisas_metal.js").despiece({ ancho, fondo: 295, alto: 710 });
+    const c = CASOS[ancho].postes, L = Math.max(...c.slice(1).map((x, i) => x - c[i]));
+    const kg = +/entre dos postes, no más de (\d+) kg/.exec(d.cargaTexto)[1];
+    chequea(hunde(kg, L) <= L / 150, `${ancho}: ${kg} kg entre postes se hunden ${hunde(kg, L).toFixed(2)} mm`);
+    chequea(hunde(25 / ancho * L, L) <= L / 150, `${ancho}: la misma carga por metro, solo entre postes, no pasa`);
+    chequea(d.pasos.some(p => p.hacer.join(" ").includes(`no más de ${kg} kg`)), `${ancho}: el paso no avisa del tramo`);
+    chequea(d.cuentas.some(x => x.que.includes("solo entre dos postes") && Math.abs(x.valor - hunde(kg, L)) < 0.02), `${ancho}: falta la cuenta del tramo`);
+  }
+}
 
 // ---------- geometría ----------
 const caja = p => ({ id: p.id, x0: p.pos[0], x1: p.pos[0] + p.dim[0], y0: p.pos[1], y1: p.pos[1] + p.dim[1], z0: p.pos[2], z1: p.pos[2] + p.dim[2] });

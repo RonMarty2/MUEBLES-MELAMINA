@@ -4,7 +4,7 @@ const PlanoPantalla = (() => {
   const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
   const ANCHOS_REPISAS = [1200, 900, 600];
   const FECHA_HOJA = "27-12-2026";
-  const VERSION_HOJA = 1;
+  const VERSION_HOJA = { ropero: 1, repisas: 2 };   // repisas 2: la de 90 cm lleva 3 postes
 
   function obtenerRoperoMod() {
     return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
@@ -132,7 +132,7 @@ const PlanoPantalla = (() => {
     const modNombre = info.tipo === "ropero"
       ? `del ropero de ${cmTexto(info.ancho)} × ${cmTexto(info.fondo)} × ${cmTexto(info.alto)} cm`
       : `de las repisas de ${cmTexto(info.ancho)} × ${cmTexto(info.fondo)} × ${cmTexto(info.alto)} cm`;
-    const encabezado = `Hoja del ${FECHA_HOJA}, versión ${VERSION_HOJA}, ${modNombre}`;
+    const encabezado = `Hoja del ${FECHA_HOJA}, versión ${VERSION_HOJA[info.tipo] || 1}, ${modNombre}`;
 
     const compras = (despiece && despiece.compras) || {};
     const mapItems = (lista, prefijo) =>

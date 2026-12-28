@@ -322,11 +322,17 @@ const RoperoMetal = (() => {
       cu(`Módulo ${mNum} (${M} mm): flecha de la repisa con los años`, flechaRep, L_est / 150, "mm");
 
       const qPiso = ((40 + kgPisoTabla + kgTuboRef) * G) / L_est;
+      // Tornillos 4×16 (13 mm dentro de la melamina). Corte: Eurocódigo 5, placa fina, carga larga.
+      // Tirón: 500 N por tornillo es SUPUESTO y prudente; lo confirma la prueba con retazo.
+      const CORTE = 153, TIRON = 115;   // N permitidos, ya con márgenes
+      const uso4x16 = (kg, tornillos, sale, brazo, tiran) => { const n = kg * G; return 100 * Math.hypot(n / tornillos / CORTE, n * sale / brazo / tiran / TIRON); };
+      cu(`Módulo ${mNum} (${M} mm): tornillos 4 × 16 del ángulo que lleva el piso de la ropa`, uso4x16((40 + kgPisoTabla + kgTuboRef) / 2, 3, ANGULO / 2, ANGULO / 2, 3), 100, "%");
       const flechaPiso = (5 * qPiso * L_est ** 4) / (384 * (EI_piso + EI_tubo));
       cu(`Módulo ${mNum} (${M} mm): flecha del piso de la ropa con 40 kg y años`, flechaPiso, L_est / 150, "mm");
 
       if (modInfo.tipo === "A") {
         const L_bar = M - 124;
+        cu(`Módulo ${mNum} (${M} mm): tornillos 4 × 16 de cada horquilla`, uso4x16((25 + KG_M["20×20×1,6"]) * L_bar / 1000 / 2, 2, 13, 40, 1), 100, "%");
         const qBar = ((25 + KG_M["20×20×1,6"]) * G) / 1000;
         const flechaBar = (5 * qBar * L_bar ** 4) / (384 * EI_tubo);
         const momentoBar = (qBar * L_bar ** 2) / 8;
@@ -356,6 +362,7 @@ const RoperoMetal = (() => {
       totalHuecos35 = 12;
     }
 
+    cu("Cada ángulo a la pared, si alguien tira de un módulo con 20 kg desde arriba", 10, 12.5, "kg");
     cu("Tornillo de 4 × 16 mm en ángulo (entra en melamina de 18 mm)", 16 - E_ANGULO, ESPESOR, "mm");
     cu("Tornillo de 4 × 30 mm en frente de cajón (entra en doble tabla de 36 mm)", 30, ESPESOR * 2, "mm");
 
@@ -668,6 +675,7 @@ const RoperoMetal = (() => {
       "De qué es tu pared, si tiene zócalo y medidas reales de techo, puerta y pasillo.",
       "Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.",
       "Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).",
+      "Prueba con retazo: atornilla un ángulo con sus 3 tornillos de 4 × 16 mm y cuélgale 50 kg, el doble de lo que llevará.",
       "Visto bueno de un soldador y revisión independiente antes de fabricar."
     );
 

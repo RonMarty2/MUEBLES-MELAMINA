@@ -1021,11 +1021,17 @@ const RoperoMetal = (() => {
       cu(`Módulo ${mNum} (${M} mm): flecha de la repisa con los años`, flechaRep, L_est / 150, "mm");
 
       const qPiso = ((40 + kgPisoTabla + kgTuboRef) * G) / L_est;
+      // Tornillos 4×16 (13 mm dentro de la melamina). Corte: Eurocódigo 5, placa fina, carga larga.
+      // Tirón: 500 N por tornillo es SUPUESTO y prudente; lo confirma la prueba con retazo.
+      const CORTE = 153, TIRON = 115;   // N permitidos, ya con márgenes
+      const uso4x16 = (kg, tornillos, sale, brazo, tiran) => { const n = kg * G; return 100 * Math.hypot(n / tornillos / CORTE, n * sale / brazo / tiran / TIRON); };
+      cu(`Módulo ${mNum} (${M} mm): tornillos 4 × 16 del ángulo que lleva el piso de la ropa`, uso4x16((40 + kgPisoTabla + kgTuboRef) / 2, 3, ANGULO / 2, ANGULO / 2, 3), 100, "%");
       const flechaPiso = (5 * qPiso * L_est ** 4) / (384 * (EI_piso + EI_tubo));
       cu(`Módulo ${mNum} (${M} mm): flecha del piso de la ropa con 40 kg y años`, flechaPiso, L_est / 150, "mm");
 
       if (modInfo.tipo === "A") {
         const L_bar = M - 124;
+        cu(`Módulo ${mNum} (${M} mm): tornillos 4 × 16 de cada horquilla`, uso4x16((25 + KG_M["20×20×1,6"]) * L_bar / 1000 / 2, 2, 13, 40, 1), 100, "%");
         const qBar = ((25 + KG_M["20×20×1,6"]) * G) / 1000;
         const flechaBar = (5 * qBar * L_bar ** 4) / (384 * EI_tubo);
         const momentoBar = (qBar * L_bar ** 2) / 8;
@@ -1055,6 +1061,7 @@ const RoperoMetal = (() => {
       totalHuecos35 = 12;
     }
 
+    cu("Cada ángulo a la pared, si alguien tira de un módulo con 20 kg desde arriba", 10, 12.5, "kg");
     cu("Tornillo de 4 × 16 mm en ángulo (entra en melamina de 18 mm)", 16 - E_ANGULO, ESPESOR, "mm");
     cu("Tornillo de 4 × 30 mm en frente de cajón (entra en doble tabla de 36 mm)", 30, ESPESOR * 2, "mm");
 
@@ -1367,6 +1374,7 @@ const RoperoMetal = (() => {
       "De qué es tu pared, si tiene zócalo y medidas reales de techo, puerta y pasillo.",
       "Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.",
       "Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).",
+      "Prueba con retazo: atornilla un ángulo con sus 3 tornillos de 4 × 16 mm y cuélgale 50 kg, el doble de lo que llevará.",
       "Visto bueno de un soldador y revisión independiente antes de fabricar."
     );
 
@@ -1413,10 +1421,15 @@ const RepisasMetal = (() => {
   const TORNILLO_TABLA = 16, PUNTA_EXTENSION = 60;
   const HERRAMIENTA_DEBAJO = 250;               // supuesto: taladro con punta, sin medir
   const REPUESTO = 2;
-  const POSTES = { 1200: [100, 600, 1100], 900: [170, 730], 600: [120, 480] };
+  const POSTES = { 1200: [100, 600, 1100], 900: [100, 450, 800], 600: [120, 480] };
 
   const red = (v, n = 1) => Math.round(v * 10 ** n) / 10 ** n;
   const cm = mm => String(red(mm / 10, 1)).replace(".", ",");
+
+  // Peso puesto solo entre dos postes, sin contar la ayuda del resto de la tabla (caso más duro).
+  const TRAMO = { 1200: 10, 900: 20, 600: 20 };   // kg que se permiten entre dos postes vecinos
+  const hundeTramo = (kg, luz) => 5 * (kg / luz + PROF_TABLA * ESPESOR * DENS_TABLA / 1e9) * G * luz ** 4 /
+    (384 * E_TABLA * PROF_TABLA * ESPESOR ** 3 / 12) * ANOS;
 
   // Viga de la tabla: carga pareja w (kg/mm), apoyada en los postes, con puntas voladas.
   function viga(largo, apoyos, w) {
@@ -1587,6 +1600,7 @@ const RepisasMetal = (() => {
       cu("Taco de arriba: las dos fuerzas juntas", Math.hypot(afuera, abajo), PERMITIDO_TACO, "kg"),
       cu("Tabla: cuánto se hunde al cargarla", v.flecha, luz / 150, "mm"),
       cu("Tabla: cuánto se hunde con los años", v.flecha * ANOS, luz / 150, "mm"),
+      cu(`Tabla: cuánto se hunde con los años si pones ${TRAMO[ancho]} kg solo entre dos postes,`, hundeTramo(TRAMO[ancho], luz), luz / 150, "mm"),
       cu("Brazo: fuerza en la soldadura con el poste", momento / 1000, UNION_PERMITIDA, "N·m"),
       cu("Brazo: esfuerzo del tubo", momento / moduloBrazo, ACERO_PERMITIDO, "MPa"),
       cu("Tornillo de la tabla: cuánto entra (que no asome)", TORNILLO_TABLA - E_OREJA, ESPESOR, "mm"),
@@ -1644,14 +1658,14 @@ const RepisasMetal = (() => {
         "El canto ya viene puesto. Comprueba cada tabla con el nivel.",
       ], "Las tres tablas quedan a nivel y sin juego.", "No uses un tornillo más largo en la tabla: la puede atravesar."),
       paso("Fijar a la pared: cargar de a poco", [
-        `Pon como máximo ${CARGA_TABLA} kg en cada tabla.`,
+        `Pon como máximo ${CARGA_TABLA} kg en cada tabla, repartidos: entre dos postes, no más de ${TRAMO[ancho]} kg.`,
         "A la semana mira que los postes sigan pegados a la pared y reaprieta con el destornillador.",
       ], "Nada se separó de la pared.", "No sirven para apoyarse, colgarse ni subirse."),
     ];
 
     const pesoKg = red(nPostes * (kgPoste + Z_BRAZOS.length * kgBrazo) + 3 * kgTabla, 1);
     const cargaTexto = `Máximo ${CARGA_TABLA} kg en cada tabla (${CARGA_TABLA * 3} kg las tres), sin contar la tabla. ` +
-      (ancho === 600 ? "En libros: la fila entera." : "En libros son unos 80 cm de fila, no toda la tabla.");
+      `Repártelos: entre dos postes, no más de ${TRAMO[ancho]} kg.`;
     const avisos = [
       "Todavía no comprar: primero mira de qué es tu pared, prueba un taco y que el soldador pruebe un brazo. Nada de esto está probado.",
       "Solo van en pared de ladrillo (hueco o macizo) u hormigón. No van en panel de yeso ni en adobe.",
@@ -1682,7 +1696,7 @@ const PlanoPantalla = (() => {
   const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
   const ANCHOS_REPISAS = [1200, 900, 600];
   const FECHA_HOJA = "27-12-2026";
-  const VERSION_HOJA = 1;
+  const VERSION_HOJA = { ropero: 1, repisas: 2 };   // repisas 2: la de 90 cm lleva 3 postes
 
   function obtenerRoperoMod() {
     return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
@@ -1810,7 +1824,7 @@ const PlanoPantalla = (() => {
     const modNombre = info.tipo === "ropero"
       ? `del ropero de ${cmTexto(info.ancho)} × ${cmTexto(info.fondo)} × ${cmTexto(info.alto)} cm`
       : `de las repisas de ${cmTexto(info.ancho)} × ${cmTexto(info.fondo)} × ${cmTexto(info.alto)} cm`;
-    const encabezado = `Hoja del ${FECHA_HOJA}, versión ${VERSION_HOJA}, ${modNombre}`;
+    const encabezado = `Hoja del ${FECHA_HOJA}, versión ${VERSION_HOJA[info.tipo] || 1}, ${modNombre}`;
 
     const compras = (despiece && despiece.compras) || {};
     const mapItems = (lista, prefijo) =>

@@ -21,10 +21,15 @@ const RepisasMetal = (() => {
   const TORNILLO_TABLA = 16, PUNTA_EXTENSION = 60;
   const HERRAMIENTA_DEBAJO = 250;               // supuesto: taladro con punta, sin medir
   const REPUESTO = 2;
-  const POSTES = { 1200: [100, 600, 1100], 900: [170, 730], 600: [120, 480] };
+  const POSTES = { 1200: [100, 600, 1100], 900: [100, 450, 800], 600: [120, 480] };
 
   const red = (v, n = 1) => Math.round(v * 10 ** n) / 10 ** n;
   const cm = mm => String(red(mm / 10, 1)).replace(".", ",");
+
+  // Peso puesto solo entre dos postes, sin contar la ayuda del resto de la tabla (caso más duro).
+  const TRAMO = { 1200: 10, 900: 20, 600: 20 };   // kg que se permiten entre dos postes vecinos
+  const hundeTramo = (kg, luz) => 5 * (kg / luz + PROF_TABLA * ESPESOR * DENS_TABLA / 1e9) * G * luz ** 4 /
+    (384 * E_TABLA * PROF_TABLA * ESPESOR ** 3 / 12) * ANOS;
 
   // Viga de la tabla: carga pareja w (kg/mm), apoyada en los postes, con puntas voladas.
   function viga(largo, apoyos, w) {
@@ -195,6 +200,7 @@ const RepisasMetal = (() => {
       cu("Taco de arriba: las dos fuerzas juntas", Math.hypot(afuera, abajo), PERMITIDO_TACO, "kg"),
       cu("Tabla: cuánto se hunde al cargarla", v.flecha, luz / 150, "mm"),
       cu("Tabla: cuánto se hunde con los años", v.flecha * ANOS, luz / 150, "mm"),
+      cu(`Tabla: cuánto se hunde con los años si pones ${TRAMO[ancho]} kg solo entre dos postes,`, hundeTramo(TRAMO[ancho], luz), luz / 150, "mm"),
       cu("Brazo: fuerza en la soldadura con el poste", momento / 1000, UNION_PERMITIDA, "N·m"),
       cu("Brazo: esfuerzo del tubo", momento / moduloBrazo, ACERO_PERMITIDO, "MPa"),
       cu("Tornillo de la tabla: cuánto entra (que no asome)", TORNILLO_TABLA - E_OREJA, ESPESOR, "mm"),
@@ -252,14 +258,14 @@ const RepisasMetal = (() => {
         "El canto ya viene puesto. Comprueba cada tabla con el nivel.",
       ], "Las tres tablas quedan a nivel y sin juego.", "No uses un tornillo más largo en la tabla: la puede atravesar."),
       paso("Fijar a la pared: cargar de a poco", [
-        `Pon como máximo ${CARGA_TABLA} kg en cada tabla.`,
+        `Pon como máximo ${CARGA_TABLA} kg en cada tabla, repartidos: entre dos postes, no más de ${TRAMO[ancho]} kg.`,
         "A la semana mira que los postes sigan pegados a la pared y reaprieta con el destornillador.",
       ], "Nada se separó de la pared.", "No sirven para apoyarse, colgarse ni subirse."),
     ];
 
     const pesoKg = red(nPostes * (kgPoste + Z_BRAZOS.length * kgBrazo) + 3 * kgTabla, 1);
     const cargaTexto = `Máximo ${CARGA_TABLA} kg en cada tabla (${CARGA_TABLA * 3} kg las tres), sin contar la tabla. ` +
-      (ancho === 600 ? "En libros: la fila entera." : "En libros son unos 80 cm de fila, no toda la tabla.");
+      `Repártelos: entre dos postes, no más de ${TRAMO[ancho]} kg.`;
     const avisos = [
       "Todavía no comprar: primero mira de qué es tu pared, prueba un taco y que el soldador pruebe un brazo. Nada de esto está probado.",
       "Solo van en pared de ladrillo (hueco o macizo) u hormigón. No van en panel de yeso ni en adobe.",
