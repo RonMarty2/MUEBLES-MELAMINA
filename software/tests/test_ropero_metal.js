@@ -227,6 +227,9 @@ for (const ancho of ANCHOS) {
     // lo que encontró el revisor aparte del 27-12
     const orden = n => res.pasos.findIndex(p => p.titulo.startsWith(n));
     check(orden("Arrimar") > orden("Atornillar la tapa") && orden("Arrimar") < orden("Colocar y atornillar los costados"), `${etiq}: se ancla antes de los costados y el techo`);
+    const cas = res.compras.soldador.find(c => c.clave === "sol_casquillo"), nPer = res.piezas.filter(p => p.id.startsWith("perno_")).length;
+    check(cas ? cas.cantidad === nPer * 2 : nPer === 0, `${etiq}: casquillos (${cas && cas.cantidad}) para ${nPer} pernos`);
+    check(nPer === 0 || /casquillo/.test(JSON.stringify(res.marcas)), `${etiq}: las marcas no nombran el casquillo`);
     const refT = res.marcas.find(m => m.pieza.startsWith("Tubos de refuerzo")).texto;
     check(/10 mm en la cara de abajo/.test(refT) && /5 mm en la de arriba/.test(refT), `${etiq}: agujeros del tubo de refuerzo`);
     const todoTxt = JSON.stringify([res.pasos, res.compras, res.marcas]);

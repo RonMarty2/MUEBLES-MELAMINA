@@ -4,7 +4,7 @@ const PlanoPantalla = (() => {
   const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
   const ANCHOS_REPISAS = [1200, 900, 600];
   const FECHA_HOJA = "27-12-2026";
-  const VERSION_HOJA = { ropero: 1, repisas: 2 };   // repisas 2: la de 90 cm lleva 3 postes
+  const VERSION_HOJA = { ropero: 2, repisas: 2 };   // ropero 2: casquillos de los pernos; repisas 2: la de 90 cm lleva 3 postes
 
   function obtenerRoperoMod() {
     return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
