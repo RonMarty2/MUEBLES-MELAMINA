@@ -30,3 +30,4 @@ Nada de esto lo aprobó un soldador real. Cargas del módulo de 120 cm, el peor.
 - **Tirador:** la cabeza del M4 sobresale detrás del frente y no dejaba apoyar la caja. Se le hace lugar con agujeros de 12. Se marca con la pieza en la mano.
 - **Ajuste de la bisagra** (un tornillo mueve de lado, el otro acerca o aleja): práctica común, sin fuente abierta. Manda la hoja de la que se compre.
 - **Enganche de la bisagra en su base** (de clic o de tornillo): práctica común, sin fuente abierta. Manda la hoja de la que se compre.
+- **Agujeros del tirador (01-01-2027):** se miden en el comprado, de centro a centro. En las fichas vistas, los de «160» tienen 160 mm entre agujeros y un largo total de 168 a 210: Hettich Pomezia 168, Aosta 176, Ogulin 184 (shop.hettich.com); Leroy Merlin 18697294, 174; Obramat 25067707, 210. Por eso el largo total no sirve para marcar. El dibujo usa 160 como largo de la pieza: es solo una figura.

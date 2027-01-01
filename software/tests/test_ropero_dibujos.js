@@ -504,3 +504,23 @@ console.log(`OK: ${ANCHOS.length * ALTOS.length} combinaciones, ${totalDibujos} 
   }
   console.log("OK lados del espejo");
 }
+
+// 01-01 (Carmen): cuántas puertas y repisas, desde dónde se mira el espejo, y alturas que sirven aunque se alarguen las patas
+{
+  const R = require("../app/ropero_metal.js"), B = require("../app/ropero_dibujos.js"), ok = require("assert");
+  for (const ancho of [2400, 1800, 900]) {
+    const d = R.despiece({ ancho, fondo: 600, alto: 2100 }), dib = t => B.paso(d, d.pasos.findIndex(p => p.titulo.startsWith(t)));
+    const n = r => d.piezas.filter(p => r.test(p.id)).length, co = d.piezas.find(p => p.id === "costado_1_1");
+    ok(dib("Colgar y ajustar").some(x => x.titulo.includes(`${n(/^puerta_/)} en total`)), `${ancho}: cuántas puertas`);
+    const tr = dib("Colocar las repisas")[0].titulo.replace(/módulo \d/g, "").match(/\d+/g).map(Number);
+    ok.strictEqual(tr.reduce((s, v) => s + v, 0), n(/^repisa_/), `${ancho}: cuántas repisas`);
+    const al = dib("Colocar y atornillar").find(x => /^Alturas/.test(x.titulo)).svg, tabla = /(\d+(?:, \d+)*) y (\d+) mm/.exec(al.split("Alargaste")[1]);
+    const dePiso = [...new Set([...al.matchAll(/>(\d+) mm</g)].map(m => +m[1]))].sort((a, b) => a - b);
+    ok.deepStrictEqual([...tabla[1].split(", "), tabla[2]].map(v => +v + co.pos[2]), dePiso, `${ancho}: alturas desde la tabla y desde el piso`);
+    ok(/a tu izquierda/.test(dib("Preparar los costados").find(x => /espejo/.test(x.titulo)).svg));
+    // la puerta vista por dentro con las bisagras a la izquierda es la derecha
+    const pd = d.piezas.find(p => p.id === "puerta_1_2"), cz = d.piezas.filter(p => /^cazoleta/.test(p.id) && p.pos[0] >= pd.pos[0] && p.pos[0] < pd.pos[0] + pd.dim[0]);
+    ok(cz.length >= 3 && cz.every(p => p.pos[0] > pd.pos[0] + pd.dim[0] / 2), `${ancho}: bisagras de la puerta derecha`);
+  }
+  console.log("OK cantidades, espejo y alturas desde la tabla");
+}

@@ -344,3 +344,19 @@ if (fallas.length > 0) {
   process.exit(1);
 }
 console.log(`OK (${comprobaciones} comprobaciones)`);
+
+// 01-01-2027 (Carmen y Darío): cada paso nombra sus piezas, con la cantidad del diseño, y no pide lo que ya está puesto
+{
+  const R = require("../app/ropero_metal.js"), ok = require("assert");
+  for (const ancho of [900, 1200, 1800, 2400]) {
+    const d = R.despiece({ ancho, fondo: 600, alto: 2100 }), n = re => d.piezas.filter(p => re.test(p.id)).length, de = t => d.pasos.find(p => p.titulo.startsWith(t));
+    for (const [t, re] of [["Preparar los costados", /^costado_/], ["Atornillar la tapa", /^tapaTrasera_/], ["Arrimar", /^anguloParedH_/], ["Colocar y atornillar los costados", /^costado_/], ["Colocar el techo", /^techo_/], ["Armar el piso", /^pisoRopa_/], ["Colocar la barra", /^barra_/], ["Colocar las repisas", /^repisa_/], ["Armar las cajas", /^fondoCaja_/], ["Colgar y ajustar", /^puerta_/]]) {
+      const p = de(t); if (!p) continue;
+      ok(p.trae[0].startsWith(n(re) + " "), `${ancho} ${t}: ${p.trae[0]} y son ${n(re)}`);
+    }
+    const a = de("Arrimar"); ok(!a.usa.includes("fer_pata") && /patas/.test(a.puesto), `${ancho}: pide patas ya puestas`); ok(de("Entrar y parar").usa.includes("fer_pata"));
+    ok(d.pasos.every(p => Array.isArray(p.trae) && !/undefined|NaN|^ /.test(p.trae.join("|") + p.puesto)));
+    for (const t of ["Colocar cajones", "Colgar y ajustar"]) ok(/centro a centro/.test(de(t).hacer.join(" ")), `${ancho} ${t}: agujeros del tirador`);
+  }
+  console.log("OK piezas de cada paso");
+}

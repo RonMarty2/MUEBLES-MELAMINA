@@ -1,0 +1,259 @@
+17:48:44 dota=no cpu=52% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=1 quien=utf8
+CAMPOS ['Ancho (paredes A y C) en centímetros', 'Largo (paredes B y D) en centímetros', 'Alto hasta el techo en centímetros', 'Pared', 'Distancia desde la esquina en centímetros', 'Ancho de la puerta en centímetros', 'Abre hacia', 'Gira desde', 'Pared', 'Distancia desde la esquina en centímetros', 'Ancho en centímetros', 'Altura desde el piso en centímetros', 'Alto en centímetros', 'Pared', 'Distancia desde la esquina en centímetros', 'Pared', 'Distancia desde la esquina en centímetros', 'Pared', 'Distancia desde la esquina en centímetros']
+PANEL
+ Tu cuarto
+
+Este es un cuarto de ejemplo. Cambia las medidas por las tuyas.
+
+Medidas del cuarto
+Ancho (paredes A y C)
+−
+cm
++
+Largo (paredes B y D)
+−
+cm
++
+Alto hasta el techo
+−
+cm
++
+Puerta
+Pared
+Pared A
+Pared B
+Pared C
+Pared D
+Distancia desde la esquina
+−
+cm
++
+Ancho de la puerta
+−
+cm
++
+Abre hacia
+Adentro
+Afuera
+Gira desde
+El inicio
+El otro lado
+Ventana
+Ventana
+Quitar ventana
+Pared
+Pared A
+Pared B
+Pared C
+Pared D
+Distancia desde la esquina
+−
+cm
++
+Ancho
+−
+cm
++
+Altura desde el piso
+−
+cm
++
+Alto
+−
+cm
++
+Enchufes (hasta 4)
+Enchufe 1
+Quitar
+Pared
+Pared A
+Pared B
+Pared C
+Pared D
+Distancia desde la esquina
+−
+cm
++
+Enchufe 2
+Quitar
+Pared
+Pared A
+Pared B
+Pared C
+Pared D
+Distancia desde la esquina
+−
+cm
++
+Agregar
+Tu escritorio
+Pared
+Pared A
+Pared B
+Pared C
+Pared D
+Distancia desde la esquina
+−
+cm
++
+17:48:55 dota=no cpu=48% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=11 quien=utf8
+
+CUARTO 260x280
+ Tu cuarto
+Medidas del cuarto
+Ancho (paredes A y C)
+−
+cm
++
+Largo (paredes B y D)
+−
+cm
++
+Alto hasta el techo
+−
+cm
++
+Puerta
+Pared
+Pared A
+Pared B
+Pared C
+Pared D
+Distancia desde la esquina
+−
+cm
++
+Ancho de la puerta
+−
+cm
++
+Abre hacia
+Adentro
+Afuera
+Gira desde
+El inicio
+El otro lado
+Ventana
+Ventana
+Quitar ventana
+Pared
+Pared A
+Pared B
+Pared C
+Pared D
+Distancia desde la esquina
+−
+cm
++
+Ancho
+−
+cm
++
+Altura desde el piso
+−
+cm
++
+Alto
+−
+cm
++
+Enchufes (hasta 4)
+Enchufe 1
+Quitar
+Pared
+Pared A
+Pared B
+Pared C
+
+ME INTERESA
+ Me interesa
+Ropero — Grande
+240 × 60 × 210 cm
+
+Marco de acero soldado; costados, puertas y cajones de melamina
+
+Ya no entra en tu cuarto con las medidas actuales. Estorba la puerta al abrir o entrar. No queda espacio libre delante para usarlo. No queda un paso libre de al menos 60 cm desde la puerta.
+
+Fabricar
+
+Todavía no se puede: falta diseñar y comprobar su marco de acero.
+
+PROPUESTAS
+ Propuestas
+
+Es un dibujo para elegir. Todavía no comprar.
+
+Escritorio
+Ropero
+Repisas
+Grande
+180 × 60 × 210 cm
+
+Mide 180 × 60 cm. Cabe en la pared D y queda paso cómodo para caminar.
+
+Marco de acero soldado; costados, puertas y cajones de melamina
+
+✓Entra en tu cuarto
+✓La puerta de tu cuarto abre bien
+✓Sus puertas y cajones abren
+✓Queda paso para caminar
+Me interesa
+No me interesa
+Mediano
+150 × 60 × 210 cm
+
+Mide 150 × 60 cm. Cabe en la pared D y queda paso cómodo para caminar.
+
+Marco de acero soldado; costados, puertas y cajones de melamina
+
+✓Entra en tu cuarto
+✓La puerta de tu cuarto abre bien
+✓Sus puertas y cajones abren
+✓Queda paso para caminar
+Me interesa
+No me interesa
+Para lo justo
+120 
+
+ANCHO 5
+ Tu cuarto
+
+El ancho del cuarto debe estar entre 150 y 1000 cm.
+
+La puerta se sale de su pared.
+
+Una ventana se sale de su pared.
+
+Un enchufe queda fuera de su pared.
+
+Medidas del cuarto
+Ancho (paredes A y C)
+−
+cm
++
+Largo (paredes B y D)
+−
+cm
++
+Alto hasta el techo
+−
+cm
++
+Puerta
+Pared
+Pared A
+Pared B
+Pared C
+Pared D
+Distancia desde la esquina
+−
+cm
++
+Ancho de la puerta
+−
+cm
++
+Abre hacia
+Adentro
+Afuer
+errores []

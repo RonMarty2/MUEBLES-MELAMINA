@@ -1,0 +1,55 @@
+17:46:18 dota=no cpu=54% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=1 quien=utf8
+360 1cuarto []
+17:46:33 dota=no cpu=98% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=11 quien=utf8
+360 2escritorio []
+360 3ropero []
+interés: itulo":"Grande","porque":"Mide 240 × 60 cm. Cabe en la pared C y queda paso cómodo para caminar.","estructura":"Marco de acero soldado; costados, puertas y cajones de melamina","revision":{"entra":true,"problemas":[],"avisos":[]}}}},"esEjemplo":true}
+17:46:44 dota=no cpu=100% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=10 quien=utf8
+360 5interesa []
+
+errores []
+1024 1cuarto []
+17:46:54 dota=no cpu=42% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=9 quien=utf8
+1024 2escritorio []
+1024 3ropero []
+interés: itulo":"Grande","porque":"Mide 240 × 60 cm. Cabe en la pared C y queda paso cómodo para caminar.","estructura":"Marco de acero soldado; costados, puertas y cajones de melamina","revision":{"entra":true,"problemas":[],"avisos":[]}}}},"esEjemplo":true}
+1024 5interesa []
+
+errores []
+1280 1cuarto []
+1280 2escritorio []
+1280 3ropero []
+interés: itulo":"Grande","porque":"Mide 240 × 60 cm. Cabe en la pared C y queda paso cómodo para caminar.","estructura":"Marco de acero soldado; costados, puertas y cajones de melamina","revision":{"entra":true,"problemas":[],"avisos":[]}}}},"esEjemplo":true}
+1280 5interesa []
+
+errores []
+1536 1cuarto []
+1536 2escritorio []
+1536 3ropero []
+interés: itulo":"Grande","porque":"Mide 240 × 60 cm. Cabe en la pared C y queda paso cómodo para caminar.","estructura":"Marco de acero soldado; costados, puertas y cajones de melamina","revision":{"entra":true,"problemas":[],"avisos":[]}}}},"esEjemplo":true}
+1536 5interesa []
+
+errores []
+Traceback (most recent call last):
+  File "C:\Users\lmigu\AppData\Local\Temp\muebles_cuarto\mirar.py", line 38, in <module>
+    b.close()
+    ~~~~~~~^^
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\sync_api\_generated.py", line 16537, in close
+    return mapping.from_maybe_impl(self._sync(self._impl_obj.close(reason=reason)))
+                                   ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_browser.py", line 245, in close
+    raise e
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_browser.py", line 242, in close
+    await self._channel.send("close", None, {"reason": reason})
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+Exception: Browser.close: Connection closed while reading from the driver

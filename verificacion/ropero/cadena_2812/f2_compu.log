@@ -1,0 +1,9 @@
+17:45:14 dota=no cpu=52% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=1 quien=utf8
+1366 1cuarto []
+17:45:24 dota=no cpu=38% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=11 quien=utf8
+1366 2escritorio []
+1366 3ropero []
+1366 4repisas []
+1366 4arriba []
+FALLA 'NoneType' object is not subscriptable
+errores []

@@ -1,0 +1,22 @@
+18:04:33 dota=no cpu=99% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=1 quien=utf8
+1366 propuestas: ['180 × 70 × 75 cm', '160 × 70 × 75 cm', '140 × 60 × 75 cm']
+18:04:47 dota=no cpu=86% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=10 quien=utf8
+  180 × 70 × 75 cm | activo: True | Verás sus planos, materiales y pasos. Todavía no comprar.
+  160 × 70 × 75 cm | activo: True | Verás sus planos, materiales y pasos. Todavía no comprar.
+  140 × 60 × 75 cm | activo: True | Verás sus planos, materiales y pasos. Todavía no comprar.
+abrió o/v3/MI_MUEBLE.html?m=1800x700
+mueble raro: []
+  ancho sobra: 0 | aviso: True
+hoja: ['Hoja del 27-12-2026, versión 1, del escritorio de 180 × 70 cm.', 'Hoja del 27-12-2026, versión 1, del escritorio de 180 × 70 cm.', 'Hoja del 27-12-2026, versión 1, del escritorio de 180 × 70 cm.']
+raro en compras: ['sin color.Pasos en la madereraPide que unan las dos capas: cola de carpintero entre', 'hasta 3 mm.Suelda cordones cortos, alternando esquinas, para que no se tuerza. Vuel']
+  ancho sobra: 0 | aviso: True
+preparar raro: []
+  ancho sobra: 0 | aviso: True
+armar raro: []
+  ancho sobra: 0 | aviso: True
+terminado raro: []
+  ancho sobra: 0 | aviso: False
+guardado: ['mi_cuarto_v1', 'mi_escritorio', 'mi_mueble_1800x700'] TESTIGO
+18:05:10 dota=no cpu=52% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=9 quien=utf8
+sin tamaño válido -> 3/MI_CUARTO.html
+errores []

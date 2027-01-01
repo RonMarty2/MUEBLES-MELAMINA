@@ -1,0 +1,684 @@
+const RoperoMetal = (() => {
+  "use strict";
+
+  const FONDO = 600;
+  const ALTO_MIN = 1800, ALTO_MAX = 2100;
+  const TUBO_MARCO = 40;
+  const TUBO_FINO = 20, PARED_FINO = 1.6;
+  const ANGULO = 20, E_ANGULO = 3;
+  const PLANCHA = 3;
+  const ESPESOR = 18, TAPA_TRASERA = 3;
+  const PATA_REG = 15, PATA_TAPA = 3, ALTO_PATA = PATA_REG + PATA_TAPA;
+  const LUZ_PUERTA = 2, MARCO_Y = 577;
+  const BARRA_LARGO = 6000, SIERRA = 3;
+  const PLACA_LARGO = 2600, PLACA_ANCHO = 1830;
+
+  const KG_M = { "40×40×2": 2.39, "20×20×1,6": 0.92, "ángulo 20×20×3": 0.88 };
+  const DENS_MELAMINA = 680, DENS_FIBRO = 800;
+  const E_MELAMINA = 1600, ANOS = 3.25, E_ACERO = 200000, G = 9.81;
+  const ACERO_LIM = 115;
+
+  const MODULOS_POR_ANCHO = {
+    2400: [{ M: 1200, tipo: "A", x0: 0 }, { M: 1200, tipo: "B", x0: 1200 }],
+    1800: [{ M: 900, tipo: "A", x0: 0 }, { M: 900, tipo: "B", x0: 900 }],
+    1500: [{ M: 750, tipo: "A", x0: 0 }, { M: 750, tipo: "B", x0: 750 }],
+    1200: [{ M: 1200, tipo: "A", x0: 0 }],
+    900: [{ M: 900, tipo: "A", x0: 0 }],
+    800: [{ M: 800, tipo: "A", x0: 0 }],
+  };
+
+  const red = (v, n = 1) => Math.round(v * 10 ** n) / 10 ** n;
+  const cm = mm => String(red(mm / 10, 1)).replace(".", ",");
+
+  function altoMaximo(techo) {
+    const t = techo - 30;
+    if (t <= FONDO) return ALTO_MIN;
+    const h = Math.floor(Math.sqrt(t * t - FONDO * FONDO) / 10) * 10;
+    return Math.max(ALTO_MIN, Math.min(ALTO_MAX, h));
+  }
+
+  function barrasDe(largos) {
+    const libres = [];
+    for (const l of [...largos].sort((a, b) => b - a)) {
+      const i = libres.findIndex(s => l + SIERRA <= s);
+      if (i >= 0) libres[i] -= l + SIERRA;
+      else libres.push(BARRA_LARGO - l - SIERRA);
+    }
+    return libres;
+  }
+
+  function despiece(medidas) {
+    const { ancho, fondo = FONDO, alto = ALTO_MAX } = medidas || {};
+    const mods = MODULOS_POR_ANCHO[ancho];
+    if (!mods) throw new Error("El diseño solo trae roperos de 240, 180, 150, 120, 90 y 80 cm de ancho.");
+
+    const faltan = [];
+    let F = fondo;
+    if (fondo !== FONDO) {
+      faltan.push(`El diseño tiene 60 cm de fondo (600 mm). Pediste ${fondo} mm y no hay diseño para eso: se dibuja con 600.`);
+      F = FONDO;
+    }
+    let H = alto;
+    if (alto < ALTO_MIN || alto > ALTO_MAX) {
+      faltan.push(`El alto debe estar entre 180 y 210 cm (1800 a 2100 mm). Pediste ${alto} mm: se ajusta al límite.`);
+      H = Math.max(ALTO_MIN, Math.min(ALTO_MAX, alto));
+    }
+
+    const piezas = [];
+    const poner = (id, nombre, grupo, material, pos, dim, modulo) =>
+      piezas.push({ id, nombre, grupo, material, pos, dim, modulo });
+
+    const yFrente = 0;
+    const yMarco = ESPESOR + LUZ_PUERTA;
+    const yPosteTras = yMarco + MARCO_Y - TUBO_MARCO;
+    const yTapa = yMarco + MARCO_Y;
+
+    const largos40 = [];
+    const largos20 = [];
+    const largosAng = [];
+    const tablasMap = new Map();
+    const addTabla = (nombre, largo, anchoT, espesor, cantidad, cantos, para) => {
+      const key = `${nombre}|${largo}|${anchoT}|${espesor}`;
+      if (tablasMap.has(key)) tablasMap.get(key).cantidad += cantidad;
+      else tablasMap.set(key, { nombre, largo, ancho: anchoT, espesor, cantidad, cantos, para });
+    };
+
+    const nMod = mods.length;
+    let totalTornillos48x32 = 0;
+    let totalTornillos42x16 = 0;
+    let totalTornillos4x16 = 0;
+    let totalTornillos4x30 = 0;
+    let totalConfirmat = 0;
+    let totalBisagras = 0;
+    let totalCorrederas = 0;
+    let totalTiradores = 0;
+    let totalHorquillas = 0;
+    let totalAngulosPared = 0;
+    let totalTapones40 = 0;
+    let totalTapones20 = 0;
+    let totalPatas = 0;
+    let totalHuecos35 = 0;
+
+    const cuentas = [];
+    const cu = (que, valor, limite, unidad) => cuentas.push({ que, valor: red(valor, 2), limite: red(limite, 2), unidad });
+
+    const zCostado = ALTO_PATA + TUBO_MARCO; // 58
+    const sRep = (H - 884) / 3;
+    const alturasRepisasB = [red(484 + sRep, 1), red(484 + 2 * sRep, 1), H - 400];
+
+    mods.forEach((modInfo, idx) => {
+      const mNum = idx + 1;
+      const modName = `módulo ${mNum} (${modInfo.tipo}, ${modInfo.M} mm)`;
+      const M = modInfo.M;
+      const x0 = modInfo.x0;
+      const x1 = x0 + M;
+
+      const hPoste = H - ALTO_PATA;
+      const lRielLargo = M - 2 * TUBO_MARCO;
+      const lRielCorto = MARCO_Y - 2 * TUBO_MARCO;
+
+      const postesXY = [
+        ["delantero izq", x0, yMarco],
+        ["delantero der", x1 - TUBO_MARCO, yMarco],
+        ["trasero izq", x0, yPosteTras],
+        ["trasero der", x1 - TUBO_MARCO, yPosteTras],
+      ];
+      postesXY.forEach(([lbl, px, py], pIdx) => {
+        poner(`poste_${mNum}_${pIdx + 1}`, `Poste ${lbl}`, "marco", "metal", [px, py, ALTO_PATA], [TUBO_MARCO, TUBO_MARCO, hPoste], modName);
+        largos40.push(hPoste);
+        poner(`pata_${mNum}_${pIdx + 1}`, `Pata regulable (${lbl})`, "herrajes", "herraje", [px + 4, py + 4, 0], [32, 32, PATA_REG], modName);
+        poner(`tapaPata_${mNum}_${pIdx + 1}`, `Tapa de planchuela con tuerca M8 (${lbl})`, "marco", "metal", [px, py, PATA_REG], [TUBO_MARCO, TUBO_MARCO, PATA_TAPA], modName);
+        poner(`tapon40_${mNum}_${pIdx + 1}`, `Tapón 40×40 (${lbl})`, "herrajes", "herraje", [px, py, H - 3], [TUBO_MARCO, TUBO_MARCO, 3], modName);
+        totalPatas++;
+        totalTapones40++;
+      });
+
+      [
+        ["abajo frente", yMarco, ALTO_PATA],
+        ["abajo atrás", yPosteTras, ALTO_PATA],
+        ["arriba frente", yMarco, H - TUBO_MARCO],
+        ["arriba atrás", yPosteTras, H - TUBO_MARCO],
+      ].forEach(([lbl, ry, rz], rIdx) => {
+        poner(`rielLargo_${mNum}_${rIdx + 1}`, `Riel largo ${lbl}`, "marco", "metal", [x0 + TUBO_MARCO, ry, rz], [lRielLargo, TUBO_MARCO, TUBO_MARCO], modName);
+        largos40.push(lRielLargo);
+      });
+
+      [
+        ["abajo izq", x0, ALTO_PATA],
+        ["abajo der", x1 - TUBO_MARCO, ALTO_PATA],
+        ["arriba izq", x0, H - TUBO_MARCO],
+        ["arriba der", x1 - TUBO_MARCO, H - TUBO_MARCO],
+      ].forEach(([lbl, rx, rz], rIdx) => {
+        poner(`rielCorto_${mNum}_${rIdx + 1}`, `Riel corto ${lbl}`, "marco", "metal", [rx, yMarco + TUBO_MARCO, rz], [TUBO_MARCO, lRielCorto, TUBO_MARCO], modName);
+        largos40.push(lRielCorto);
+      });
+
+      [x0 + 150 - 20, x1 - 150 - 20].forEach((ax, aIdx) => {
+        poner(`anguloParedH_${mNum}_${aIdx + 1}`, `Ángulo a la pared (ala abajo ${aIdx + 1})`, "herrajes", "metal", [ax, yPosteTras, H], [40, 43, PLANCHA], modName);
+        poner(`anguloParedV_${mNum}_${aIdx + 1}`, `Ángulo a la pared (ala vertical ${aIdx + 1})`, "herrajes", "metal", [ax, F - PLANCHA, H], [40, PLANCHA, 60], modName);
+        totalAngulosPared++;
+        totalTornillos48x32 += 2;
+      });
+
+      const hCostado = H - 117;
+      poner(`costado_${mNum}_1`, "Costado izquierdo", "tablas", "melamina", [x0 + TUBO_MARCO, yMarco, zCostado], [ESPESOR, MARCO_Y, hCostado], modName);
+      poner(`costado_${mNum}_2`, "Costado derecho", "tablas", "melamina", [x1 - TUBO_MARCO - ESPESOR, yMarco, zCostado], [ESPESOR, MARCO_Y, hCostado], modName);
+      addTabla("Costado", hCostado, MARCO_Y, ESPESOR, 2, "Canto en frente (1 largo)", "costados");
+      totalTornillos48x32 += 16;
+
+      const lTecho = M - 82;
+      const zTecho = H - TUBO_MARCO - ESPESOR;
+      poner(`techo_${mNum}`, "Techo", "tablas", "melamina", [x0 + TUBO_MARCO + 1, yMarco, zTecho], [lTecho, MARCO_Y, ESPESOR], modName);
+      addTabla("Techo", lTecho, MARCO_Y, ESPESOR, 1, "Canto en frente (1 largo)", "techo");
+      totalTornillos48x32 += 6;
+
+      poner(`tapaTrasera_${mNum}`, "Tapa trasera", "tablas", "fibrofacil", [x0, yTapa, ALTO_PATA], [M, TAPA_TRASERA, hPoste], modName);
+      addTabla("Tapa trasera (fibrofácil 3 mm)", hPoste, M, TAPA_TRASERA, 1, "Sin canto", "tapa trasera");
+      const nTapa = Math.ceil(hPoste / 250) * 2 + Math.ceil(M / 250) * 2;
+      totalTornillos42x16 += nTapa;
+
+      const lTablaInt = M - 118;
+      const lTuboRef = M - 160;
+      const xTablaInt = x0 + TUBO_MARCO + ESPESOR + 1;
+      const xCostadoIzqInt = x0 + TUBO_MARCO + ESPESOR;
+      const xCostadoDerInt = x1 - TUBO_MARCO - ESPESOR;
+
+      const zPiso = 466;
+      poner(`pisoRopa_${mNum}`, "Piso de la ropa", "tablas", "melamina", [xTablaInt, yMarco, zPiso], [lTablaInt, MARCO_Y, ESPESOR], modName);
+      addTabla("Piso de la ropa", lTablaInt, MARCO_Y, ESPESOR, 1, "Canto en frente (1 largo)", "piso de la ropa");
+
+      poner(`angPiso_${mNum}_1`, "Ángulo apoyo piso izq", "herrajes", "metal", [xCostadoIzqInt, 60, zPiso - ANGULO], [ANGULO, 500, ANGULO], modName);
+      poner(`angPiso_${mNum}_2`, "Ángulo apoyo piso der", "herrajes", "metal", [xCostadoDerInt - ANGULO, 60, zPiso - ANGULO], [ANGULO, 500, ANGULO], modName);
+      largosAng.push(500, 500);
+      totalTornillos4x16 += 2 * (3 + 2);
+
+      const yCentroPiso = yMarco + MARCO_Y / 2;
+      poner(`refPiso_${mNum}`, "Tubo refuerzo piso de la ropa", "marco", "metal", [x0 + 80, yCentroPiso - TUBO_FINO / 2, zPiso - TUBO_FINO], [lTuboRef, TUBO_FINO, TUBO_FINO], modName);
+      largos20.push(lTuboRef);
+      const nTornRef = Math.max(2, Math.ceil((lTuboRef - 80) / 250) + 1);
+      totalTornillos4x16 += nTornRef;
+
+      const zTopRepisas = modInfo.tipo === "A" ? [H - 400] : alturasRepisasB;
+      const yRep = yMarco + 70;
+      const profRep = 500;
+      zTopRepisas.forEach((zTop, rIdx) => {
+        const zR = zTop - ESPESOR;
+        poner(`repisa_${mNum}_${rIdx + 1}`, `Repisa ${rIdx + 1}`, "tablas", "melamina", [xTablaInt, yRep, zR], [lTablaInt, profRep, ESPESOR], modName);
+        addTabla("Repisa", lTablaInt, profRep, ESPESOR, 1, "Canto en frente (1 largo)", "repisas");
+
+        poner(`angRep_${mNum}_${rIdx + 1}_1`, `Ángulo repisa ${rIdx + 1} izq`, "herrajes", "metal", [xCostadoIzqInt, 110, zR - ANGULO], [ANGULO, 460, ANGULO], modName);
+        poner(`angRep_${mNum}_${rIdx + 1}_2`, `Ángulo repisa ${rIdx + 1} der`, "herrajes", "metal", [xCostadoDerInt - ANGULO, 110, zR - ANGULO], [ANGULO, 460, ANGULO], modName);
+        largosAng.push(460, 460);
+        totalTornillos4x16 += 2 * (3 + 2);
+
+        {   // TUBO_EN_TODAS: también en 750, sola se hunde 4,45 mm con los años y el tope es 4,21
+          const yCentroRep = yRep + profRep / 2;
+          poner(`refRep_${mNum}_${rIdx + 1}`, `Tubo refuerzo repisa ${rIdx + 1}`, "marco", "metal", [x0 + 80, yCentroRep - TUBO_FINO / 2, zR - TUBO_FINO], [lTuboRef, TUBO_FINO, TUBO_FINO], modName);
+          largos20.push(lTuboRef);
+          totalTornillos4x16 += nTornRef;
+        }
+      });
+
+      if (modInfo.tipo === "A") {
+        const lBarra = M - 124;
+        const zBarra = H - 480 - TUBO_FINO / 2; // H - 490..H - 470, eje en H - 480
+        const yBarra = 300 - TUBO_FINO / 2;
+        poner(`barra_${mNum}`, "Barra de colgar", "marco", "metal", [x0 + 62, yBarra, zBarra], [lBarra, TUBO_FINO, TUBO_FINO], modName);
+        largos20.push(lBarra);
+        poner(`tapon20_${mNum}_1`, "Tapón 20×20 barra izq", "herrajes", "herraje", [x0 + 62, yBarra, zBarra], [3, TUBO_FINO, TUBO_FINO], modName);
+        poner(`tapon20_${mNum}_2`, "Tapón 20×20 barra der", "herrajes", "herraje", [x1 - 65, yBarra, zBarra], [3, TUBO_FINO, TUBO_FINO], modName);
+        totalTapones20 += 2;
+
+        // Horquillas de z = H - 500 a H - 440 (2 mm libres debajo del ángulo de la repisa alta)
+        poner(`horquilla_${mNum}_1`, "Horquilla izq", "herrajes", "metal", [xCostadoIzqInt, 280, H - 500], [PLANCHA, 40, 60], modName);
+        poner(`horquillaAsiento_${mNum}_1`, "Asiento horquilla izq", "herrajes", "metal", [xCostadoIzqInt + PLANCHA, 287, zBarra - PLANCHA], [20, 26, PLANCHA], modName);
+        poner(`horquilla_${mNum}_2`, "Horquilla der", "herrajes", "metal", [xCostadoDerInt - PLANCHA, 280, H - 500], [PLANCHA, 40, 60], modName);
+        poner(`horquillaAsiento_${mNum}_2`, "Asiento horquilla der", "herrajes", "metal", [xCostadoDerInt - PLANCHA - 20, 287, zBarra - PLANCHA], [20, 26, PLANCHA], modName);
+        totalHorquillas += 2;
+        totalTornillos4x16 += 4;
+      }
+
+      const lFrenteCaj = M - 84;
+      const lFondoCaj = M - 142;
+      const lFrenteAtCaja = M - 178;
+      const zCajas = [65, 270];
+      const zFrentes = [30, 253];
+      const zCorrederas = [145 - 23, 350 - 23];
+
+      addTabla("Frente de cajón", lFrenteCaj, 220, ESPESOR, 2, "Canto en los 4 lados", "cajones");
+      addTabla("Lado de caja de cajón", 500, 142, ESPESOR, 4, "Canto arriba (1 largo)", "cajones");
+      addTabla("Frente y atrás de caja", lFrenteAtCaja, 142, ESPESOR, 4, "Canto arriba (1 largo)", "cajones");
+      addTabla("Fondo de cajón", lFondoCaj, 500, ESPESOR, 2, "Sin canto", "cajones");
+
+      [0, 1].forEach(cIdx => {
+        const cNum = cIdx + 1;
+        const zC = zCajas[cIdx];
+        const zF = zFrentes[cIdx];
+        const xCaja = x0 + 71;
+
+        poner(`frenteCajon_${mNum}_${cNum}`, `Frente cajón ${cNum}`, "cajones", "melamina", [x0 + 42, yFrente, zF], [lFrenteCaj, ESPESOR, 220], modName);
+        poner(`fondoCaja_${mNum}_${cNum}`, `Fondo caja cajón ${cNum}`, "cajones", "melamina", [xCaja, 18, zC], [lFondoCaj, 500, ESPESOR], modName);
+        poner(`ladoCajaIzq_${mNum}_${cNum}`, `Lado izq caja cajón ${cNum}`, "cajones", "melamina", [xCaja, 18, zC + ESPESOR], [ESPESOR, 500, 142], modName);
+        poner(`ladoCajaDer_${mNum}_${cNum}`, `Lado der caja cajón ${cNum}`, "cajones", "melamina", [xCaja + lFondoCaj - ESPESOR, 18, zC + ESPESOR], [ESPESOR, 500, 142], modName);
+        poner(`frenteCaja_${mNum}_${cNum}`, `Frente caja cajón ${cNum}`, "cajones", "melamina", [xCaja + ESPESOR, 18, zC + ESPESOR], [lFrenteAtCaja, ESPESOR, 142], modName);
+        poner(`atrasCaja_${mNum}_${cNum}`, `Atrás caja cajón ${cNum}`, "cajones", "melamina", [xCaja + ESPESOR, 500, zC + ESPESOR], [lFrenteAtCaja, ESPESOR, 142], modName);
+
+        poner(`correderaIzq_${mNum}_${cNum}`, `Corredera izq cajón ${cNum}`, "herrajes", "herraje", [xCostadoIzqInt, 18, zCorrederas[cIdx]], [13, 500, 46], modName);
+        poner(`correderaDer_${mNum}_${cNum}`, `Corredera der cajón ${cNum}`, "herrajes", "herraje", [xCostadoDerInt - 13, 18, zCorrederas[cIdx]], [13, 500, 46], modName);
+        totalCorrederas++;
+        totalTornillos4x16 += 12;
+        totalTornillos4x30 += 6;
+        totalConfirmat += 16;
+
+        const zTir = zF + 110 - 6;
+        if (M === 1200) {
+          poner(`tiradorCaj_${mNum}_${cNum}_1`, `Tirador izq cajón ${cNum}`, "herrajes", "herraje", [x0 + 42 + lFrenteCaj * 0.25 - 80, -28, zTir], [160, 28, 12], modName);
+          poner(`tiradorCaj_${mNum}_${cNum}_2`, `Tirador der cajón ${cNum}`, "herrajes", "herraje", [x0 + 42 + lFrenteCaj * 0.75 - 80, -28, zTir], [160, 28, 12], modName);
+          totalTiradores += 2;
+        } else {
+          poner(`tiradorCaj_${mNum}_${cNum}`, `Tirador cajón ${cNum}`, "herrajes", "herraje", [x0 + M / 2 - 80, -28, zTir], [160, 28, 12], modName);
+          totalTiradores += 1;
+        }
+      });
+
+      const hPuerta = H - 496;
+      const aPuerta = (M - 88) / 2;
+      const zPuerta = 476;
+      const xPuertaIzq = x0 + 42;
+      const xPuertaDer = x0 + 42 + aPuerta + 4;
+
+      poner(`puerta_${mNum}_1`, "Puerta izquierda", "puertas", "melamina", [xPuertaIzq, yFrente, zPuerta], [aPuerta, ESPESOR, hPuerta], modName);
+      poner(`puerta_${mNum}_2`, "Puerta derecha", "puertas", "melamina", [xPuertaDer, yFrente, zPuerta], [aPuerta, ESPESOR, hPuerta], modName);
+      addTabla("Puerta", hPuerta, aPuerta, ESPESOR, 2, "Canto en los 4 lados", "puertas");
+
+      const zBisagras = [zPuerta + 100, zPuerta + hPuerta / 2, zPuerta + hPuerta - 100];
+      zBisagras.forEach((zB, bIdx) => {
+        poner(`cazoletaIzq_${mNum}_${bIdx + 1}`, `Cazoleta bisagra izq ${bIdx + 1}`, "herrajes", "herraje", [xPuertaIzq + 4, 5, zB - 17.5], [35, 13, 35], modName);
+        poner(`baseBisagraIzq_${mNum}_${bIdx + 1}`, `Base bisagra izq ${bIdx + 1}`, "herrajes", "herraje", [xCostadoIzqInt, 25, zB - 25], [10, 60, 50], modName);
+        poner(`cazoletaDer_${mNum}_${bIdx + 1}`, `Cazoleta bisagra der ${bIdx + 1}`, "herrajes", "herraje", [xPuertaDer + aPuerta - 39, 5, zB - 17.5], [35, 13, 35], modName);
+        poner(`baseBisagraDer_${mNum}_${bIdx + 1}`, `Base bisagra der ${bIdx + 1}`, "herrajes", "herraje", [xCostadoDerInt - 10, 25, zB - 25], [10, 60, 50], modName);
+        totalBisagras += 2;
+        totalTornillos4x16 += 8;
+      });
+
+      const zTirPuerta = 980;
+      poner(`tiradorPta_${mNum}_1`, "Tirador puerta izq", "herrajes", "herraje", [xPuertaIzq + aPuerta - 40 - 12, -28, zTirPuerta], [12, 28, 160], modName);
+      poner(`tiradorPta_${mNum}_2`, "Tirador puerta der", "herrajes", "herraje", [xPuertaDer + 40, -28, zTirPuerta], [12, 28, 160], modName);
+      totalTiradores += 2;
+
+      const L_est = M - 118;
+      const EI_mel = (E_MELAMINA / ANOS) * (profRep * ESPESOR ** 3 / 12);
+      const EI_piso = (E_MELAMINA / ANOS) * (MARCO_Y * ESPESOR ** 3 / 12);
+      const I_tubo = (TUBO_FINO ** 4 - (TUBO_FINO - 2 * PARED_FINO) ** 4) / 12;
+      const EI_tubo = E_ACERO * I_tubo;
+
+      const kgRepTabla = (L_est * profRep * ESPESOR / 1e9) * DENS_MELAMINA;
+      const kgPisoTabla = (L_est * MARCO_Y * ESPESOR / 1e9) * DENS_MELAMINA;
+      const kgTuboRef = (lTuboRef / 1000) * KG_M["20×20×1,6"];
+
+      const qRep = ((20 * (L_est / 1000) + kgRepTabla + kgTuboRef) * G) / L_est;
+      const EI_repTotal = EI_mel + EI_tubo;
+      const flechaRep = (5 * qRep * L_est ** 4) / (384 * EI_repTotal);
+      cu(`Módulo ${mNum} (${M} mm): flecha de la repisa con los años`, flechaRep, L_est / 150, "mm");
+
+      const qPiso = ((40 + kgPisoTabla + kgTuboRef) * G) / L_est;
+      const flechaPiso = (5 * qPiso * L_est ** 4) / (384 * (EI_piso + EI_tubo));
+      cu(`Módulo ${mNum} (${M} mm): flecha del piso de la ropa con 40 kg y años`, flechaPiso, L_est / 150, "mm");
+
+      if (modInfo.tipo === "A") {
+        const L_bar = M - 124;
+        const qBar = ((25 + KG_M["20×20×1,6"]) * G) / 1000;
+        const flechaBar = (5 * qBar * L_bar ** 4) / (384 * EI_tubo);
+        const momentoBar = (qBar * L_bar ** 2) / 8;
+        const esfuerzoBar = momentoBar / (I_tubo / (TUBO_FINO / 2));
+        cu(`Módulo ${mNum} (${M} mm): flecha de la barra de colgar`, flechaBar, L_bar / 300, "mm");
+        cu(`Módulo ${mNum} (${M} mm): esfuerzo de la barra de colgar`, esfuerzoBar, ACERO_LIM, "MPa");
+      }
+
+      const kgPuerta = (hPuerta * aPuerta / 1e6) * 12.5;
+      cu(`Módulo ${mNum} (${M} mm): peso de cada puerta (3 bisagras)`, kgPuerta, 12, "kg");
+      cu(`Módulo ${mNum} (${M} mm): ancho de cada puerta`, aPuerta, 600, "mm");
+    });
+
+    let totalPernos = 0;
+    if (nMod === 2) {
+      const xUnion = mods[0].M;
+      const zPernos = [250, 1000, H - 250];
+      [
+        ["adelante", yMarco + TUBO_MARCO / 2],
+        ["atrás", yPosteTras + TUBO_MARCO / 2],
+      ].forEach(([lbl, py]) => {
+        zPernos.forEach((zp, pIdx) => {
+          poner(`perno_${lbl}_${pIdx + 1}`, `Perno M8×90 (${lbl} ${pIdx + 1})`, "herrajes", "herraje", [xUnion - 45, py - 4, zp - 4], [90, 8, 8], "unión");
+          totalPernos++;
+        });
+      });
+      totalHuecos35 = 12;
+    }
+
+    cu("Tornillo de 4 × 16 mm en ángulo (entra en melamina de 18 mm)", 16 - E_ANGULO, ESPESOR, "mm");
+    cu("Tornillo de 4 × 30 mm en frente de cajón (entra en doble tabla de 36 mm)", 30, ESPESOR * 2, "mm");
+
+    const resumenTubo = (tubo, largos, para) => {
+      const grupos = new Map();
+      for (const l of largos) grupos.set(l, (grupos.get(l) || 0) + 1);
+      return [...grupos.entries()].map(([largo, cantidad]) => ({ tubo, largo, cantidad, para }));
+    };
+
+    const tubos = [
+      ...resumenTubo("40×40×2", largos40, "postes y rieles"),
+      ...resumenTubo("20×20×1,6", largos20, "refuerzos y barra"),
+      ...resumenTubo("ángulo 20×20×3", largosAng, "ángulos de apoyo"),
+    ];
+
+    const barras = [
+      { tubo: "40×40×2", larg: largos40 },
+      { tubo: "20×20×1,6", larg: largos20 },
+      { tubo: "ángulo 20×20×3", larg: largosAng },
+    ].filter(x => x.larg.length > 0).map(x => {
+      const b = barrasDe(x.larg);
+      return { tubo: x.tubo, barras: b.length, metros: red(b.length * BARRA_LARGO / 1000, 1) };
+    });
+
+    const tablas = [...tablasMap.values()];
+
+    const c = (clave, nombre, cantidad, unidad, detalle) => ({ clave, nombre, cantidad, unidad, detalle });
+    const areaMelamina = tablas.filter(t => t.espesor === ESPESOR).reduce((s, t) => s + t.largo * t.ancho * t.cantidad / 1e6, 0);
+    const areaFibro = tablas.filter(t => t.espesor === TAPA_TRASERA).reduce((s, t) => s + t.largo * t.ancho * t.cantidad / 1e6, 0);
+
+    const madereraTablas = tablas.map((t, i) =>
+      c(`mad_tabla_${i + 1}`,
+        `${t.nombre} de ${t.largo} × ${t.ancho} × ${t.espesor} mm`,
+        t.cantidad,
+        "u",
+        `${t.cantos}. Para ${t.para}. Entra en placa de ${PLACA_LARGO} × ${PLACA_ANCHO} mm.`)
+    );
+    const clavesTablas = madereraTablas.map(x => x.clave);
+
+    const metrosPlanchuela = red(
+      (totalPatas * (40 + SIERRA) + totalHorquillas * (120 + SIERRA) + totalAngulosPared * (120 + SIERRA)) / 1000,
+      2
+    );
+
+    const compras = {
+      maderera: [
+        ...madereraTablas,
+        c("mad_canto", "Canto PVC pegado en los bordes visibles", 1, "servicio",
+          `Lo pega la maderera según el detalle de cada tabla (total ${red(areaMelamina, 1)} m² de melamina 18 mm y ${red(areaFibro, 1)} m² de fibrofácil 3 mm).`),
+        ...(totalHuecos35 > 0 ? [
+          c("mad_hueco", "Mecanizado de hueco Ø35 × 10 mm en costados del medio", totalHuecos35, "u",
+            "En la cara exterior de los dos costados centrales, para alojar cabeza y tuerca de los pernos M8."),
+        ] : []),
+      ],
+      ferreteria: [
+        c("fer_pata", "Pata regulable con rosca M8 de 15 mm", totalPatas, "u", "4 por módulo."),
+        c("fer_tapon40", "Tapón plástico 40×40 mm", totalTapones40, "u", "Uno en la punta superior de cada poste."),
+        c("fer_tapon20", "Tapón plástico 20×20 mm", totalTapones20, "u", "Uno en cada punta de la barra de colgar."),
+        c("fer_bisagra", "Bisagra cazoleta Ø35 mm recta (codo 0) con base", totalBisagras, "u", "3 por puerta."),
+        c("fer_corredera", "Corredera telescópica de 500 mm (extensión total)", totalCorrederas, "par", "1 par por cajón; verificar que mida 12,7 a 13 mm de espesor."),
+        c("fer_tirador", "Tirador de 160 mm", totalTiradores, "u", "1 por puerta; 2 por cajón si el módulo es de 120 cm."),
+        c("fer_tornillo48x32", "Tornillo autoperforante avellanado 4,8 × 32 mm", totalTornillos48x32, "u", "Costados, techo y ángulos a la pared."),
+        c("fer_tornillo42x16", "Tornillo autoperforante 4,2 × 16 mm", totalTornillos42x16, "u", "Tapa trasera cada 25 cm."),
+        c("fer_tornillo4x16", "Tornillo para madera 4 × 16 mm", totalTornillos4x16, "u", "Ángulos de apoyo, tubos de refuerzo, bisagras, correderas y horquillas."),
+        c("fer_tornillo4x30", "Tornillo para madera 4 × 30 mm", totalTornillos4x30, "u", "Frentes de cajón desde adentro."),
+        c("fer_confirmat", "Tornillo confirmat 7 × 50 mm", totalConfirmat, "u", "Cajas de cajón (esquinas y fondo)."),
+        c("fer_taco", "Taco y tornillo para anclar a la pared (según pared)", totalAngulosPared, "u", "2 por módulo."),
+        ...(totalPernos > 0 ? [
+          c("fer_perno", "Perno M8 × 90 mm con tuerca M8 común, arandela plana 1,6 mm y fijador de roscas", totalPernos, "juego",
+            "Unión entre módulos (tuerca soldada al poste)."),
+        ] : []),
+      ],
+      soldador: [
+        ...barras.map((b, i) =>
+          c(`sol_barra_${i + 1}`, `Perfil de acero ${b.tubo} mm (barras de 6 m)`, b.barras, "barra", `Total ${b.metros} m.`)
+        ),
+        c("sol_planchuela", "Planchuela de acero 40 × 3 mm", metrosPlanchuela, "m",
+          `${totalPatas} tapas de 40 mm, ${totalHorquillas} horquillas de 60 mm con asiento en U y ${totalAngulosPared} ángulos de 120 mm (dos alas de 60 mm).`),
+        c("sol_trabajo", "Trabajo de soldador (corte, perforado, soldado y pintura)", 1, "trabajo",
+          "Armar plano, puntear, medir diagonales y pintar con anticorrosivo y esmalte."),
+      ],
+    };
+
+    const clavesBarras = compras.soldador.filter(x => x.clave.startsWith("sol_barra_")).map(x => x.clave);
+
+    // ---- MARCAS (alturas desde abajo del costado = 58 mm del piso; postes desde el piso) ----
+    const repMarcas = mods.some(m => m.tipo === "B")
+      ? `${alturasRepisasB.map(z => red(z - 18 - 20 - zCostado, 1)).join(", ")} mm`
+      : `${H - 438 - zCostado} mm`;
+
+    const marcas = [
+      {
+        pieza: "Costados (medido desde la punta de abajo del costado)",
+        texto: `Correderas: ejes a 87 y 292 mm. Ángulos de apoyo del piso de la ropa: cara de abajo a 388 mm (ocupa hasta 408 mm). Ángulos de repisas: cara de abajo a ${repMarcas}. Horquillas de la barra (módulo A): de ${H - 500 - zCostado} a ${H - 440 - zCostado} mm. Bases de bisagra: centros a ${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm, y de 25 a 85 mm desde el frente.`,
+      },
+      {
+        pieza: "Postes (medido desde el piso)",
+        texto: `Tornillos autoperforantes 4,8 × 32 mm para los costados a 80, 700, 1400 y ${H - 80} mm en el poste delantero y en el trasero.` +
+          (nMod === 2 ? ` En los postes del medio: 3 agujeros de 13 mm con tuerca M8 soldada a 250, 1000 y ${H - 250} mm.` : ""),
+      },
+      {
+        pieza: "Tubos de refuerzo 20×20×1,6",
+        texto: "Agujeros pasantes cada 250 mm como máximo (los de las puntas a 40 mm) para atornillar desde abajo con tornillo de 4 × 16 mm.",
+      },
+      {
+        pieza: "Riel trasero superior",
+        texto: `Ángulos a la pared centrados a 150 mm de cada punta del módulo, sobresaliendo 60 mm sobre ${H} mm.`,
+      },
+    ];
+
+    // ---- PASOS (15 en simple, 16 en doble; orden del diseño; sin nombres internos ni '_') ----
+    const paso = (titulo, hacer, comprueba, cuidado, usa) => ({ titulo, hacer, comprueba, cuidado, usa });
+    const pasos = [
+      paso(
+        "Medir tu cuarto y probar la pared",
+        [
+          `Mide con cinta la altura real del techo (para pararlo con ${cm(H)} cm de alto hace falta un techo de ${Math.ceil((Math.hypot(H, 600) + 30) / 10)} cm o más), la puerta de entrada (mínimo 80 × 205 cm) y los giros del pasillo.`,
+          "Averigua de qué material es la pared donde irá el ropero (ladrillo macizo, hueco, hormigón o panel de yeso) para elegir el taco y tornillo de anclaje correcto.",
+          "Antes de mandar a cortar todo, haz una prueba con un retazo de tubo 40×40 mm, un retazo de costado y uno de puerta para confirmar que la bisagra recta abre 90° sin rozar el poste.",
+        ],
+        "Las medidas del cuarto superan al módulo y la puerta de prueba abre 90° sin tocar el poste.",
+        "Todavía no compres ni cortes el lote completo si la puerta roza o si el marco no entra por la puerta o el pasillo.",
+        ["fer_taco"]
+      ),
+      paso(
+        "Comprar las correderas antes de cortar las cajas",
+        [
+          "Compra primero los pares de corredera telescópica de 500 mm y mide su espesor real con calibre o cinta.",
+          "Si el espesor está entre 12,7 y 13 mm, confirma la lista completa a la maderera con el servicio de canto PVC" +
+            (totalHuecos35 > 0 ? " y el mecanizado de los huecos Ø35 × 10 mm en los dos costados centrales." : "."),
+          "Encarga al soldador las barras de acero, la planchuela de 40 × 3 mm y el trabajo de corte, soldado y pintura.",
+        ],
+        "El espesor de la corredera coincide con los 13 mm por lado y el soldador confirma las medidas de los perfiles.",
+        "Si la corredera mide otro espesor, ajusta el ancho del fondo y frente/atrás de caja antes de cortar en la maderera.",
+        ["fer_corredera", ...clavesTablas, "mad_canto", ...(totalHuecos35 > 0 ? ["mad_hueco"] : []), ...clavesBarras, "sol_planchuela", "sol_trabajo"]
+      ),
+      paso(
+        "Preparar los costados en la mesa",
+        [
+          "Trabaja cómodo sobre una mesa: mide siempre desde la punta de abajo de cada costado (que queda a 58 mm del piso).",
+          "Atornilla las correderas telescópicas con tornillo para madera 4 × 16 mm a 87 mm y 292 mm de eje, y las bases de bisagra (de 25 a 85 mm del frente) a " +
+            `${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm.`,
+          `Fija con tornillo para madera 4 × 16 mm los ángulos de acero 20×20×3 del piso de la ropa a 388 mm (de 60 a 560 mm del frente) y los de las repisas a ${repMarcas}.` +
+            (mods.some(m => m.tipo === "A") ? ` En el módulo A fija también las horquillas de la barra entre ${H - 500 - zCostado} y ${H - 440 - zCostado} mm.` : ""),
+        ],
+        "Todos los herrajes quedan firmes, escuadrados y a la altura marcada en ambos costados.",
+        "Usa tope en la broca guía para no perforar de lado a lado la melamina de 18 mm.",
+        ["fer_corredera", "fer_bisagra", "fer_tornillo4x16"]
+      ),
+      paso(
+        "Entrar y parar cada marco",
+        [
+          "Coloca una pata regulable con rosca M8 en la base de cada poste y un tapón plástico 40×40 mm en la punta superior.",
+          "Entra cada marco soldado acostado por la puerta, llévalo al cuarto y páralo entre dos personas siempre de espaldas o de frente, nunca de costado.",
+          "Deja el marco ubicado cerca de la pared con espacio detrás para colocar la tapa trasera.",
+        ],
+        "El marco está parado, con las cuatro patas apoyadas y sin golpes en la pintura.",
+        "En módulos de 120 cm la diagonal lateral es de 241,9 cm y no pasa bajo un techo de 240 cm si lo levantas de costado.",
+        ["fer_pata", "fer_tapon40"]
+      ),
+      paso(
+        "Atornillar la tapa trasera",
+        [
+          "Apoya la tapa trasera de fibrofácil de 3 mm contra los postes y rieles traseros, alineada desde 18 mm del piso hasta el borde superior.",
+          "Fija todo el perímetro cada 25 cm como máximo usando tornillo autoperforante 4,2 × 16 mm directo al metal.",
+        ],
+        "La tapa trasera queda cuadrada, sin bordes sobresalidos ni zonas flojas.",
+        "No apoyes peso contra el fibrofácil antes de fijar todo el contorno.",
+        ["fer_tornillo42x16"]
+      ),
+      ...(totalPernos > 0 ? [
+        paso(
+          "Unir los dos módulos con pernos",
+          [
+            "Junta ambos marcos en su posición final y alinea los agujeros de 13 mm de los postes centrales a 250, 1000 y " + `${H - 250} mm del piso.`,
+            "Pasa los 6 pernos M8 × 90 mm con una arandela plana de 1,6 mm, aplica fijador de roscas líquido y enrosca en las tuercas M8 soldadas.",
+          ],
+          "Los dos módulos quedan unidos sin luz entre postes y nivelados entre sí.",
+          "Coloca los pernos antes de meter los costados de melamina, porque después los costados tapan las cabezas.",
+          ["fer_perno"]
+        ),
+      ] : []),
+      paso(
+        "Colocar y atornillar los costados",
+        [
+          "Mete cada costado preparado por el frente del módulo, apoyándolo sobre el riel corto inferior (a 58 mm del piso) y pegado al interior de los postes.",
+          "Atornilla desde adentro hacia los postes delantero y trasero con tornillo autoperforante avellanado 4,8 × 32 mm a 80, 700, 1400 y " + `${H - 80} mm del piso.`,
+        ],
+        "Los costados asientan parejos sobre los rieles y no se mueven al empujar.",
+        "Verifica que los tornillos no coincidan con los pernos centrales ni con las bases de bisagra.",
+        ["fer_tornillo48x32"]
+      ),
+      paso(
+        "Colocar el techo del módulo",
+        [
+          "Sube el tablero de techo por el frente y apóyalo contra los rieles superiores (cara inferior a " + `${H - 58} mm del piso).`,
+          "Fíjalo desde abajo hacia los rieles largo delantero y trasero con 6 tornillos autoperforantes avellanados 4,8 × 32 mm (3 adelante y 3 atrás).",
+        ],
+        "El techo queda firme y alineado con el frente del marco.",
+        "Sostén el tablero entre dos personas mientras pones los dos primeros tornillos.",
+        ["fer_tornillo48x32"]
+      ),
+      paso(
+        "Armar el piso de la ropa con su tubo de refuerzo",
+        [
+          `Atornilla el tubo de refuerzo 20×20×1,6 mm (${mods[0].M - 160} mm de largo) centrado bajo el piso de la ropa con tornillo para madera 4 × 16 mm cada 25 cm (puntas a 40 mm).`,
+          "Apoya el piso de la ropa sobre los ángulos de acero 20×20×3 a 466 mm del piso y fíjalo desde abajo con 2 tornillos de 4 × 16 mm por ángulo.",
+        ],
+        "La cara superior del piso queda a 484 mm del piso y deja 16 mm libres sobre la caja del cajón superior.",
+        "No omitas el tubo de refuerzo bajo el piso en ningún ancho.",
+        ["fer_tornillo4x16"]
+      ),
+      paso(
+        "Arrimar a la pared, nivelar y anclar",
+        [
+          "Arrima el ropero contra la pared y regula las patas con rosca M8 hasta que quede a nivel y a plomo en todo el frente y los costados.",
+          "Fija los ángulos superiores a la pared sobre el riel trasero con tornillo autoperforante 4,8 × 32 mm, perfora la pared y ancla cada ángulo con su taco y tornillo.",
+        ],
+        "El mueble no se balancea ni se separa de la pared al tirar suave desde arriba.",
+        "Es obligatorio dejarlo anclado antes de colocar o abrir cajones cargados; si hay zócalo, rellena el hueco detrás del ángulo.",
+        ["fer_pata", "fer_tornillo48x32", "fer_taco"]
+      ),
+      paso(
+        "Colocar la barra de colgar",
+        [
+          "Coloca un tapón plástico 20×20 mm en cada punta de la barra de colgar y verifica que las horquillas estén firmes con sus tornillos de 4 × 16 mm.",
+          "Baja la barra desde arriba hasta que asiente dentro del asiento en U de ambas horquillas (eje a " + `${H - 480} mm del piso y 300 mm del frente).`,
+        ],
+        "La barra apoya completa en ambas horquillas sin girar ni salirse.",
+        "Las horquillas deben quedar atornilladas antes de bajar la barra para que entre el destornillador.",
+        ["fer_tapon20", "fer_tornillo4x16"]
+      ),
+      paso(
+        "Colocar las repisas y sus tubos de refuerzo",
+        [
+          "Atornilla primero un tubo de refuerzo 20×20×1,6 mm centrado debajo de cada repisa con tornillo para madera 4 × 16 mm cada 25 cm.",
+          "Apoya cada repisa sobre sus dos ángulos de acero 20×20×3 (quedan 70 mm detrás del frente del marco) y fíjala desde abajo con 2 tornillos de 4 × 16 mm por ángulo.",
+        ],
+        "Las repisas quedan niveladas, firmes y sin golpear las bases de las bisagras.",
+        "Ninguna repisa va sin su tubo: con los años se hundiría.",
+        ["fer_tornillo4x16"]
+      ),
+      paso(
+        "Armar las cajas de los cajones",
+        [
+          "Apoya los dos lados y el frente y atrás de cada caja encima del fondo de melamina de 18 mm (altura total de caja 160 mm).",
+          "Une las 4 esquinas y fija el fondo desde abajo usando tornillos confirmat 7 × 50 mm (8 en esquinas y 8 en el fondo por cajón) con perforación previa.",
+        ],
+        "Cada caja mide 500 mm de fondo y queda a escuadra midiendo las dos diagonales.",
+        "Verifica antes que la caja tenga exactamente 26 mm menos que el hueco entre costados.",
+        ["fer_confirmat"]
+      ),
+      paso(
+        "Colocar cajones, frentes y tiradores",
+        [
+          "Fija las cajas a las correderas telescópicas con 3 tornillos para madera 4 × 16 mm por lado y comprueba que entren y salgan suaves.",
+          "Presenta cada frente de cajón (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes), fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm y coloca cada tirador de 160 mm.",
+        ],
+        "Los frentes quedan alineados con 3 mm de luz y los cajones salen completos sin rozar.",
+        "Usa 2 tiradores por cajón si el módulo es de 120 cm para que no se cruce al tirar.",
+        ["fer_tornillo4x16", "fer_tornillo4x30", "fer_tirador"]
+      ),
+      paso(
+        "Colgar y ajustar las puertas",
+        [
+          "Encaja las 3 bisagras cazoleta Ø35 mm rectas en cada puerta y fíjalas con tornillo para madera 4 × 16 mm (2 en la cazoleta y 2 en la base).",
+          "Regula los tornillos de las bisagras para dejar 4 mm de luz entre puertas, 2 mm con el poste y 3 mm sobre el cajón superior; coloca un tirador de 160 mm en cada puerta.",
+        ],
+        "Las puertas giran 90° sin rozar el poste ni los cajones y cierran parejas.",
+        "No cuelgues espejos ni ganchos pesados en puertas de 55,6 cm porque quedan cerca del tope de 12 kg.",
+        ["fer_bisagra", "fer_tornillo4x16", "fer_tirador"]
+      ),
+      paso(
+        "Cargar de a poco y revisar a la semana",
+        [
+          "Empieza cargando ropa liviana y respeta los topes: 25 kg/m en la barra, 20 kg/m en repisas, 40 kg en el piso de la ropa y 15 kg por cajón.",
+          "A la semana de uso, revisa que los ángulos de anclaje a la pared y las bisagras sigan firmes y reaprieta a mano si hace falta.",
+        ],
+        "Ningún estante cede ni el ropero se separa de la pared.",
+        "Nunca uses el piso de la ropa ni los cajones como escalón ni abras varios cajones cargados si no está anclado.",
+        ["fer_taco"]
+      ),
+    ];
+
+    const kg40 = largos40.reduce((s, l) => s + l / 1000 * KG_M["40×40×2"], 0);
+    const kg20 = largos20.reduce((s, l) => s + l / 1000 * KG_M["20×20×1,6"], 0);
+    const kgAng = largosAng.reduce((s, l) => s + l / 1000 * KG_M["ángulo 20×20×3"], 0);
+    const kgMel = areaMelamina * (ESPESOR / 1000) * DENS_MELAMINA;
+    const kgFib = areaFibro * (TAPA_TRASERA / 1000) * DENS_FIBRO;
+    const kgHerrajes = nMod * 7;
+    const pesoKg = red(kg40 + kg20 + kgAng + kgMel + kgFib + kgHerrajes, 1);
+
+    const cargaTexto = "Hasta 25 kg/m en barra, 20 kg/m en repisas, 40 kg en piso de ropa y 15 kg por cajón.";
+    const avisos = [
+      `Todavía no comprar: este diseño de ${cm(ancho)} × ${cm(F)} × ${cm(H)} cm no está probado en taller ni con retazos.`,
+      "Es obligatorio anclar el ropero a la pared antes de cargar o abrir los cajones.",
+      "Compra las correderas telescópicas antes de cortar las cajas de cajón y verifica su espesor real (12,7 a 13 mm).",
+    ];
+
+    faltan.push(
+      "Medidas de catálogo sin comprobar en tienda: cazoleta Ø35×13, base de bisagra 10×60×50 (de 25 a 85 mm), corredera 13×500×46, horquilla 40×60×3, tirador 160×12×28.",
+      "De qué es tu pared, si tiene zócalo y medidas reales de techo, puerta y pasillo.",
+      "Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.",
+      "Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).",
+      "Visto bueno de un soldador y revisión independiente antes de fabricar."
+    );
+
+    return {
+      piezas,
+      tubos,
+      barras,
+      tablas,
+      compras,
+      marcas,
+      pasos,
+      cuentas,
+      pesoKg,
+      cargaTexto,
+      avisos,
+      faltan,
+    };
+  }
+
+  return { despiece, altoMaximo };
+})();
+if (typeof module !== "undefined") module.exports = RoperoMetal;

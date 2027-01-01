@@ -1,0 +1,81 @@
+== 2400 2100 piezas 173 caja 0,-28,0 a 2400,600,2160 kg 324.8 choques 17
+{
+  'Poste delantero izq(m) / Tapón #×# (delantero izq)(h)': 2,
+  'Poste delantero der(m) / Tapón #×# (delantero der)(h)': 2,
+  'Poste delantero der(m) / Perno M#×# (adelante #)(h)': 3,
+  'Poste trasero izq(m) / Tapón #×# (trasero izq)(h)': 2,
+  'Poste trasero der(m) / Tapón #×# (trasero der)(h)': 2,
+  'Poste trasero der(m) / Perno M#×# (atrás #)(h)': 3,
+  'Ángulo a la pared (ala abajo #)(m) / Ángulo a la pared (ala vertical #)(m)': 4,
+  'Costado derecho(m) / Perno M#×# (adelante #)(h)': 3,
+  'Costado derecho(m) / Perno M#×# (atrás #)(h)': 3,
+  'Barra de colgar(m) / Tapón #×# barra izq(h)': 1,
+  'Barra de colgar(m) / Tapón #×# barra der(h)': 1,
+  'Puerta izquierda(m) / Cazoleta bisagra izq #(h)': 6,
+  'Puerta derecha(m) / Cazoleta bisagra der #(h)': 6,
+  'Poste delantero izq(m) / Perno M#×# (adelante #)(h)': 3,
+  'Poste trasero izq(m) / Perno M#×# (atrás #)(h)': 3,
+  'Costado izquierdo(m) / Perno M#×# (adelante #)(h)': 3,
+  'Costado izquierdo(m) / Perno M#×# (atrás #)(h)': 3
+}
+[{"tubo":"40×40×2","largo":2082,"cantidad":8,"para":"postes y rieles"},{"tubo":"40×40×2","largo":1120,"cantidad":8,"para":"postes y rieles"},{"tubo":"40×40×2","largo":497,"cantidad":8,"para":"postes y rieles"},{"tubo":"20×20×1,6","largo":1040,"cantidad":6,"para":"refuerzos y barra"},{"tubo":"20×20×1,6","largo":1076,"cantidad":1,"para":"refuerzos y barra"},{"tubo":"ángulo 20×20×3","largo":500,"cantidad":4,"para":"ángulos de apoyo"},{"tubo":"ángulo 20×20×3","largo":460,"cantidad":8,"para":"ángulos de apoyo"}]
+[{"tubo":"40×40×2","barras":6,"metros":36},{"tubo":"20×20×1,6","barras":2,"metros":12},{"tubo":"ángulo 20×20×3","barras":1,"metros":6}]
+Costado 1983 577 4 | Techo 1118 577 2 | Tapa trasera (fibrofácil 3 mm) 2082 1200 2 | Piso de la ropa 1082 577 2 | Repisa 1082 500 4 | Frente de cajón 1116 220 4 | Lado de caja de cajón 500 142 8 | Frente y atrás de caja 1022 142 8 | Fondo de cajón 1058 500 4 | Puerta 1604 556 4
+[{"que":"Módulo 1 (1200 mm): flecha de la repisa con los años","valor":3.24,"limite":7.21,"unidad":"mm"},{"que":"Módulo 1 (1200 mm): flecha del piso de la ropa con 40 kg y años","valor":5.32,"limite":7.21,"unidad":"mm"},{"que":"Módulo 1 (1200 mm): flecha de la barra de colgar","valor":3.31,"limite":3.59,"unidad":"mm"},{"que":"Módulo 1 (1200 mm): esfuerzo de la barra de colgar","valor":54.96,"limite":115,"unidad":"MPa"},{"que":"Módulo 1 (1200 mm): peso de cada puerta (3 bisagras)","valor":11.15,"limite":12,"unidad":"kg"},{"que":"Módulo 1 (1200 mm): ancho de cada puerta","valor":556,"limite":600,"unidad":"mm"},{"que":"Módulo 2 (1200 mm): flecha de la repisa con los años","valor":3.24,"limite":7.21,"unidad":"mm"},{"que":"Módulo 2 (1200 mm): flecha del piso de la ropa con 40 kg y años","valor":5.32,"limite":7.21,"unidad":"mm"},{"que":"Módulo 2 (1200 mm): peso de cada puerta (3 bisagras)","valor":11.15,"limite":12,"unidad":"kg"},{"que":"Módulo 2 (1200 mm): ancho de cada puerta","valor":556,"limite":600,"unidad":"mm"},{"que":"Tornillo de 4 × 16 mm en ángulo (entra en melamina de 18 mm)","valor":13,"limite":18,"unidad":"mm"},{"que":"Tornillo de 4 × 30 mm en frente de cajón (entra en doble tabla de 36 mm)","valor":30,"limite":36,"unidad":"mm"}]
+== 1800 2100 piezas 169 caja 0,-28,0 a 1800,600,2160 kg 271.8 choques 17
+maderera Costado de 1983 × 577 × 18 mm ×4 u; Techo de 818 × 577 × 18 mm ×2 u; Tapa trasera (fibrofácil 3 mm) de 2082 × 900 × 3 mm ×2 u; Piso de la ropa de 782 × 577 × 18 mm ×2 u; Repisa de 782 × 500 × 18 mm ×4 u; Frente de cajón de 816 × 220 × 18 mm ×4 u; Lado de caja de cajón de 500 × 142 × 18 mm ×8 u; Frente y atrás de caja de 722 × 142 × 18 mm ×8 u; Fondo de cajón de 758 × 500 × 18 mm ×4 u; Puerta de 1604 × 406 × 18 mm ×4 u; Canto PVC pegado en los bordes visibles ×1 servicio; Mecanizado de hueco Ø35 × 10 mm en costados del medio ×12 u
+ferreteria Pata regulable con rosca M8 de 15 mm ×8 u; Tapón plástico 40×40 mm ×8 u; Tapón plástico 20×20 mm ×2 u; Bisagra cazoleta Ø35 mm recta (codo 0) con base ×12 u; Corredera telescópica de 500 mm (extensión total) ×4 par; Tirador de 160 mm ×8 u; Tornillo autoperforante avellanado 4,8 × 32 mm ×52 u; Tornillo autoperforante 4,2 × 16 mm ×52 u; Tornillo para madera 4 × 16 mm ×184 u; Tornillo para madera 4 × 30 mm ×24 u; Tornillo confirmat 7 × 50 mm ×64 u; Taco y tornillo para anclar a la pared (según pared) ×4 u; Perno M8 × 90 mm con tuerca M8 común, arandela plana 1,6 mm y fijador de roscas ×6 juego
+soldador Perfil de acero 40×40×2 mm (barras de 6 m) ×5 barra; Perfil de acero 20×20×1,6 mm (barras de 6 m) ×1 barra; Perfil de acero ángulo 20×20×3 mm (barras de 6 m) ×1 barra; Planchuela de acero 40 × 3 mm ×1.08 m; Trabajo de soldador (corte, perforado, soldado y pintura) ×1 trabajo
+1 Medir tu cuarto y probar la pared | Mide con cinta la altura real del techo (para 210 cm de alto necesitas al menos 218,4 cm de diagonal si es 210 cm), la puerta de entrada (mínimo 80 × 205 cm) y los giros del pasillo. / Averigua de qué material es la pared donde irá el ropero (ladrillo macizo, hueco, hormigón o panel de yeso) para elegir el taco y tornillo de anc
+2 Comprar las correderas antes de cortar las cajas | Compra primero los pares de corredera telescópica de 500 mm y mide su espesor real con calibre o cinta. / Si el espesor está entre 12,7 y 13 mm, confirma la lista completa a la maderera con el servicio de canto PVC y el mecanizado de los huecos Ø35 × 10 mm en los dos costados centrales. / Encarga al soldador las barras de acero,
+3 Preparar los costados en la mesa | Trabaja cómodo sobre una mesa: mide siempre desde la punta de abajo de cada costado (que queda a 58 mm del piso). / Atornilla las correderas telescópicas con tornillo para madera 4 × 16 mm a 87 mm y 292 mm de eje, y las bases de bisagra (de 25 a 85 mm del frente) a 518, 1220 y 1922 mm. / Fija con tornillo para madera 4 × 16 mm l
+4 Entrar y parar cada marco | Coloca una pata regulable con rosca M8 en la base de cada poste y un tapón plástico 40×40 mm en la punta superior. / Entra cada marco soldado acostado por la puerta, llévalo al cuarto y páralo entre dos personas siempre de espaldas o de frente, nunca de costado. / Deja el marco ubicado cerca de la pared con espacio detrás para c
+5 Atornillar la tapa trasera | Apoya la tapa trasera de fibrofácil de 3 mm contra los postes y rieles traseros, alineada desde 18 mm del piso hasta el borde superior. / Fija todo el perímetro cada 25 cm como máximo usando tornillo autoperforante 4,2 × 16 mm directo al metal.
+6 Unir los dos módulos con pernos | Junta ambos marcos en su posición final y alinea los agujeros de 13 mm de los postes centrales a 250, 1000 y 1850 mm del piso. / Pasa los 6 pernos M8 × 90 mm con una arandela plana de 1,6 mm, aplica fijador de roscas líquido y enrosca en las tuercas M8 soldadas.
+7 Colocar y atornillar los costados | Mete cada costado preparado por el frente del módulo, apoyándolo sobre el riel corto inferior (a 58 mm del piso) y pegado al interior de los postes. / Atornilla desde adentro hacia los postes delantero y trasero con tornillo autoperforante avellanado 4,8 × 32 mm a 80, 700, 1400 y 2020 mm del piso.
+8 Colocar el techo del módulo | Sube el tablero de techo por el frente y apóyalo contra los rieles superiores (cara inferior a 2042 mm del piso). / Fíjalo desde abajo hacia los rieles largo delantero y trasero con 6 tornillos autoperforantes avellanados 4,8 × 32 mm (3 adelante y 3 atrás).
+9 Armar el piso de la ropa con su tubo de refuerzo | Atornilla el tubo de refuerzo 20×20×1,6 mm (740 mm de largo) centrado bajo el piso de la ropa con tornillo para madera 4 × 16 mm cada 25 cm (puntas a 40 mm). / Apoya el piso de la ropa sobre los ángulos de acero 20×20×3 a 466 mm del piso y fíjalo desde abajo con 2 tornillos de 4 × 16 mm por ángulo.
+10 Arrimar a la pared, nivelar y anclar | Arrima el ropero contra la pared y regula las patas con rosca M8 hasta que quede a nivel y a plomo en todo el frente y los costados. / Fija los ángulos superiores a la pared sobre el riel trasero con tornillo autoperforante 4,8 × 32 mm, perfora la pared y ancla cada ángulo con su taco y tornillo.
+11 Colocar la barra de colgar | Coloca un tapón plástico 20×20 mm en cada punta de la barra de colgar y verifica que las horquillas estén firmes con sus tornillos de 4 × 16 mm. / Baja la barra desde arriba hasta que asiente dentro del asiento en U de ambas horquillas (eje a 1620 mm del piso y 300 mm del frente).
+12 Colocar las repisas y sus tubos de refuerzo | En módulos de 80 cm o más, atornilla primero un tubo de refuerzo 20×20×1,6 mm centrado debajo de cada repisa con tornillo para madera 4 × 16 mm cada 25 cm. / Apoya cada repisa sobre sus dos ángulos de acero 20×20×3 (quedan 70 mm detrás del frente del marco) y fíjala desde abajo con 2 tornillos de 4 × 16 mm por ángulo.
+13 Armar las cajas de los cajones | Apoya los dos lados y el frente y atrás de cada caja encima del fondo de melamina de 18 mm (altura total de caja 160 mm). / Une las 4 esquinas y fija el fondo desde abajo usando tornillos confirmat 7 × 50 mm (8 en esquinas y 8 en el fondo por cajón) con perforación previa.
+14 Colocar cajones, frentes y tiradores | Fija las cajas a las correderas telescópicas con 3 tornillos para madera 4 × 16 mm por lado y comprueba que entren y salgan suaves. / Presenta cada frente de cajón (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes), fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm y coloca cada tirador de 160 mm.
+15 Colgar y ajustar las puertas | Encaja las 3 bisagras cazoleta Ø35 mm rectas en cada puerta y fíjalas con tornillo para madera 4 × 16 mm (2 en la cazoleta y 2 en la base). / Regula los tornillos de las bisagras para dejar 4 mm de luz entre puertas, 2 mm con el poste y 3 mm sobre el cajón superior; coloca un tirador de 160 mm en cada puerta.
+16 Cargar de a poco y revisar a la semana | Empieza cargando ropa liviana y respeta los topes: 25 kg/m en la barra, 20 kg/m en repisas, 40 kg en el piso de la ropa y 15 kg por cajón. / A la semana de uso, revisa que los ángulos de anclaje a la pared y las bisagras sigan firmes y reaprieta a mano si hace falta.
+[
+  'Todavía no comprar: este diseño de 180 × 60 × 210 cm no está probado en taller ni con retazos.',
+  'Es obligatorio anclar el ropero a la pared antes de cargar o abrir los cajones.',
+  'Compra las correderas telescópicas antes de cortar las cajas de cajón y verifica su espesor real (12,7 a 13 mm).'
+] [
+  'Medidas de catálogo sin comprobar en tienda: cazoleta Ø35×13, base de bisagra 10×60×50 (de 25 a 85 mm), corredera 13×500×46, horquilla 40×60×3, tirador 160×12×28.',
+  'De qué es tu pared, si tiene zócalo y medidas reales de techo, puerta y pasillo.',
+  'Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.',
+  'Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).',
+  'Visto bueno de un soldador y revisión independiente antes de fabricar.'
+]
+== 1500 2100 piezas 165 caja 0,-28,0 a 1500,600,2160 kg 243.1 choques 17
+== 1200 2100 piezas 83 caja 0,-28,0 a 1200,600,2160 kg 154.5 choques 9
+== 900 2100 piezas 81 caja 0,-28,0 a 900,600,2160 kg 130 choques 9
+== 800 2100 piezas 81 caja 0,-28,0 a 800,600,2160 kg 121.8 choques 9
+{
+  'Poste delantero izq(m) / Tapón #×# (delantero izq)(h)': 1,
+  'Poste delantero der(m) / Tapón #×# (delantero der)(h)': 1,
+  'Poste trasero izq(m) / Tapón #×# (trasero izq)(h)': 1,
+  'Poste trasero der(m) / Tapón #×# (trasero der)(h)': 1,
+  'Ángulo a la pared (ala abajo #)(m) / Ángulo a la pared (ala vertical #)(m)': 2,
+  'Barra de colgar(m) / Tapón #×# barra izq(h)': 1,
+  'Barra de colgar(m) / Tapón #×# barra der(h)': 1,
+  'Puerta izquierda(m) / Cazoleta bisagra izq #(h)': 3,
+  'Puerta derecha(m) / Cazoleta bisagra der #(h)': 3
+}
+[{"tubo":"40×40×2","largo":2082,"cantidad":4,"para":"postes y rieles"},{"tubo":"40×40×2","largo":720,"cantidad":4,"para":"postes y rieles"},{"tubo":"40×40×2","largo":497,"cantidad":4,"para":"postes y rieles"},{"tubo":"20×20×1,6","largo":640,"cantidad":2,"para":"refuerzos y barra"},{"tubo":"20×20×1,6","largo":676,"cantidad":1,"para":"refuerzos y barra"},{"tubo":"ángulo 20×20×3","largo":500,"cantidad":2,"para":"ángulos de apoyo"},{"tubo":"ángulo 20×20×3","largo":460,"cantidad":2,"para":"ángulos de apoyo"}]
+[{"tubo":"40×40×2","barras":3,"metros":18},{"tubo":"20×20×1,6","barras":1,"metros":6},{"tubo":"ángulo 20×20×3","barras":1,"metros":6}]
+Costado 1983 577 2 | Techo 718 577 1 | Tapa trasera (fibrofácil 3 mm) 2082 800 1 | Piso de la ropa 682 577 1 | Repisa 682 500 1 | Frente de cajón 716 220 2 | Lado de caja de cajón 500 142 4 | Frente y atrás de caja 622 142 4 | Fondo de cajón 658 500 2 | Puerta 1604 356 2
+[{"que":"Módulo 1 (800 mm): flecha de la repisa con los años","valor":0.51,"limite":4.55,"unidad":"mm"},{"que":"Módulo 1 (800 mm): flecha del piso de la ropa con 40 kg y años","valor":1.25,"limite":4.55,"unidad":"mm"},{"que":"Módulo 1 (800 mm): flecha de la barra de colgar","valor":0.52,"limite":2.25,"unidad":"mm"},{"que":"Módulo 1 (800 mm): esfuerzo de la barra de colgar","valor":21.69,"limite":115,"unidad":"MPa"},{"que":"Módulo 1 (800 mm): peso de cada puerta (3 bisagras)","valor":7.14,"limite":12,"unidad":"kg"},{"que":"Módulo 1 (800 mm): ancho de cada puerta","valor":356,"limite":600,"unidad":"mm"},{"que":"Tornillo de 4 × 16 mm en ángulo (entra en melamina de 18 mm)","valor":13,"limite":18,"unidad":"mm"},{"que":"Tornillo de 4 × 30 mm en frente de cajón (entra en doble tabla de 36 mm)","valor":30,"limite":36,"unidad":"mm"}]
+== 2400 1870 piezas 173 caja 0,-28,0 a 2400,600,1930 kg 306.3 choques 17
+== 1800 1870 piezas 169 caja 0,-28,0 a 1800,600,1930 kg 255.3 choques 17
+== 1500 1870 piezas 165 caja 0,-28,0 a 1500,600,1930 kg 227.6 choques 17
+== 1200 1870 piezas 83 caja 0,-28,0 a 1200,600,1930 kg 145.3 choques 9
+== 900 1870 piezas 81 caja 0,-28,0 a 900,600,1930 kg 121.7 choques 9
+== 800 1870 piezas 81 caja 0,-28,0 a 800,600,1930 kg 113.9 choques 9
+[ 1870, 1980, 2080, 2100, 2100 ]

@@ -1,0 +1,56 @@
+20:04:59 dota=no cpu=100% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=1 quien=utf8
+20:05:11 dota=no cpu=100% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=11 quien=utf8
+[0propuesta] sobra 0 raro [] bajos [] aviso True
+20:05:26 dota=no cpu=100% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=10 quien=utf8
+abrió MI_PLANO.html?t=ropero&m=2400x600x2100
+[1mueble] sobra 0 raro [] bajos [] aviso True
+Ropero de 240 × 60 × 210 cm. Todavía no comprar: falta la prueba con un retazo y que un soldador revise la hoja.
+
+Volver a mi cuarto
+Mi mueble
+Qué comprar
+Armar
+Lo que falta
+Arrastra para girar. Toca una pieza para ver su nombre y medida.
+Abrir puertas y cajones
+Ver solo el acero
+De frente
+De costado
+Ropero de 240 × 60 × 210 cm
+Peso estimado
+324,8 kg
+Carga máxima
+Hasta 25 kg/m en barra, 20 kg/m en repisas, 40 kg en piso de ropa y 15 kg por cajón.
+Para tener en cuenta
+
+Todavía no comprar: este diseño de 240 × 60 × 210 cm no está probado en taller ni con retazos.
+
+Es obligatorio anclar el ropero a la pared antes de cargar o abrir los cajones.
+
+Compra las correderas telescópicas antes de cortar las cajas de cajón y verifica su espesor real (12,7 a 13 mm).
+20:05:46 dota=no cpu=100% nucleos=16/16 prioridad=NORMAL disco=NORMAL procesos=9 quien=utf8
+FALLA Locator.count: Target crashed 
+errores []
+Traceback (most recent call last):
+  File "C:\Users\lmigu\AppData\Local\Temp\muebles_cuarto\mirar4.py", line 33, in <module>
+    print("errores", err); b.close()
+                           ~~~~~~~^^
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\sync_api\_generated.py", line 16537, in close
+    return mapping.from_maybe_impl(self._sync(self._impl_obj.close(reason=reason)))
+                                   ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_browser.py", line 245, in close
+    raise e
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_browser.py", line 242, in close
+    await self._channel.send("close", None, {"reason": reason})
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\lmigu\AppData\Local\Programs\Python\Python314\Lib\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+Exception: Browser.close: Connection closed while reading from the driver

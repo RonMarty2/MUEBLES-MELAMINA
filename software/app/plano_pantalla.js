@@ -1007,6 +1007,13 @@ const PlanoPantalla = (() => {
       pMano.innerHTML = `<strong>Ten a mano:</strong> ${esc(aMano.map(x => limpiarTexto(x.nombre).replace(" con tuerca M8 común", "")).join(" · "))}`;
       card.appendChild(pMano);
     }
+    for (const [rot, tx] of [["Piezas", (p.trae || []).join(" · ")], ["Ya está puesto", p.puesto]]) {
+      if (!tx) continue;
+      const pz = document.createElement("p");
+      pz.className = "paso-mano";
+      pz.innerHTML = `<strong>${rot}:</strong> ${esc(limpiarTexto(tx))}.`;
+      card.appendChild(pz);
+    }
 
     if (p.broca) {
       const pBroca = document.createElement("p");

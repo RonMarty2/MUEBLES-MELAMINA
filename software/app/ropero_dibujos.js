@@ -476,7 +476,7 @@ const RoperoDibujos = (() => {
   }
 
   function dibujoCostadosEspejo(d) {
-    const W = 460, H = 296, fs = 17;
+    const W = 460, H = 346, fs = 17;
     const yTop = 44, hC = 178, wC = 156;
     const xIzq = 58, xDer = 246;
     let body = "";
@@ -501,6 +501,8 @@ const RoperoDibujos = (() => {
 
     body += txt(W / 2, 254, "Los bordes FRENTE se tocan al medio", fs, "middle", "rd-txt-b");
     body += txt(W / 2, 282, "Caras de adentro hacia arriba: son reflejados", fs, "middle", "rd-txt-sub");
+    body += txt(W / 2, 310, "Izquierdo: el que queda a tu izquierda", fs, "middle", "rd-txt-b");
+    body += txt(W / 2, 334, "cuando miras el ropero de frente", fs, "middle", "rd-txt-b");
 
     return {
       titulo: "Costado izquierdo y derecho: van en espejo",
@@ -803,7 +805,7 @@ const RoperoDibujos = (() => {
         svg: hoja(W, H, "Vista de costado del anclaje a la pared sobre el riel de atrás del marco con orden de taladrado, taco y tornillo", body),
       },
       {
-        titulo: "Cómo revisar el nivel con las patas",
+        titulo: "Cómo revisar el nivel con las patas (4 por módulo, ya puestas bajo los postes)",
         svg: inyectarEstilo(armado().detalleNivel()),
       },
     ];
@@ -821,7 +823,7 @@ const RoperoDibujos = (() => {
     if (arriba) b += rect(X(te.pos[1]), 34 + (alto - te.pos[2] - te.dim[2]) * K, 118, te.dim[2] * K, "rd-new2");
     const luz = po.pos[1] - pz.pos[1] - pz.dim[1];
     b += txt(218, 56, arriba ? "Puerta: por DELANTE" : "Frente: por DELANTE", fs, "start", "rd-txt-b") + txt(218, 80, "del marco, no adentro", fs, "start", "rd-txt");
-    b += txt(218, 124, `Quedan ${mmEnt(luz)} mm libres`, fs, "start", "rd-txt-b") + txt(218, 148, `desde el marco`, fs, "start", "rd-txt");
+    b += txt(218, 124, `Por detrás: ${mmEnt(luz)} mm libres`, fs, "start", "rd-txt-b") + txt(218, 148, "desde el marco", fs, "start", "rd-txt");
     b += linea(X(0) - 6, 184, 200, 184, "rd-guia");
     b += txt(W / 2, 218, "Frente del ropero a la izquierda", fs, "middle", "rd-txt-sub");
     b += txt(W / 2, 246, "Costado, techo y piso de la ropa:", fs, "middle", "rd-txt") + txt(W / 2, 270, "borde de adelante al ras del marco", fs, "middle", "rd-txt-b");
@@ -852,7 +854,7 @@ const RoperoDibujos = (() => {
       pie: "Los costados entran por el frente",
     });
 
-    const W = 460, H = 356, fs = 17;
+    const W = 460, H = 408, fs = 17;
     const xP1 = 158, xP2 = 304, wP = 20;
     const yBot = 280, yTop = 26, hDib = yBot - yTop;
     const zToY = z => yBot - (z / a.alto) * hDib;
@@ -865,6 +867,9 @@ const RoperoDibujos = (() => {
     body += txt(W / 2, yBot + 26, `Alturas desde el piso · Apoya a ${mmEnt(a.zCostado)} mm`, fs, "middle", "rd-txt-b");
     body += txt(W / 2, yBot + 50, `A ${distAdel} mm desde borde adelante y ${distAtras} mm atrás`, fs, "middle", "rd-txt");
     body += txt(W / 2, yBot + 72, "4 tornillos 4,8×32 por poste (8 por costado)", fs, "middle", "rd-txt-sub");
+    const desdeTabla = a.zTornCostado.map(z => mmEnt(z - a.zCostado));
+    body += txt(W / 2, yBot + 98, "¿Alargaste las patas? Desde abajo de la tabla:", fs, "middle", "rd-txt");
+    body += txt(W / 2, yBot + 120, `${desdeTabla.slice(0, -1).join(", ")} y ${desdeTabla[desdeTabla.length - 1]} mm`, fs, "middle", "rd-txt-b");
 
     const etiqs = a.zTornCostado.map(z => ({ y: zToY(z), z }));
     repartirY(etiqs, fs + 10, yTop + 14, yBot - 16).forEach(it => {
@@ -1112,7 +1117,7 @@ const RoperoDibujos = (() => {
     body += txt(W / 2, 270, `${mmEnt(zEje)} mm desde el piso, al centro de la barra`, fs, "middle", "rd-txt-b");
 
     return [
-      { titulo: "Dónde va la barra de colgar", svg: svgIso },
+      { titulo: `Dónde va la barra de colgar (tubo ${mmEnt(barra.dim[1])}×${mmEnt(barra.dim[2])} de ${mmEnt(barra.dim[0])} mm)`, svg: svgIso },
       { titulo: "Vista de costado: la barra baja a la U de la horquilla", svg: hoja(W, H, "Vista de costado de la horquilla con la U abierta hacia arriba y la barra 20 por 20 bajando entre sus paredes", body) },
     ];
   }
@@ -1122,6 +1127,8 @@ const RoperoDibujos = (() => {
     const ref = a.porId("refRep_1_1");
     const ang = a.porId("angRep_1_1_1");
     const retiro = rep.pos[1] - a.yMarco;
+    const porModulo = a.modulos.map((_, k) => d.piezas.filter(p => p.id.startsWith(`repisa_${k + 1}_`)).length);
+    const cuantas = porModulo.length === 1 ? `${porModulo[0]}` : porModulo.map((n, k) => `${n} en el módulo ${k + 1}`).join(", ");
 
     const svgIso = isoPaso(d, "repisas", ["repisa_", "refRep_"], {
       etiqueta: "El ropero con las repisas y sus tubos de refuerzo resaltados",
@@ -1146,7 +1153,7 @@ const RoperoDibujos = (() => {
       "Ángulo 20×20×3 ya atornillado al costado"
     );
     return [
-      { titulo: "Repisas apoyadas en sus ángulos", svg: svgIso },
+      { titulo: `Repisas apoyadas en sus ángulos (${cuantas})`, svg: svgIso },
       vistaAbajo,
       detTubo,
       detAng,
@@ -1370,7 +1377,7 @@ const RoperoDibujos = (() => {
     body += txt(W / 2, 254, "6 tornillos 4×30 por frente · desde el piso", fs, "middle", "rd-txt-sub");
 
     // Dibujo 4: Detalle tornillo 4×30 desde adentro
-    const W3 = 400, H3 = 200, fs3 = 15;
+    const W3 = 400, H3 = 248, fs3 = 15;
     let d3 = "";
     d3 += rect(108, 26, 36, 114, "rd-new");
     d3 += rect(144, 26, 36, 114, "rd-prev");
@@ -1386,6 +1393,8 @@ const RoperoDibujos = (() => {
     d3 += txt(262, yt - 6, "6 × (4×30 mm)", fs3, "start", "rd-txt-b");
     d3 += txt(262, yt + 14, "desde adentro", fs3, "start", "rd-txt-sub");
     d3 += txt(W3 / 2, 188, `Primero el tirador, atornillado desde atrás`, fs3, "middle", "rd-txt-sub");
+    d3 += txt(W3 / 2, 212, "Sus agujeros: mide en el que compraste,", fs3, "middle", "rd-txt");
+    d3 += txt(W3 / 2, 234, "de centro a centro de sus dos tornillos", fs3, "middle", "rd-txt");
 
     return [
       { titulo: "Cajones y frentes en su lugar", svg: svgIso },
@@ -1439,7 +1448,7 @@ const RoperoDibujos = (() => {
     body += txt(W / 2, yTop + hP + 54, "Desde borde puerta · 3 bisagras por puerta", fs, "middle", "rd-txt-sub");
 
     // Dibujo 2: Puerta vista por dentro (cazoletas + tirador)
-    const Wd = 480, Hd = 316, fsd = 18;
+    const Wd = 480, Hd = 392, fsd = 18;
     const dx = 30, dy = 22, dw = 92, dh = 228;
     let bd = "";
     bd += rect(dx, dy, dw, dh, "rd-new2");
@@ -1461,6 +1470,9 @@ const RoperoDibujos = (() => {
     bd += txt(xL, 198, `y a ${mmEnt(xTirBorde)} mm desde otro borde`, fsd, "start", "rd-txt-sub");
     bd += txt(xL, yCazs[0] + 6, `Cazoleta 1, centro: ${mmEnt(zCazs[0])} mm`, fsd, "start", "rd-txt-b");
     bd += txt(Wd / 2, 290, "Desde abajo de la puerta · 2 × 4×16 c/u", fsd, "middle", "rd-txt-sub");
+    bd += txt(Wd / 2, 322, "Es la puerta derecha. La izquierda va en espejo", fsd, "middle", "rd-txt-b");
+    bd += txt(Wd / 2, 352, "Agujeros del tirador: mide en el que compraste,", fsd, "middle", "rd-txt");
+    bd += txt(Wd / 2, 376, "de centro a centro de sus dos tornillos", fsd, "middle", "rd-txt");
 
     // Dibujo 3: Bisagra cazoleta vista desde arriba
     const W2 = 420, H2 = 224, fs2 = 16;
@@ -1482,7 +1494,7 @@ const RoperoDibujos = (() => {
     d2 += txt(W2 / 2, 212, `Hueco Ø${mmEnt(caz.dim[0])}: lo hizo la maderera (desde arriba)`, fs2, "middle", "rd-txt-sub");
 
     return [
-      { titulo: "Puertas colgadas y sus espacios", svg: hoja(W, H, "Vista frontal de las puertas con los espacios entre puertas, borde de puerta y poste, y cajón", body) },
+      { titulo: `Puertas colgadas y sus espacios (2 por módulo, ${d.piezas.filter(p => /^puerta_/.test(p.id)).length} en total)`, svg: hoja(W, H, "Vista frontal de las puertas con los espacios entre puertas, borde de puerta y poste, y cajón", body) },
       corteFrente(d, a, true),
       ajustarBisagra(),
       { titulo: "Puerta vista por dentro: cazoletas y tirador", svg: hoja(Wd, Hd, "Vista interior de la puerta con los centros de las 3 cazoletas desde abajo de la puerta y desde el borde, y el tirador", bd) },

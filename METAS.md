@@ -1,6 +1,6 @@
 # METAS · MUEBLES
 
-> Lo escribe `metas.py` desde `METAS.json` (27-12-2026 18:09). No se edita a mano.
+> Lo escribe `metas.py` desde `METAS.json` (01-01-2027 10:41). No se edita a mano.
 
 ## A dónde vamos
 - «mi meta final es que el programa me muestre el mueble como quedará, paso a paso, para armar, PASO A PASO NO SUPONIENDO NADA PORQUE NO SÉ NADA, MATERIALES QUE SE NECESITA, DÓNDE VA CADA COSA, CÓMO DEBERÍA QUEDAR» (Ronald, 26-12-2026)
@@ -14,7 +14,7 @@
 ## Avance total: 69 %
 Es el promedio de las metas, no el tiempo que falta.
 
-**Ahora (M6):** Diseñar y comprobar el marco de acero del ropero (experto-fabricacion y verificar-mueble); después las repisas
+**Ahora (M6):** Que Ronald mire «Mi cuarto» y marque lo que le interesa; después, prueba con retazo y soldador
 
 ## M1 · Entiendo la pantalla apenas abro: 75 %
 Ronald abre el programa y sabe qué mirar y qué tocar, sin que nadie le explique.
@@ -44,13 +44,13 @@ Ronald va a cada tienda con una hoja y vuelve con lo justo.
 
 | Listo cuando… | Avance | Prueba |
 |---|---|---|
-| Cada material tiene dibujo, para qué sirve, cuántos y dónde se pide | 75 % | un crítico leyó las 4 hojas como quien no sabe nada; corregido lo cierto (pintura, arandela ancha, pernos, los 10 autoperforantes, luz, color de la cinta); falta que Ronald las use |
+| Cada material tiene dibujo, para qué sirve, cuántos y dónde se pide | 75 % | un crítico leyó las 4 hojas como quien no sabe nada; corregido lo cierto (pintura, arandela ancha, pernos, los 10 autoperforantes, luz, color de la cinta); falta que Ronald las use. 28-12: la hoja de ferretería del escritorio de metal va en versión 3; falta corregir el diámetro del agujero de las tapas de pata (compras.js) |
 | Hay una hoja para imprimir por lugar: maderera, ferretería y soldador | 75 % | 3 hojas en A4 revisadas en PDF; falta imprimirlas de verdad |
 | Las cantidades coinciden con el dibujo | 100 % | test_compras.js y test_motor_metal.py: cantidades iguales a las del dibujo |
 
 **No entra:** Clientes, pedidos y ganancias
 
-## M4 · Lo armo paso a paso sin saber nada: 67 %
+## M4 · Lo armo paso a paso sin saber nada: 62 %
 Ronald termina el mueble sin preguntarle a un carpintero.
 
 | Listo cuando… | Avance | Prueba |
@@ -58,6 +58,7 @@ Ronald termina el mueble sin preguntarle a un carpintero.
 | Cada paso dice qué agarro, dónde va, cómo se hace, cómo debe quedar y qué hacer si quedó mal | 75 % | 20 pasos con las 5 partes; un crítico nuevo los miró y no halló nada grave; falta que Ronald los use |
 | Cada pieza y cada tornillo aparece en algún paso | 100 % | test_armado.js: cada pieza sale en algún paso y cada cantidad comprada se usa entera |
 | Un lector que no sabe del tema lo sigue sin trabarse y sin palabras sin explicar | 25 % | Ronald abrió la guía el 26-12 y no entendió los pasos; los lectores de IA sí los habían seguido, así que esa prueba no bastaba |
+| Pasó por usuarios simulados y se corrigió lo que encontraron, sin nada cambiado que falte repasar | 50 % | 28-12: 3 rondas y 7 personas (ropero, repisas, Mi cuarto y 16 pasos). Falta repasar los 6 pasos del ropero corregidos al final: 1, 3, 7, 8, 10 y 15 (lista: _AGENTES_CENTRAL/skills/probar-como-usuario/pruebas_hechas/muebles.md) |
 
 **No entra:** Enseñar a soldar: eso lo hace el soldador con su hoja
 
@@ -71,15 +72,15 @@ Que ya no sea «horrible y no se entiende».
 
 **No entra:** Aprobarla solo porque las pruebas pasan
 
-## M6 · Pongo mi cuarto y me propone muebles que entran: 69 %
+## M6 · Pongo mi cuarto y me propone muebles que entran: 75 %
 Ronald pone las medidas de su cuarto, ve 3 propuestas dentro de él y solo planifica fabricar la que le interesa.
 
 | Listo cuando… | Avance | Prueba |
 |---|---|---|
-| Mi cuarto: ancho, largo, alto, puerta, ventana y enchufes se ponen en la pantalla, con un cuarto de ejemplo cargado y su escritorio actual adentro, sin cambios | 75 % | MI_CUARTO.html instalado; usado en navegador en 6 tamaños de pantalla; falta que Ronald ponga su cuarto |
+| Mi cuarto: ancho, largo, alto, puerta, ventana y enchufes se ponen en la pantalla, con un cuarto de ejemplo cargado y su escritorio actual adentro, sin cambios | 75 % | MI_CUARTO.html instalado y usado en 6 tamaños de pantalla. 28-12: repasado por personas simuladas; corregidos los casilleros que perdían lo escrito y el mueble que salía sin pedirlo; 14 de 14 pruebas. Falta que Ronald ponga su cuarto |
 | Pido escritorio, ropero o repisas y salen 3 propuestas en 3D; cada una dice en palabras simples si entra, si la puerta y los cajones abren y si queda paso (60 cm o más) | 75 % | 116 comprobaciones de test_cuarto.js y 61 casos aparte (pasillos, puerta, ventana, techo bajo); falta que Ronald lo vea |
 | Marco «Me interesa» o «No me interesa» y al volver a abrir sigue marcado; cada propuesta dice «todavía no comprar» | 100 % | marcado en navegador, página recargada y sigue marcado; aviso «Todavía no comprar» en Propuestas |
-| Planos, materiales, compras y pasos salen solo de lo marcado «Me interesa», con su verificar-mueble propio; de lo demás, nada | 25 % | «Fabricar» abre planos, compras y pasos del escritorio marcado en sus 5 tamaños (test_mueble.js); ropero y repisas apagados; ninguno tiene aún su verificar-mueble completo |
+| Planos, materiales, compras y pasos salen solo de lo marcado «Me interesa», con su verificar-mueble propio; de lo demás, nada | 50 % | «Fabricar» abre planos, compras y pasos del escritorio (5 tamaños), el ropero (6 anchos) y las repisas (3). 28-12: hoja del soldador del ropero en versión 5, repisas en versión 3, dibujos por paso y 14 de 14 pruebas. Baja de 75 a 50 porque quedó a medias: 6 pasos del ropero sin repasar, broca del confirmat sin hoja de fabricante, comprobar que el tornillo de cabeza plana no roce en la corredera, tienda, soldador, retazo y medidas del cuarto |
 
 **No entra:** Otros muebles (cama, cocina), foto del cuarto, precios, varios cuartos a la vez
 
@@ -107,3 +108,5 @@ Ronald pone las medidas de su cuarto, ve 3 propuestas dentro de él y solo plani
 - 27-12-2026: instalado MI_CUARTO.html: cuarto, 3 propuestas y «Me interesa»; «Fabricar» sigue apagado
 - 27-12-2026: «Fabricar» encendido para el escritorio marcado de 180, 160 y 140 cm (MI_MUEBLE.html, dice «todavía no comprar»)
 - 27-12-2026: «Fabricar» también en 120 y 100 cm; en escritorios de menos de 140 cm la bandeja de cables es más corta y sus tornillos salen bien ubicados (desde 140 cm nada cambió)
+- 27-12-2026: «Fabricar» encendido también en ropero y repisas (MI_PLANO.html), con aviso «Todavía no comprar» en pantalla y en cada hoja impresa
+- 01-01-2027: se pasa aquí lo hecho el 28-12 y se suma la condición de usuarios simulados. El total baja porque se cuenta lo que faltaba repasar; no se perdió trabajo

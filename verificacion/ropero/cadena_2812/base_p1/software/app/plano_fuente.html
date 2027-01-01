@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi plano</title>
+<style>
+@font-face {
+  font-family: "Atkinson";
+  src: url("__LETRA_400__") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson";
+  src: url("__LETRA_700__") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+__PLANO_CSS__
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="barra-superior" id="barra-superior">
+    <p class="aviso-superior" id="aviso-superior">Todavía no comprar: falta probar una unión con un retazo (pedazo sobrante) y que un soldador revise su hoja: él hace el marco de acero.</p>
+    <a class="enlace-volver" href="MI_CUARTO.html">Volver a mi cuarto</a>
+  </header>
+
+  <nav aria-label="Pantallas">
+    <ol class="camino">
+      <li class="activo"><button type="button" class="paso" id="nav-mueble" aria-current="step">Mi mueble</button></li>
+      <li><button type="button" class="paso" id="nav-comprar">Qué comprar</button></li>
+      <li><button type="button" class="paso" id="nav-armar">Armar</button></li>
+      <li><button type="button" class="paso" id="nav-falta">Lo que falta</button></li>
+    </ol>
+  </nav>
+
+  <main class="contenido">
+    <section class="visor" id="visor" aria-label="Vista en tres dimensiones del mueble">
+      <canvas id="lienzo"></canvas>
+      <div class="ayuda-visor" id="ayuda-visor" role="status" aria-live="polite">Arrastra para girar. Toca una pieza para ver su nombre y medida.</div>
+      <div class="sin-webgl" id="sin-webgl" hidden>Tu navegador no pudo abrir la vista en 3D, pero puedes usar todas las medidas, hojas de compra y pasos aquí al lado.</div>
+      <div class="controles-visor" id="controles-visor">
+        <button type="button" class="btn-visor" id="btn-abrir" aria-pressed="false" hidden>Abrir puertas y cajones</button>
+        <button type="button" class="btn-visor" id="btn-acero" aria-pressed="false">Ver solo el acero</button>
+        <button type="button" class="btn-visor" id="btn-frente">De frente</button>
+        <button type="button" class="btn-visor" id="btn-costado">De costado</button>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Detalles, compras y pasos">
+      <div class="panel-cuerpo">
+        <div id="vista-mueble"></div>
+        <div id="vista-comprar" hidden></div>
+        <div id="vista-armar" hidden></div>
+        <div id="vista-falta" hidden></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+__THREE_JS__
+</script>
+<script>
+__ROPERO_METAL__
+__REPISAS_METAL__
+</script>
+<script>
+__PLANO_PANTALLA_JS__
+</script>
+</body>
+</html>

@@ -1993,7 +1993,7 @@ const RoperoMetal = (() => {
         ],
         "El mueble no se balancea ni se separa de la pared al tirar suave desde arriba.",
         "No taladres en línea con un enchufe, una llave de agua o un grifo. Si la pared es de yeso o adobe, para y pregunta: este taco no sirve. Hazlo ahora, que todavía no hay techo ni costados que estorben. Sin anclar no se ponen cajones ni puertas; si hay zócalo, rellena el hueco detrás del ángulo.",
-        ["fer_pata", "fer_tornillo48x32", "fer_taco"]
+        [ "fer_tornillo48x32", "fer_taco"]
       ),
       paso(
         "Colocar y atornillar los costados",
@@ -2059,7 +2059,7 @@ const RoperoMetal = (() => {
         "Colocar cajones, frentes y tiradores",
         [
           `Atornilla la parte de adentro de cada corredera a la caja con 3 tornillos para madera 4 × 16 mm por lado, ${yMarco - 18} mm detrás del frente de la caja. Corre las bolitas hacia adelante, mete las dos partes a la vez y empuja hasta el fondo: el cajón traba solo.`,
-          "Pon primero los tiradores en los frentes: después la caja tapa sus tornillos. Presenta cada frente (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes) y fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm: 3 abajo y 3 arriba, a " + `${tornillos.frenteAlto.join(" y ")} mm del fondo por dentro; en cada fila, a ${tornillos.frentePunta} mm de cada esquina y uno al centro.`,
+          "Pon primero los tiradores en los frentes: después la caja tapa sus tornillos. Para sus agujeros, mide en el tirador que compraste, de centro a centro de sus dos tornillos, no el largo total. Presenta cada frente (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes) y fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm: 3 abajo y 3 arriba, a " + `${tornillos.frenteAlto.join(" y ")} mm del fondo por dentro; en cada fila, a ${tornillos.frentePunta} mm de cada esquina y uno al centro.`,
           "Las cabezas de los tornillos del tirador sobresalen: hazles lugar en la caja con agujeros de 12 mm, marcados con el frente en la mano.",
         ],
         "Los frentes quedan alineados con 3 mm de luz y los cajones salen completos sin rozar.",
@@ -2070,7 +2070,7 @@ const RoperoMetal = (() => {
         "Colgar y ajustar las puertas",
         [
           "Encaja las 3 bisagras cazoleta Ø35 mm rectas en los huecos que hizo la maderera en cada puerta y fíjalas con tornillo para madera 4 × 16 mm (2 en cada cazoleta). La base ya está en el costado desde el paso de la mesa: engancha ahí la bisagra. Si es de clic, empuja hasta que suene; si es de tornillo, deslízala y aprieta. Manda la hoja de la que compres.",
-          "Regula los tornillos de las bisagras para dejar 4 mm de luz entre puertas, 2 mm con el poste y 3 mm sobre el cajón superior; coloca un tirador de 160 mm en cada puerta: sus agujeros se marcan con el tirador en la mano.",
+          "Regula los tornillos de las bisagras para dejar 4 mm de luz entre puertas, 2 mm con el poste y 3 mm sobre el cajón superior; coloca un tirador de 160 mm en cada puerta: sus agujeros se marcan con el tirador en la mano. Mide de centro a centro de sus dos tornillos, no el largo total.",
         ],
         "Las puertas giran 90° sin rozar el poste ni los cajones y cierran parejas.",
         mods.some(m => m.M === 1200) ? "No cuelgues espejos ni ganchos pesados: estas puertas ya están cerca de los 12 kg que aguantan sus bisagras." : "No cuelgues espejos ni ganchos pesados en las puertas.",
@@ -2111,6 +2111,31 @@ const RoperoMetal = (() => {
       const b = BROCAS.find(x => x[0].test(p.titulo));
       if (!b) throw new Error("Paso sin broca: " + p.titulo);
       p.broca = b[1]; p.usa = [...(p.usa || []), ...(b[2] || [])];
+    });
+    // Qué piezas de la maderera y del soldador lleva cada paso, contadas del diseño, y qué quedó puesto antes
+    const hay = (re, uno, varios) => { const n = piezas.filter(p => re.test(p.id)).length; return n ? `${n} ${n === 1 ? uno : varios}` : ""; };
+    const PIEZAS = [
+      [/^Medir tu cuarto/, ["un retazo de tubo, uno de costado y uno de puerta"]],
+      [/^Comprar las correderas/, []],
+      [/^Preparar los costados/, [hay(/^costado_/, "costado", "costados"), hay(/^angPiso_/, "ángulo para el piso de la ropa", "ángulos para el piso de la ropa"), hay(/^angRep_/, "ángulo para repisas", "ángulos para repisas"), hay(/^horquilla_/, "horquilla de la barra", "horquillas de la barra")]],
+      [/^Entrar y parar/, [nMod === 1 ? "1 marco soldado" : `${nMod} marcos soldados`]],
+      [/^Atornillar la tapa/, [hay(/^tapaTrasera_/, "tapa trasera", "tapas traseras")]],
+      [/^Unir los dos/, [], "los marcos, parados uno al lado del otro"],
+      [/^Arrimar a la pared/, [hay(/^anguloParedH_/, "ángulo de pared", "ángulos de pared") + ", del soldador", "un nivel (regla con burbuja)"], `las patas, ${piezas.filter(p => /^pata_1_/.test(p.id)).length} por módulo: aquí solo se regulan`],
+      [/^Colocar y atornillar los costados/, [hay(/^costado_/, "costado", "costados") + " con sus herrajes"]],
+      [/^Colocar el techo/, [hay(/^techo_/, "techo", "techos")]],
+      [/^Armar el piso/, [hay(/^pisoRopa_/, "piso de la ropa", "pisos de la ropa"), hay(/^refPiso_/, "tubo de refuerzo", "tubos de refuerzo")], "sus ángulos, en los costados"],
+      [/^Colocar la barra/, [hay(/^barra_/, "barra de colgar", "barras de colgar")], "las horquillas, en los costados"],
+      [/^Colocar las repisas/, [hay(/^repisa_/, "repisa", "repisas"), hay(/^refRep_/, "tubo de refuerzo", "tubos de refuerzo")], "sus ángulos, en los costados"],
+      [/^Armar las cajas/, [hay(/^fondoCaja_/, "fondo", "fondos"), hay(/^ladoCaja/, "lado", "lados"), hay(/^(frenteCaja|atrasCaja)_/, "tabla de frente y atrás", "tablas de frente y atrás")]],
+      [/^Colocar cajones/, [hay(/^fondoCaja_/, "caja armada", "cajas armadas"), hay(/^frenteCajon_/, "frente de cajón", "frentes de cajón"), "la parte de la corredera que guardaste"], "la otra parte de la corredera, en los costados"],
+      [/^Colgar y ajustar/, [hay(/^puerta_/, "puerta", "puertas")], "la base de cada bisagra, en los costados"],
+      [/^Cargar de a poco/, []],
+    ];
+    pasos.forEach(p => {
+      const b = PIEZAS.find(x => x[0].test(p.titulo));
+      if (!b) throw new Error("Paso sin piezas: " + p.titulo);
+      p.trae = b[1].filter(Boolean); p.puesto = b[2] || "";
     });
 
     const kg40 = largos40.reduce((s, l) => s + l / 1000 * KG_M["40×40×2"], 0);

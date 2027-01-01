@@ -1,0 +1,17 @@
+MAL 390: tres medidas seguidas ['280', '420', '245']
+OK  390: ya no dice «ejemplo» 
+MAL 390: escribir y pasar a Propuestas (3000, 4200)
+MAL 390: teclear 310 y tocar + 310
+MAL 390: teclear en uno y tocar + de otro ('240', '420')
+OK  390: medida imposible avisa y frena 
+MAL 390: corregida, se quita el aviso y sigue el foco Quitar 5 cm de ancho (paredes a y c)
+OK  390: sin errores []
+MAL 1366: tres medidas seguidas ['280', '420', '245']
+OK  1366: ya no dice «ejemplo» 
+MAL 1366: escribir y pasar a Propuestas (3000, 4200)
+MAL 1366: teclear 310 y tocar + 310
+MAL 1366: teclear en uno y tocar + de otro ('240', '420')
+OK  1366: medida imposible avisa y frena 
+MAL 1366: corregida, se quita el aviso y sigue el foco Quitar 5 cm de ancho (paredes a y c)
+OK  1366: sin errores []
+10 MAL
