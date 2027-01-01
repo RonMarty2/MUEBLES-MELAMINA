@@ -704,7 +704,7 @@ const RoperoMetal = (() => {
         "Colocar cajones, frentes y tiradores",
         [
           `Atornilla la parte de adentro de cada corredera a la caja con 3 tornillos para madera 4 × 16 mm por lado, ${yMarco - 18} mm detrás del frente de la caja. Corre las bolitas hacia adelante, mete las dos partes a la vez y empuja hasta el fondo: el cajón traba solo.`,
-          "Pon primero los tiradores en los frentes: después la caja tapa sus tornillos. Para sus agujeros, mide en el tirador que compraste, de centro a centro de sus dos tornillos, no el largo total. Presenta cada frente (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes) y fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm: 3 abajo y 3 arriba, a " + `${tornillos.frenteAlto.join(" y ")} mm del fondo por dentro; en cada fila, a ${tornillos.frentePunta} mm de cada esquina y uno al centro.`,
+          "Pon primero los tiradores en los frentes: después la caja tapa sus tornillos. Para sus agujeros, mide en el tirador que compraste, de centro a centro de sus dos tornillos, no el largo total. " + (mods.some(m => m.M === 1200) ? "A lo ancho van donde dice el dibujo" : "A lo ancho va al medio del frente") + ". Presenta cada frente (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes) y fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm: 3 abajo y 3 arriba, a " + `${tornillos.frenteAlto.join(" y ")} mm del fondo por dentro; en cada fila, a ${tornillos.frentePunta} mm de cada esquina y uno al centro.`,
           "Las cabezas de los tornillos del tirador sobresalen: hazles lugar en la caja con agujeros de 12 mm, marcados con el frente en la mano.",
         ],
         "Los frentes quedan alineados con 3 mm de luz y los cajones salen completos sin rozar.",
@@ -762,7 +762,7 @@ const RoperoMetal = (() => {
     const PIEZAS = [
       [/^Medir tu cuarto/, ["un retazo de tubo, uno de costado y uno de puerta"]],
       [/^Comprar las correderas/, []],
-      [/^Preparar los costados/, [hay(/^costado_/, "costado", "costados"), hay(/^angPiso_/, "ángulo para el piso de la ropa", "ángulos para el piso de la ropa"), hay(/^angRep_/, "ángulo para repisas", "ángulos para repisas"), hay(/^horquilla_/, "horquilla de la barra", "horquillas de la barra")]],
+      [/^Preparar los costados/, [hay(/^costado_/, "costado", "costados"), hay(/^angPiso_/, "ángulo para el piso de la ropa", "ángulos para el piso de la ropa"), hay(/^angRep_/, "ángulo para repisas", "ángulos para repisas"), hay(/^horquilla_/, "horquilla de la barra", "horquillas de la barra"), hay(/^corredera(Izq|Der)_/, "corredera", "correderas"), hay(/^baseBisagra/, "base de bisagra", "bases de bisagra"), `${piezas.reduce((n, p) => n + (/^(corredera(Izq|Der)|angPiso|angRep)_/.test(p.id) ? 3 : /^(baseBisagra|horquilla_)/.test(p.id) ? 2 : 0), 0)} tornillos 4 × 16`]],
       [/^Entrar y parar/, [nMod === 1 ? "1 marco soldado" : `${nMod} marcos soldados`]],
       [/^Atornillar la tapa/, [hay(/^tapaTrasera_/, "tapa trasera", "tapas traseras")]],
       [/^Unir los dos/, [], "los marcos, parados uno al lado del otro"],

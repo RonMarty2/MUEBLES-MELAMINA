@@ -745,7 +745,7 @@ const Armado = (() => {
       cuidado: "Ponte los lentes: salta viruta de metal.",
       porque: "Atornillado se puede sacar para limpiar o cambiar cables.",
       piezas: nombres(q.extra.malla), usa: { "H-30": pestanas.length },
-      dibujos: [dib("Dónde va la malla", dibujo(marcos.concat(q.extra.malla), { resaltar: nombres(q.extra.malla), etiqueta: "El marco del escritorio con la malla resaltada atrás" }))],
+      dibujos: [dib("Dónde va la malla", dibujo(q.marco.concat(q.extra.malla), { resaltar: nombres(q.extra.malla), etiqueta: "El marco del escritorio con la malla resaltada atrás" }))],
     }));
     if (conEstante) armar.push(paso({
       id: "estante", titulo: "Pon la tabla del estante de la CPU", ayuda: true,
@@ -759,7 +759,7 @@ const Armado = (() => {
       mal: [si("un tornillo no entra", "afloja los otros, mueve un poco la tabla y prueba otra vez."),
         si("una pata corta queda en el aire", "gira su pata regulable hasta que toque.")],
       piezas: nombres(q.extra.estante), usa: usaTornillos(q.hEstante.length, q.extra.estante[0].dim[2]),
-      dibujos: [dib("La tabla del estante", dibujo(marcos.concat(q.extra.estante, q.extra.malla), { resaltar: nombres(q.extra.estante), etiqueta: "El marco con la tabla del estante resaltada" })),
+      dibujos: [dib("La tabla del estante", dibujo(q.marco.concat(q.extra.estante, q.extra.malla), { resaltar: nombres(q.extra.estante), etiqueta: "El marco con la tabla del estante resaltada" })),
         dib("El tornillo por dentro", detalleTapa("estante", q.extra.estante[0].dim[2]))],
     }));
     if (q.extra.repisaPared.length) {

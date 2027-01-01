@@ -18,7 +18,7 @@ with sync_playwright() as p:
               return [s.length, document.documentElement.scrollWidth>innerWidth+1, s.some(x=>x.getBoundingClientRect().height<60), s.length?chica:99] }""")
             if bool(d[0]) != bool(hay) or d[1] or d[2] or d[3] < 11.5: flojos.append((i + 1, d))
             if len(sys.argv) > 2 and w == 390 and hay and i in (2, 9): g.locator(".paso-dibujos").screenshot(path=f"{sys.argv[2]}/armar_{i+1}.png")
-            if i < total - 1: g.locator("#vista-armar button", has_text="Siguiente").click()
+            if i < total - 1: g.locator("#vista-armar button", has_text="Siguiente").first.click()
         ok = not flojos and not err; mal += not ok
         print("OK " if ok else "MAL", w, q, total, "pasos", flojos, err, flush=True); g.close()
     b.close()

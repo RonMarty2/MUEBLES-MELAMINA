@@ -1076,6 +1076,19 @@ const PlanoPantalla = (() => {
     card.appendChild(labelH);
 
     cont.appendChild(card);
+
+    if (idx < pasos.length - 1) {
+      const btnFin = document.createElement("button");
+      btnFin.type = "button";
+      btnFin.className = "btn-sec";
+      btnFin.style.cssText = "display:block;width:100%;margin-top:14px";
+      btnFin.textContent = "Siguiente";
+      btnFin.addEventListener("click", () => {
+        btnSig.click();
+        $("vista-armar").scrollIntoView({ block: "start" });
+      });
+      cont.appendChild(btnFin);
+    }
   }
 
   function renderFalta() {

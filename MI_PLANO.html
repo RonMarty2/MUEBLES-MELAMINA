@@ -1414,7 +1414,7 @@ const RoperoMetal = (() => {
         "Colocar cajones, frentes y tiradores",
         [
           `Atornilla la parte de adentro de cada corredera a la caja con 3 tornillos para madera 4 × 16 mm por lado, ${yMarco - 18} mm detrás del frente de la caja. Corre las bolitas hacia adelante, mete las dos partes a la vez y empuja hasta el fondo: el cajón traba solo.`,
-          "Pon primero los tiradores en los frentes: después la caja tapa sus tornillos. Para sus agujeros, mide en el tirador que compraste, de centro a centro de sus dos tornillos, no el largo total. Presenta cada frente (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes) y fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm: 3 abajo y 3 arriba, a " + `${tornillos.frenteAlto.join(" y ")} mm del fondo por dentro; en cada fila, a ${tornillos.frentePunta} mm de cada esquina y uno al centro.`,
+          "Pon primero los tiradores en los frentes: después la caja tapa sus tornillos. Para sus agujeros, mide en el tirador que compraste, de centro a centro de sus dos tornillos, no el largo total. " + (mods.some(m => m.M === 1200) ? "A lo ancho van donde dice el dibujo" : "A lo ancho va al medio del frente") + ". Presenta cada frente (220 mm de alto, dejando 30 mm abajo y 3 mm entre frentes) y fíjalo desde adentro con 6 tornillos para madera 4 × 30 mm: 3 abajo y 3 arriba, a " + `${tornillos.frenteAlto.join(" y ")} mm del fondo por dentro; en cada fila, a ${tornillos.frentePunta} mm de cada esquina y uno al centro.`,
           "Las cabezas de los tornillos del tirador sobresalen: hazles lugar en la caja con agujeros de 12 mm, marcados con el frente en la mano.",
         ],
         "Los frentes quedan alineados con 3 mm de luz y los cajones salen completos sin rozar.",
@@ -1472,7 +1472,7 @@ const RoperoMetal = (() => {
     const PIEZAS = [
       [/^Medir tu cuarto/, ["un retazo de tubo, uno de costado y uno de puerta"]],
       [/^Comprar las correderas/, []],
-      [/^Preparar los costados/, [hay(/^costado_/, "costado", "costados"), hay(/^angPiso_/, "ángulo para el piso de la ropa", "ángulos para el piso de la ropa"), hay(/^angRep_/, "ángulo para repisas", "ángulos para repisas"), hay(/^horquilla_/, "horquilla de la barra", "horquillas de la barra")]],
+      [/^Preparar los costados/, [hay(/^costado_/, "costado", "costados"), hay(/^angPiso_/, "ángulo para el piso de la ropa", "ángulos para el piso de la ropa"), hay(/^angRep_/, "ángulo para repisas", "ángulos para repisas"), hay(/^horquilla_/, "horquilla de la barra", "horquillas de la barra"), hay(/^corredera(Izq|Der)_/, "corredera", "correderas"), hay(/^baseBisagra/, "base de bisagra", "bases de bisagra"), `${piezas.reduce((n, p) => n + (/^(corredera(Izq|Der)|angPiso|angRep)_/.test(p.id) ? 3 : /^(baseBisagra|horquilla_)/.test(p.id) ? 2 : 0), 0)} tornillos 4 × 16`]],
       [/^Entrar y parar/, [nMod === 1 ? "1 marco soldado" : `${nMod} marcos soldados`]],
       [/^Atornillar la tapa/, [hay(/^tapaTrasera_/, "tapa trasera", "tapas traseras")]],
       [/^Unir los dos/, [], "los marcos, parados uno al lado del otro"],
@@ -4199,7 +4199,7 @@ const RoperoDibujos = (() => {
     });
 
     // Dibujo 2: Vista de costado — corredera en la caja y frente sobre la caja
-    const Wc = 480, Hc = 320, fsc = 18;
+    const Wc = 480, Hc = 348, fsc = 18;
     let bc = "";
     // Frente (izquierda), tirador, caja (derecha), corredera en lado de la caja
     bc += rect(62, 22, 16, 134, "rd-new");
@@ -4220,7 +4220,9 @@ const RoperoDibujos = (() => {
     bc += txt(18, 222, `Cajón de arriba: frente baja ${mmEnt(baja2)}, sube ${mmEnt(sube2)} mm`, fsc, "start", "rd-txt");
     bc += txt(18, 250, `Sobresale ${mmEnt(sobresale)} mm a cada lado de la caja`, fsc, "start", "rd-txt");
     bc += txt(18, 278, `Tirador: a ${mmEnt(zTir)} mm desde abajo del frente`, fsc, "start", "rd-txt");
-    bc += txt(18, 306, "Medidas desde abajo y frente de la caja", fsc, "start", "rd-txt-sub");
+    const tirX = a.pref("tiradorCaj_1_1").map(t => t.pos[0] + t.dim[0] / 2 - f1.pos[0]);
+    bc += txt(18, 306, tirX.length === 1 ? `y al medio: su centro a ${mmEnt(tirX[0])} mm de cada punta` : `a lo ancho: a ${tirX.map(mmEnt).join(" y ")} mm de la izquierda`, fsc, "start", "rd-txt");
+    bc += txt(18, 334, "Medidas desde abajo y frente de la caja", fsc, "start", "rd-txt-sub");
 
     // Dibujo 3: Vista frontal — espacios entre frentes
     const W = 440, H = 266, fs = 16;
@@ -5538,6 +5540,19 @@ const PlanoPantalla = (() => {
     card.appendChild(labelH);
 
     cont.appendChild(card);
+
+    if (idx < pasos.length - 1) {
+      const btnFin = document.createElement("button");
+      btnFin.type = "button";
+      btnFin.className = "btn-sec";
+      btnFin.style.cssText = "display:block;width:100%;margin-top:14px";
+      btnFin.textContent = "Siguiente";
+      btnFin.addEventListener("click", () => {
+        btnSig.click();
+        $("vista-armar").scrollIntoView({ block: "start" });
+      });
+      cont.appendChild(btnFin);
+    }
   }
 
   function renderFalta() {

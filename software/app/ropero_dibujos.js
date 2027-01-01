@@ -1324,7 +1324,7 @@ const RoperoDibujos = (() => {
     });
 
     // Dibujo 2: Vista de costado — corredera en la caja y frente sobre la caja
-    const Wc = 480, Hc = 320, fsc = 18;
+    const Wc = 480, Hc = 348, fsc = 18;
     let bc = "";
     // Frente (izquierda), tirador, caja (derecha), corredera en lado de la caja
     bc += rect(62, 22, 16, 134, "rd-new");
@@ -1345,7 +1345,9 @@ const RoperoDibujos = (() => {
     bc += txt(18, 222, `Cajón de arriba: frente baja ${mmEnt(baja2)}, sube ${mmEnt(sube2)} mm`, fsc, "start", "rd-txt");
     bc += txt(18, 250, `Sobresale ${mmEnt(sobresale)} mm a cada lado de la caja`, fsc, "start", "rd-txt");
     bc += txt(18, 278, `Tirador: a ${mmEnt(zTir)} mm desde abajo del frente`, fsc, "start", "rd-txt");
-    bc += txt(18, 306, "Medidas desde abajo y frente de la caja", fsc, "start", "rd-txt-sub");
+    const tirX = a.pref("tiradorCaj_1_1").map(t => t.pos[0] + t.dim[0] / 2 - f1.pos[0]);
+    bc += txt(18, 306, tirX.length === 1 ? `y al medio: su centro a ${mmEnt(tirX[0])} mm de cada punta` : `a lo ancho: a ${tirX.map(mmEnt).join(" y ")} mm de la izquierda`, fsc, "start", "rd-txt");
+    bc += txt(18, 334, "Medidas desde abajo y frente de la caja", fsc, "start", "rd-txt-sub");
 
     // Dibujo 3: Vista frontal — espacios entre frentes
     const W = 440, H = 266, fs = 16;

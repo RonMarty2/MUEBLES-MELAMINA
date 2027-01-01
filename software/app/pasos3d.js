@@ -1491,6 +1491,8 @@ const Pasos3D = (() => {
     const grupoHerrajes = new THREE.Group();
     const grupoMiniMarca = new THREE.Group();
     scene.add(grupoEscritorio, grupoBrazo, grupoTapa, grupoCorte, grupoHerrajes, grupoMiniMarca);
+    // En la malla y el estante la parte corta todavía está suelta: se une después
+    if (id === "malla" || id === "estante") grupoBrazo.visible = false;
 
     const esferaMini = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), matMarcaMini);
     esferaMini.renderOrder = 999;

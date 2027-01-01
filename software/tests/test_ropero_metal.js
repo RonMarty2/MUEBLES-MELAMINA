@@ -360,3 +360,17 @@ console.log(`OK (${comprobaciones} comprobaciones)`);
   }
   console.log("OK piezas de cada paso");
 }
+
+// 01-01-2027 (Wilma; aprobado por Ronald): el paso 3 cuenta correderas, bases y tornillos; el 14 dice el tirador a lo ancho, igual que el diseño
+{
+  const R = require("../app/ropero_metal.js"), D = require("../app/ropero_dibujos.js"), ok = require("assert");
+  for (const ancho of [800, 900, 1200, 1500, 1800, 2400]) {
+    const d = R.despiece({ ancho, fondo: 600, alto: 2100 }), n = re => d.piezas.filter(p => re.test(p.id)).length, t = d.pasos.find(p => p.titulo.startsWith("Preparar los costados")).trae.join(" · ");
+    ok(t.includes(`${n(/^corredera(Izq|Der)_/)} correderas`) && t.includes(`${n(/^baseBisagra/)} bases de bisagra`), `${ancho}: ${t}`);
+    ok(t.includes(`${3 * (n(/^corredera(Izq|Der)_/) + n(/^angPiso_/) + n(/^angRep_/)) + 2 * (n(/^baseBisagra/) + n(/^horquilla_/))} tornillos 4 × 16`), `${ancho}: ${t}`);
+    const f = d.piezas.find(p => p.id === "frenteCajon_1_1"), c = d.piezas.filter(p => /^tiradorCaj_1_1(_|$)/.test(p.id)).map(p => p.pos[0] + p.dim[0] / 2 - f.pos[0]);
+    ok(c.length === 1 ? c[0] === f.dim[0] / 2 : c[0] === f.dim[0] - c[1], `${ancho}: tirador ${c} en ${f.dim[0]}`);
+    ok(/A lo ancho va/.test(d.pasos.find(p => p.titulo.startsWith("Colocar cajones")).hacer.join(" ")), `${ancho}: falta el tirador a lo ancho`);
+  }
+  console.log("OK cantidades del paso 3 y tirador a lo ancho");
+}
