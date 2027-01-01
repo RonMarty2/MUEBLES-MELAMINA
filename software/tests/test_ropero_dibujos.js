@@ -524,3 +524,10 @@ console.log(`OK: ${ANCHOS.length * ALTOS.length} combinaciones, ${totalDibujos} 
   }
   console.log("OK cantidades, espejo y alturas desde la tabla");
 }
+
+// 01-01-2027 (Teresa; aprobado por Ronald): en el paso 14 el tirador se mide en el frente y ninguna línea dice lo contrario
+{
+  const s = require("fs").readFileSync(require("path").join(__dirname, "../app/ropero_dibujos.js"), "utf8"), ok = require("assert");
+  ok(s.includes("El tirador se mide en el frente, no en la caja") && !s.includes("Medidas desde abajo y frente de la caja"), "paso 14: el tirador se contradice");
+  console.log("OK el tirador del paso 14 se mide en el frente");
+}

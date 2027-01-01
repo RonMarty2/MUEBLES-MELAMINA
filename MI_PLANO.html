@@ -4222,7 +4222,7 @@ const RoperoDibujos = (() => {
     bc += txt(18, 278, `Tirador: a ${mmEnt(zTir)} mm desde abajo del frente`, fsc, "start", "rd-txt");
     const tirX = a.pref("tiradorCaj_1_1").map(t => t.pos[0] + t.dim[0] / 2 - f1.pos[0]);
     bc += txt(18, 306, tirX.length === 1 ? `y al medio: su centro a ${mmEnt(tirX[0])} mm de cada punta` : `a lo ancho: a ${tirX.map(mmEnt).join(" y ")} mm de la izquierda`, fsc, "start", "rd-txt");
-    bc += txt(18, 334, "Medidas desde abajo y frente de la caja", fsc, "start", "rd-txt-sub");
+    bc += txt(17, 334, "El tirador se mide en el frente, no en la caja", fsc, "start", "rd-txt-sub");
 
     // Dibujo 3: Vista frontal — espacios entre frentes
     const W = 440, H = 266, fs = 16;
