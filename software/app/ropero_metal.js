@@ -20,6 +20,7 @@ const RoperoMetal = (() => {
   // Agujeros del soldador (cuentas y fuentes: AI_OPERATING_SYSTEM/15_AGUJEROS_DEL_SOLDADOR.md)
   const AG_4 = 5, AG_M8 = 9;                    // tornillo de 4 (el mismo de los refuerzos) y rosca M8
   const PUNTA_ANG = 30, PUNTA_ANG_TABLA = 80;   // ángulos de apoyo: del extremo al primer agujero
+  const CABEZA_TAPON = 3;                       // solo para el dibujo: la de verdad se mide en el tapón que se compre
   const U_DENTRO = 20.5, U_PARED = 15;          // asiento de la barra
   const AG_HORQ = 10;                           // de la horquilla: a los bordes
 
@@ -50,6 +51,31 @@ const RoperoMetal = (() => {
       else libres.push(BARRA_LARGO - l - SIERRA);
     }
     return libres;
+  }
+
+  // Placas enteras que hacen falta, con la veta a lo largo (sin girar) y 4 mm entre tablas.
+  // Prueba varios órdenes de corte siempre iguales y se queda con el que gasta menos.
+  const SEPARA_CORTE = 4;
+  function placasDe(tablas) {
+    const todas = tablas.flatMap(t => Array.from({ length: t.cantidad }, () => [t.largo + SEPARA_CORTE, t.ancho + SEPARA_CORTE]));
+    const ordenes = [t => t[0] * t[1], t => t[0], t => t[1], t => t[0] + 2 * t[1], t => t[0] + 4 * t[1], t => 2 * t[0] + t[1]];
+    let mejor = Infinity;
+    for (const o of ordenes) for (const aLoLargo of [true, false]) for (const justo of [(a, b) => Math.min(a, b), (a, b) => b, (a, b) => a]) {
+      const placas = [];
+      for (const [w, h] of [...todas].sort((a, b) => o(b) - o(a) || b[0] - a[0])) {
+        let elegido = null;
+        placas.forEach((libres, n) => libres.forEach((q, i) => {
+          if (w > q[0] || h > q[1]) return;
+          const v = n * 1e5 + justo(q[0] - w, q[1] - h);
+          if (!elegido || v < elegido.v) elegido = { v, n, i };
+        }));
+        if (!elegido) { placas.push([[PLACA_LARGO + SEPARA_CORTE, PLACA_ANCHO + SEPARA_CORTE]]); elegido = { n: placas.length - 1, i: 0 }; }
+        const [L, H] = placas[elegido.n].splice(elegido.i, 1)[0];
+        placas[elegido.n].push(...(aLoLargo ? [[L - w, h], [L, H - h]] : [[L - w, H], [w, H - h]]));
+      }
+      mejor = Math.min(mejor, placas.length);
+    }
+    return mejor;
   }
 
   function despiece(medidas) {
@@ -225,13 +251,13 @@ const RoperoMetal = (() => {
       });
 
       if (modInfo.tipo === "A") {
-        const lBarra = M - 124;
+        const lBarra = M - 124;   // de punta a punta CON sus dos tapones: entre las horquillas hay M - 122
         const zBarra = H - 500 - TUBO_FINO / 2; // H - 510..H - 490, eje en H - 500
         const yBarra = 300 - TUBO_FINO / 2;
-        poner(`barra_${mNum}`, "Barra de colgar", "marco", "metal", [x0 + 62, yBarra, zBarra], [lBarra, TUBO_FINO, TUBO_FINO], modName);
+        poner(`barra_${mNum}`, "Barra de colgar", "marco", "metal", [x0 + 62 + CABEZA_TAPON, yBarra, zBarra], [lBarra - 2 * CABEZA_TAPON, TUBO_FINO, TUBO_FINO], modName);
         largos20.push(lBarra);
-        poner(`tapon20_${mNum}_1`, "Tapón 20×20 barra izq", "herrajes", "herraje", [x0 + 62, yBarra, zBarra], [3, TUBO_FINO, TUBO_FINO], modName);
-        poner(`tapon20_${mNum}_2`, "Tapón 20×20 barra der", "herrajes", "herraje", [x1 - 65, yBarra, zBarra], [3, TUBO_FINO, TUBO_FINO], modName);
+        poner(`tapon20_${mNum}_1`, "Tapón 20×20 barra izq", "herrajes", "herraje", [x0 + 62, yBarra, zBarra], [CABEZA_TAPON, TUBO_FINO, TUBO_FINO], modName);
+        poner(`tapon20_${mNum}_2`, "Tapón 20×20 barra der", "herrajes", "herraje", [x1 - 62 - CABEZA_TAPON, yBarra, zBarra], [CABEZA_TAPON, TUBO_FINO, TUBO_FINO], modName);
         totalTapones20 += 2;
 
         // Horquillas de z = H - 520 a H - 460 (22 mm libres debajo del ángulo de la repisa alta; así la percha pasa bajo el tubo)
@@ -371,15 +397,16 @@ const RoperoMetal = (() => {
     cu("Tornillo de 4 × 16 mm en ángulo (entra en melamina de 18 mm)", 16 - E_ANGULO, ESPESOR, "mm");
     cu("Tornillo de 4 × 30 mm en frente de cajón (entra en doble tabla de 36 mm)", 30, ESPESOR * 2, "mm");
 
+    const esBarra = l => mods.some(m => m.tipo === "A" && l === m.M - 124);
     const resumenTubo = (tubo, largos, para) => {
       const grupos = new Map();
       for (const l of largos) grupos.set(l, (grupos.get(l) || 0) + 1);
-      return [...grupos.entries()].map(([largo, cantidad]) => ({ tubo, largo, cantidad, para: para(largo) }));
+      return [...grupos.entries()].map(([largo, cantidad]) => ({ tubo, largo, cantidad, para: para(largo), ...(tubo === "20×20×1,6" && esBarra(largo) ? { conTapones: true } : {}) }));
     };
 
     const tubos = [
       ...resumenTubo("40×40×2", largos40, l => l === H - ALTO_PATA ? "postes, parados" : l === MARCO_Y - 2 * TUBO_MARCO ? "rieles cortos, del poste de adelante al de atrás" : "rieles largos, entre los postes de izquierda y derecha"),
-      ...resumenTubo("20×20×1,6", largos20, l => mods.some(m => m.tipo === "A" && l === m.M - 124) ? "barra de colgar: se entrega suelta" : "refuerzos de las tablas: se entregan sueltos"),
+      ...resumenTubo("20×20×1,6", largos20, l => esBarra(l) ? "barra de colgar: se corta según el tapón; mira «Qué se entrega suelto»" : "refuerzos de las tablas: se entregan sueltos"),
       ...resumenTubo("ángulo 20×20×3", largosAng, l => l === 500 ? "apoyo del piso de la ropa: se entregan sueltos" : "apoyo de las repisas: se entregan sueltos"),
     ];
 
@@ -405,7 +432,8 @@ const RoperoMetal = (() => {
         "u",
         `${t.cantos}. Para ${t.para}. Entra en placa de ${PLACA_LARGO} × ${PLACA_ANCHO} mm.`)
     );
-    const clavesTablas = madereraTablas.map(x => x.clave);
+    const nPlacas = placasDe(tablas.filter(t => t.espesor === ESPESOR));
+    const clavesTablas = [...madereraTablas.map(x => x.clave), "mad_placas"];
 
     const metrosPlanchuela = red(
       (totalPatas * (40 + SIERRA) + totalHorquillas * (120 + SIERRA) + totalAngulosPared * (103 + SIERRA)) / 1000,
@@ -431,6 +459,8 @@ const RoperoMetal = (() => {
     const compras = {
       maderera: [
         ...madereraTablas,
+        c("mad_placas", `Placas enteras de melamina de 18 mm (${PLACA_LARGO} × ${PLACA_ANCHO} mm)`, nPlacas, "u",
+          "De aquí salen todas las tablas de 18 mm de esta lista, con la veta a lo largo. Pide el precio por placas, no por metro cuadrado, y que la maderera confirme el número con su plano de corte."),
         c("mad_canto", "Canto PVC pegado en los bordes visibles", 1, "servicio",
           `Lo pega la maderera según el detalle de cada tabla (total ${red(areaMelamina, 1)} m² de melamina 18 mm y ${red(areaFibro, 1)} m² de fibrofácil 3 mm).`),
         c("mad_cazoleta", "Hueco Ø35 mm para bisagra en las puertas", totalBisagras, "u",
@@ -443,7 +473,7 @@ const RoperoMetal = (() => {
       ferreteria: [
         c("fer_pata", "Pata regulable con rosca M8 de 15 mm", totalPatas, "u", "4 por módulo."),
         c("fer_tapon40", "Tapón plástico 40×40 mm", totalTapones40, "u", "Uno en la punta superior de cada poste."),
-        c("fer_tapon20", "Tapón plástico 20×20 mm", totalTapones20, "u", "Uno en cada punta de la barra de colgar."),
+        c("fer_tapon20", "Tapón plástico 20×20 mm", totalTapones20, "u", "Uno en cada punta de la barra de colgar. Cómpralos antes de cortar la barra y dale uno al soldador: el largo se saca midiendo su cabeza."),
         c("fer_bisagra", "Bisagra cazoleta Ø35 mm recta (codo 0) con base", totalBisagras, "u", "3 por puerta; con su base y el tornillo de ajuste."),
         c("fer_corredera", "Corredera telescópica de 500 mm (extensión total)", totalCorrederas, "par", "1 par por cajón; verificar que mida 12,7 a 13 mm de espesor."),
         c("fer_tirador", "Tirador de 160 mm con sus tornillos M4 × 25", totalTiradores, "u", mods.some(m => m.M === 1200) ? "1 por puerta y 2 por cajón. Con sus tornillos M4 × 25 mm, para tabla de 18 mm." : "1 por puerta y 1 por cajón. Con sus tornillos M4 × 25 mm, para tabla de 18 mm."),
@@ -544,6 +574,7 @@ const RoperoMetal = (() => {
       que: `${nMod === 2 ? "Son 2 marcos de tubo separados. El cliente los une después con pernos" : "Es 1 marco de tubo"}. Cada marco mide ${mods[0].M} mm de ancho y ${MARCO_Y} mm de fondo (con las puertas y la tapa de atrás llega a ${FONDO}), con 4 postes y 8 rieles: 4 abajo y 4 arriba. Las tablas de melamina las pone el cliente.`,
       suelda: [
         "Los 4 postes y los 8 rieles de cada marco. Los rieles de abajo van al ras de la punta de abajo del tubo; los de arriba, al ras de la punta de arriba.",
+        "Rebaja los cordones por dentro del marco, donde entran el techo y los costados: van con 1 mm de juego y un cordón salido no los deja entrar. Rebaja solo el cordón, no la pared del tubo.",
         "En la punta de abajo de cada poste, su tapa de planchuela con la tuerca M8 soldada por dentro. La punta de arriba queda abierta: el cliente le pone un tapón de plástico.",
         ...(nMod === 2 ? [`Los casquillos de los postes del medio, y ${totalPernos} tuercas M8 en uno solo de los dos marcos.`] : []),
         "En cada horquilla, su asiento en U. La horquilla terminada no se suelda al marco.",
@@ -551,6 +582,7 @@ const RoperoMetal = (() => {
       suelto: [
         "Los ángulos de apoyo 20×20×3: el cliente los atornilla a las tablas.",
         "Los tubos de refuerzo 20×20×1,6, perforados, y la barra de colgar. No llegan de poste a poste y así está bien: van debajo de las tablas o sobre las horquillas.",
+        ...mods.filter(m => m.tipo === "A").slice(0, 1).map(m => `La barra de colgar se corta según el tapón que compre el cliente: pídele uno. Entre las horquillas hay ${m.M - 122} mm; con sus 2 tapones puestos, la barra tiene que medir ${m.M - 124}. Corta ${m.M - 124} menos la cabeza de los 2 tapones, lo que queda fuera del tubo.`),
         `Las ${totalHorquillas} horquillas y los ${totalAngulosPared} ángulos a la pared, ya doblados y perforados.`,
         "Todo va pintado igual que el marco, también lo suelto. Tapa las roscas antes de pintar.",
       ],
@@ -568,7 +600,7 @@ const RoperoMetal = (() => {
           "Antes de mandar a cortar todo, haz una prueba con un retazo de tubo 40×40 mm, un retazo de costado y uno de puerta para confirmar que la bisagra recta abre 90° sin rozar el poste.",
         ],
         "La puerta de tu cuarto mide 80 × 205 cm o más y el retazo de puerta abre 90° sin tocar el retazo de tubo.",
-        "Todavía no compres ni cortes el lote completo si la puerta roza o si el marco no entra por la puerta o el pasillo.",
+        "No taladres en línea con un enchufe, una llave de agua o un grifo. Todavía no compres ni cortes el lote completo si la puerta roza o si el marco no entra por la puerta o el pasillo.",
         ["fer_taco"]
       ),
       paso(
@@ -673,7 +705,7 @@ const RoperoMetal = (() => {
       paso(
         "Colocar la barra de colgar",
         [
-          "Coloca un tapón plástico 20×20 mm en cada punta de la barra de colgar y verifica que las horquillas estén firmes con sus tornillos de 4 × 16 mm.",
+          `Coloca un tapón plástico 20×20 mm en cada punta de la barra de colgar: con los dos puestos mide ${mods.find(m => m.tipo === "A").M - 124} mm. Verifica que las horquillas estén firmes con sus tornillos de 4 × 16 mm.`,
           "Baja la barra desde arriba hasta que asiente dentro del asiento en U de ambas horquillas (centro de la barra a " + `${H - 500} mm del piso y a ${300 - costadoUno.pos[1]} mm del borde de adelante del costado).`,
         ],
         "La barra apoya completa en ambas horquillas sin girar ni salirse.",

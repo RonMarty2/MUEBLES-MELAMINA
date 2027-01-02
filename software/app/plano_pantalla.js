@@ -157,6 +157,7 @@ const PlanoPantalla = (() => {
     const tubos = (Array.isArray(despiece && despiece.tubos) ? despiece.tubos : []).map(t => ({
       tubo: limpiarTexto(t.tubo),
       largo: t.largo,
+      conTapones: Boolean(t.conTapones),
       cantidad: t.cantidad,
       para: limpiarTexto(t.para || ""),
     }));
@@ -909,7 +910,7 @@ const PlanoPantalla = (() => {
         const wrapT = document.createElement("div");
         wrapT.className = "tabla-wrap";
         const rowsT = hoja.tubos.map(t =>
-          `<tr><td>${esc(t.tubo)}</td><td class="num">${esc(t.largo)} mm</td><td class="num">${esc(t.cantidad)}</td><td>${esc(t.para)}</td></tr>`
+          `<tr><td>${esc(t.tubo)}</td><td class="num">${esc(t.largo)} mm${t.conTapones ? "<br>con tapones" : ""}</td><td class="num">${esc(t.cantidad)}</td><td>${esc(t.para)}</td></tr>`
         ).join("");
         wrapT.innerHTML =
           `<table class="tabla-corte"><thead><tr><th>Perfil</th><th>Largo</th><th>Cantidad</th><th>Para</th></tr></thead><tbody>${rowsT}</tbody></table>`;
