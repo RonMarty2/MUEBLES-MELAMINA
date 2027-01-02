@@ -446,8 +446,36 @@ button, input, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
+}
+
+.paso-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.paso-acciones .btn-sec {
+  max-width: 100%;
+}
+
+.frase-movimiento {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--verde);
+  min-height: 1.4em;
+}
+
+.frase-movimiento:empty {
+  display: none;
+}
+
+.impresion-armar {
+  display: none;
 }
 
 .paso-contador {
@@ -569,6 +597,7 @@ button, input, select {
 }
 
 @page {
+  size: A4;
   margin: 14mm 12mm 16mm;
   @bottom-center {
     content: "Todavía no comprar: falta la prueba con un retazo y que un soldador revise la hoja. Página " counter(page) " de " counter(pages);
@@ -619,8 +648,75 @@ button, input, select {
   }
   body.imprimiendo-maderera .hoja-compra:not([data-lugar="maderera"]),
   body.imprimiendo-ferreteria .hoja-compra:not([data-lugar="ferreteria"]),
-  body.imprimiendo-soldador .hoja-compra:not([data-lugar="soldador"]) {
+  body.imprimiendo-soldador .hoja-compra:not([data-lugar="soldador"]),
+  body.imprimiendo-armar #vista-comprar {
     display: none !important;
+  }
+  body.imprimiendo-armar #impresion-armar {
+    display: block !important;
+  }
+  .hoja-paso {
+    break-before: page;
+    color: #000000;
+    background: #ffffff;
+  }
+  .hoja-paso:first-child {
+    break-before: auto;
+  }
+  .hoja-paso-mueble {
+    margin: 0 0 4px;
+    font-size: 11pt;
+    font-weight: 700;
+  }
+  .hoja-paso h2 {
+    margin: 0 0 8px;
+    font-size: 15pt;
+  }
+  .hoja-paso-3d {
+    margin: 0 0 10px;
+    break-inside: avoid;
+  }
+  .hoja-paso-3d img {
+    display: block;
+    max-width: 100%;
+    max-height: 58mm;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid #000000;
+    filter: grayscale(100%) contrast(1.1);
+  }
+  .hoja-paso-frases {
+    margin: 0 0 10px;
+    padding-left: 20px;
+    font-size: 10.5pt;
+  }
+  .hoja-paso .paso-mano,
+  .hoja-paso .paso-bloque p,
+  .hoja-paso .paso-bloque li {
+    font-size: 10.5pt;
+    color: #000000;
+  }
+  .hoja-paso .aviso-ambar {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #000000;
+    border-left-width: 4px;
+  }
+  .hoja-paso figure {
+    break-inside: avoid;
+  }
+  .hoja-paso .paso-mano { margin: 0 0 2mm; line-height: 1.35; }
+  .hoja-paso .paso-bloque { margin: 0 0 2mm; }
+  .hoja-paso .paso-bloque li { margin-bottom: 1mm; line-height: 1.35; }
+  .hoja-paso .paso-bloque h3 { margin: 0 0 1mm; }
+  .hoja-paso .paso-dibujos figure.alta svg { max-height: 118mm; }
+  .hoja-paso .paso-dibujos { margin: 0 0 3mm; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; }
+  .hoja-paso .paso-dibujos figcaption { font-size: 9.5pt; margin-bottom: 1mm; }
+  .hoja-paso .paso-dibujos svg {
+    max-width: 100%;
+    max-height: 68mm;
+    border-color: #000000;
   }
 }
 
@@ -634,3 +730,5 @@ button, input, select {
 .paso-dibujos svg { display: block; width: 100%; max-width: 420px; height: auto; background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); }
 .paso-bloque summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; text-decoration: underline; }
 .paso-mano { margin: 0 0 14px; font-size: 15px; }
+
+@media (max-width: 600px) { .en-armar .ayuda-visor { display: none; } }

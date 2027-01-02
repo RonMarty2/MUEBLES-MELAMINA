@@ -14,6 +14,10 @@ const PlanoPantalla = (() => {
     return typeof RepisasMetal !== "undefined" ? RepisasMetal : require("./repisas_metal.js");
   }
 
+  function obtenerPasosMod() {
+    return typeof PlanoPasos !== "undefined" ? PlanoPasos : require("./plano_pasos.js");
+  }
+
   function esc(texto) {
     return String(texto == null ? "" : texto)
       .replace(/&/g, "&amp;")
@@ -285,47 +289,12 @@ const PlanoPantalla = (() => {
       + `<p>Medidas en mm. Postes y rieles son de tubo 40×40×2.${pernos.length ? " Los puntos negros son los agujeros de 13 mm de los postes del medio, medidos desde la punta de abajo del tubo; van igual en los postes de atrás." : ""}</p>`;
   }
 
-  function piezasDePaso(paso, piezas) {
-    if (!paso || !Array.isArray(piezas)) return null;
-    const texto = `${paso.titulo || ""} ${(paso.hacer || []).join(" ")} ${paso.comprueba || ""}`.toLowerCase();
-    const grupos = [
-      ["costado", p => /costado/i.test(p.nombre)],
-      ["techo", p => /techo/i.test(p.nombre)],
-      ["piso de la ropa", p => /piso de la ropa/i.test(p.nombre)],
-      ["tapa trasera", p => /tapa trasera/i.test(p.nombre)],
-      ["barra de colgar", p => /barra de colgar|horquilla/i.test(p.nombre)],
-      ["repisa", p => /repisa/i.test(p.nombre)],
-      ["cajón", p => /caj[oó]n/i.test(p.nombre)],
-      ["frente", p => /frente de caj[oó]n|tirador/i.test(p.nombre)],
-      ["puerta", p => /puerta|bisagra/i.test(p.nombre)],
-      ["perno", p => /perno/i.test(p.nombre)],
-      ["marco", p => /poste|riel|pata|tap[oó]n 40/i.test(p.nombre)],
-      ["brazo", p => /brazo|oreja/i.test(p.nombre)],
-      ["poste", p => /poste/i.test(p.nombre)],
-      ["tabla", p => /tabla/i.test(p.nombre)],
-      ["taco", p => /tornillo 6×70|ángulo a la pared/i.test(p.nombre)],
-    ];
-    const seleccion = new Set();
-    let huboCoincidencia = false;
-    grupos.forEach(([clavePalabra, pred]) => {
-      if (texto.includes(clavePalabra)) {
-        huboCoincidencia = true;
-        piezas.forEach(p => {
-          if (pred(p)) seleccion.add(p.id);
-        });
-      }
-    });
-    if (!huboCoincidencia || seleccion.size === 0) return null;
-    return seleccion;
-  }
-
   const puro = {
     leerDireccion,
     hojas,
     fraseCuenta,
     clave,
     tituloMueble,
-    piezasDePaso,
     esc,
   };
 
@@ -395,6 +364,41 @@ const PlanoPantalla = (() => {
   let camTarget = null;
   let dibujoPendiente = false;
   let mallasPiezas = [];
+  let animToken = 0;
+  let animRafId = null;
+  let animTimerId = null;
+  let vistaAtras = false;
+  let camAntesAtras = null;
+  const DURACION_TANDA = 1200;
+
+  function pasoActual(idx = estado.paso) {
+    const pasos = despiece.pasos || [];
+    if (!pasos.length || idx < 0 || idx >= pasos.length) return null;
+    return obtenerPasosMod().paso(info.tipo, despiece, idx);
+  }
+
+  function desplazarMalla(mesh, desde, frac) {
+    const b = mesh.userData.posFinal;
+    if (!b) return;
+    mesh.position.set(
+      b.x + (desde[0] / 1000) * frac,
+      b.y + (desde[2] / 1000) * frac,
+      b.z - (desde[1] / 1000) * frac
+    );
+  }
+
+  function detenerAnimacion() {
+    animToken++;
+    if (animRafId !== null) { cancelAnimationFrame(animRafId); animRafId = null; }
+    if (animTimerId !== null) { clearTimeout(animTimerId); animTimerId = null; }
+    const suelo = scene && scene.getObjectByName("suelo");
+    if (suelo) suelo.visible = true;
+    for (let i = 0; i < mallasPiezas.length; i++) {
+      const b = mallasPiezas[i].userData.posFinal;
+      if (b) { mallasPiezas[i].position.set(b.x, b.y, b.z); mallasPiezas[i].visible = true; }
+    }
+    solicitarDibujo();
+  }
 
   const colorLineal = hex => new THREE.Color(hex).convertSRGBToLinear();
 
@@ -517,7 +521,7 @@ const PlanoPantalla = (() => {
     piso.rotation.x = -Math.PI / 2;
     piso.position.set(info.ancho / 2000, -0.001, -info.fondo / 2000);
     piso.receiveShadow = true;
-    scene.add(piso);
+    piso.name = "suelo"; scene.add(piso);
 
     grupoMueble = new THREE.Group();
     scene.add(grupoMueble);
@@ -537,13 +541,14 @@ const PlanoPantalla = (() => {
     mallasPiezas = [];
   }
 
-  function reconstruirMueble3D() {
+  function reconstruirMueble3D(idxPaso = estado.paso) {
     if (!webglOk) return;
     limpiarMueble();
 
-    const resaltadas = pantalla === "armar"
-      ? piezasDePaso((despiece.pasos || [])[estado.paso], despiece.piezas)
-      : null;
+    const pasoInfo = pantalla === "armar" ? pasoActual(idxPaso) : null;
+    const idsTandas = pasoInfo ? new Set(pasoInfo.tandas.flatMap(t => t.ids)) : new Set();
+    const idsEstan = pasoInfo ? new Set(pasoInfo.estan) : new Set();
+    const filtrar = pantalla === "armar" && (idsTandas.size > 0 || idsEstan.size > 0);
 
     const matMetalBase = new THREE.MeshStandardMaterial({
       color: colorLineal("#1d1f21"),
@@ -576,6 +581,7 @@ const PlanoPantalla = (() => {
       const esMetal = p.material === "metal";
       const esHerraje = p.material === "herraje";
       if (soloAcero && !esMetal) continue;
+      if (filtrar && !idsTandas.has(p.id) && !idsEstan.has(p.id)) continue;
 
       const dx = Math.max(0.004, p.dim[0] / 1000);
       const dy = Math.max(0.004, p.dim[2] / 1000);
@@ -586,7 +592,7 @@ const PlanoPantalla = (() => {
       let pz = -(p.pos[1] + p.dim[1] / 2) / 1000;
       let rotY = 0;
 
-      if (abierto && info.tipo === "ropero") {
+      if (abierto && info.tipo === "ropero" && pantalla !== "armar") {
         const nom = p.nombre || "";
         if (/caj[oó]n/i.test(nom) || /Corredera/i.test(nom)) {
           pz += 0.4;
@@ -597,13 +603,13 @@ const PlanoPantalla = (() => {
       }
 
       let mat;
-      const esResaltada = resaltadas && resaltadas.has(p.id);
+      const esResaltada = filtrar && idsTandas.has(p.id);
       if (esResaltada) {
         mat = matResalte.clone();
       } else {
         const base = esMetal ? matMetalBase : (esHerraje ? matHerrajeBase : (dy > 0.5 ? matParadaBase : matMelaminaBase));
         mat = base.clone();
-        if (resaltadas) {
+        if (filtrar) {
           mat.transparent = true;
           mat.opacity = 0.28;
         }
@@ -615,6 +621,7 @@ const PlanoPantalla = (() => {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.userData.pieza = p;
+      mesh.userData.posFinal = { x: px, y: py, z: pz };
       grupoMueble.add(mesh);
       mallasPiezas.push(mesh);
     }
@@ -647,7 +654,8 @@ const PlanoPantalla = (() => {
     const H = info.alto / 1000;
     camTarget.set(A / 2, H * 0.5, -F / 2);
     const puntos = [];
-    [0, A].forEach(x => [abierto ? 0.6 : 0, -F].forEach(z => [0, H].forEach(y => puntos.push(new THREE.Vector3(x, y, z)))));
+    const abrir = abierto && pantalla !== "armar";
+    [0, A].forEach(x => [abrir ? 0.6 : 0, -F].forEach(z => [0, H].forEach(y => puntos.push(new THREE.Vector3(x, y, z)))));
     for (camDist = 1.2; camDist < 24; camDist += 0.15) {
       actualizarCamara();
       camera.updateMatrixWorld(true);
@@ -657,6 +665,169 @@ const PlanoPantalla = (() => {
       })) break;
     }
     solicitarDibujo();
+  }
+
+  // De cerca: herrajes chicos, uno de ejemplo; piezas largas y finas, toda la pieza. Devuelve false si conviene ver el mueble entero.
+  function encuadrarTanda(tanda) {
+    const mapa = new Map((despiece.piezas || []).map(p => [p.id, p])), ps = tanda.ids.map(id => mapa.get(id)).filter(Boolean);
+    const largo = p => Math.max(...p.dim), medio = p => [...p.dim].sort((a, b) => a - b)[1];
+    if (!webglOk || !ps.length || ps.some(p => medio(p) > 120)) return false;
+    const chica = ps.every(p => largo(p) < 620), ver = chica ? [ps.reduce((a, b) => b.pos[1] < a.pos[1] - 1 || Math.abs(b.pos[1] - a.pos[1]) <= 1 && b.pos[2] > a.pos[2] ? b : a)] : ps;
+    const caja = new THREE.Box3(), d = tanda.desde;
+    ver.forEach(p => [[0, 0, 0], d].forEach(q => { const o = [0, 1, 2].map(i => p.pos[i] + q[i]); caja.expandByPoint(new THREE.Vector3(o[0] / 1000, o[2] / 1000, -o[1] / 1000)); caja.expandByPoint(new THREE.Vector3((o[0] + p.dim[0]) / 1000, (o[2] + p.dim[2]) / 1000, -(o[1] + p.dim[1]) / 1000)); }));
+    caja.expandByScalar(chica ? 0.09 : 0.05);
+    camTheta = d[0] > 0 ? 0.6 : d[0] < 0 ? -0.6 : d[1] > 0 ? Math.PI - 0.45 : 0.45;
+    camPhi = d[2] < 0 ? 1.45 : 1.12;
+    caja.getCenter(camTarget);
+    const r = caja.getSize(new THREE.Vector3()).length() / 2, v = camera.fov * Math.PI / 360;
+    camDist = Math.max(0.35, r / Math.sin(Math.min(v, Math.atan(Math.tan(v) * camera.aspect))));
+    return chica && ps.length > 1 ? "uno" : true;
+  }
+
+  function encuadrarPaso(theta, phi, pasoInfo) {
+    if (!webglOk) return;
+    if (!pasoInfo || (!pasoInfo.tandas.length && !pasoInfo.estan.length)) {
+      encuadrar(theta, phi);
+      return;
+    }
+    const mapa = new Map((despiece.piezas || []).map(p => [p.id, p]));
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    let minZ = Infinity, maxZ = -Infinity;
+    const sumarCaja = (p, d) => {
+      const dx = (d ? d[0] : 0) / 1000;
+      const dy = (d ? d[2] : 0) / 1000;
+      const dz = -(d ? d[1] : 0) / 1000;
+      const x0 = p.pos[0] / 1000 + dx, x1 = (p.pos[0] + p.dim[0]) / 1000 + dx;
+      const y0 = p.pos[2] / 1000 + dy, y1 = (p.pos[2] + p.dim[2]) / 1000 + dy;
+      const z0 = -(p.pos[1] + p.dim[1]) / 1000 + dz, z1 = -p.pos[1] / 1000 + dz;
+      minX = Math.min(minX, x0); maxX = Math.max(maxX, x1);
+      minY = Math.min(minY, y0); maxY = Math.max(maxY, y1);
+      minZ = Math.min(minZ, z0); maxZ = Math.max(maxZ, z1);
+    };
+    pasoInfo.estan.forEach(id => { const p = mapa.get(id); if (p) sumarCaja(p, null); });
+    pasoInfo.tandas.forEach(t => t.ids.forEach(id => {
+      const p = mapa.get(id);
+      if (p) { sumarCaja(p, null); sumarCaja(p, t.desde); }
+    }));
+    if (!Number.isFinite(minX)) { encuadrar(theta, phi); return; }
+    camTheta = theta;
+    camPhi = phi;
+    camTarget.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
+    const puntos = [];
+    [minX, maxX].forEach(x => [minY, maxY].forEach(y => [minZ, maxZ].forEach(z => puntos.push(new THREE.Vector3(x, y, z)))));
+    for (camDist = 0.8; camDist < 24; camDist += 0.15) {
+      actualizarCamara();
+      camera.updateMatrixWorld(true);
+      if (puntos.every(q => {
+        const n = q.clone().project(camera);
+        return n.z < 1 && Math.abs(n.x) < 0.88 && Math.abs(n.y) < 0.84;
+      })) break;
+    }
+    solicitarDibujo();
+  }
+
+  function ajustarCamaraPaso() {
+    if (!webglOk) return;
+    if (pantalla === "armar") {
+      const pasoInfo = pasoActual(estado.paso);
+      const vieneDeAtras = Boolean(pasoInfo && pasoInfo.tandas.some(t => t.desde[1] > 0));
+      if (vieneDeAtras) {
+        if (!vistaAtras) {
+          camAntesAtras = { theta: camTheta, phi: camPhi };
+          vistaAtras = true;
+        }
+        encuadrarPaso(Math.PI - 0.45, 1.12, pasoInfo);
+      } else if (vistaAtras) {
+        const prev = camAntesAtras || { theta: 0.45, phi: 1.12 };
+        vistaAtras = false;
+        camAntesAtras = null;
+        encuadrarPaso(prev.theta, prev.phi, pasoInfo);
+      } else {
+        encuadrarPaso(camTheta, camPhi, pasoInfo);
+      }
+    } else if (vistaAtras) {
+      const prev = camAntesAtras || { theta: 0.45, phi: 1.12 };
+      vistaAtras = false;
+      camAntesAtras = null;
+      encuadrar(prev.theta, prev.phi);
+    }
+  }
+
+  function verMovimiento(pasoInfo) {
+    detenerAnimacion();
+    if (!webglOk || !pasoInfo || !pasoInfo.tandas.length) return;
+    const token = animToken;
+    const mapa = new Map(mallasPiezas.map(m => [m.userData.pieza.id, m]));
+    const fraseEl = $("frase-movimiento");
+    const reducido = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    pasoInfo.tandas.forEach(t => t.ids.forEach(id => {
+      const m = mapa.get(id);
+      if (m) desplazarMalla(m, t.desde, 1);
+    }));
+
+    const antes = { theta: camTheta, phi: camPhi };
+    const sigue = k => pasoInfo.tandas.forEach((t, i) => t.ids.forEach(id => { const m = mapa.get(id); if (m) m.visible = i <= k || pasoInfo.tandas.slice(0, k + 1).some(x => x.ids.includes(id)); }));
+    const empieza = k => {
+      sigue(k);
+      const suelo = scene.getObjectByName("suelo");
+      if (suelo) suelo.visible = pasoInfo.tandas[k].desde[2] >= 0;   // lo que entra desde abajo no queda tapado por el suelo
+      const ver = encuadrarTanda(pasoInfo.tandas[k]);
+      if (!ver) encuadrarPaso(antes.theta, antes.phi, pasoInfo);
+      if (fraseEl) fraseEl.textContent = pasoInfo.tandas[k].frase + (ver === "uno" ? " Aquí ves uno de cerca; los demás van igual." : "");
+    };
+    const termina = () => { const suelo = scene.getObjectByName("suelo"); if (suelo) suelo.visible = true; encuadrarPaso(antes.theta, antes.phi, pasoInfo); };
+
+    if (reducido) {
+      let k = 0;
+      const mostrar = () => {
+        if (token !== animToken) return;
+        const tanda = pasoInfo.tandas[k];
+        empieza(k);
+        actualizarCamara();
+        renderer.render(scene, camera);
+        animTimerId = setTimeout(() => {
+          if (token !== animToken) return;
+          tanda.ids.forEach(id => { const m = mapa.get(id); if (m) desplazarMalla(m, tanda.desde, 0); });
+          actualizarCamara();
+          renderer.render(scene, camera);
+          k++;
+          if (k < pasoInfo.tandas.length) animTimerId = setTimeout(mostrar, 350);
+          else animTimerId = setTimeout(() => { if (token === animToken) { animTimerId = null; termina(); } }, 1500);
+        }, 1500);
+      };
+      mostrar();
+      return;
+    }
+
+    let k = 0;
+    let inicio = 0;
+    const cuadro = ahora => {
+      if (token !== animToken) return;
+      if (!inicio) {
+        inicio = ahora;
+        empieza(k);
+      }
+      const pasado = ahora - inicio, t = Math.min(1, Math.max(0, pasado - 600) / DURACION_TANDA);   // quieta un momento, se mueve y se queda puesta para leer
+      const suave = 1 - (1 - t) ** 3;
+      const tanda = pasoInfo.tandas[k];
+      tanda.ids.forEach(id => {
+        const m = mapa.get(id);
+        if (m) desplazarMalla(m, tanda.desde, 1 - suave);
+      });
+      actualizarCamara();
+      renderer.render(scene, camera);
+      if (pasado < DURACION_TANDA + 1500) {
+        animRafId = requestAnimationFrame(cuadro);
+      } else {
+        k++;
+        inicio = 0;
+        if (k < pasoInfo.tandas.length) animRafId = requestAnimationFrame(cuadro);
+        else { animRafId = null; termina(); }
+      }
+    };
+    animRafId = requestAnimationFrame(cuadro);
   }
 
   function ajustarTamano3D() {
@@ -689,6 +860,7 @@ const PlanoPantalla = (() => {
     let distPinch = 0;
 
     lienzo.addEventListener("pointerdown", e => {
+      detenerAnimacion();
       arrastrando = true;
       inicioX = ultX = e.clientX;
       inicioY = ultY = e.clientY;
@@ -727,12 +899,14 @@ const PlanoPantalla = (() => {
 
     lienzo.addEventListener("wheel", e => {
       e.preventDefault();
+      detenerAnimacion();
       camDist = Math.max(0.8, Math.min(20, camDist + e.deltaY * 0.003));
       solicitarDibujo();
     }, { passive: false });
 
     lienzo.addEventListener("touchstart", e => {
       if (e.touches.length === 2) {
+        detenerAnimacion();
         arrastrando = false;
         distPinch = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
@@ -757,22 +931,24 @@ const PlanoPantalla = (() => {
     if (info.tipo === "ropero") {
       $("btn-abrir").hidden = false;
       $("btn-abrir").addEventListener("click", () => {
+        detenerAnimacion();
         abierto = !abierto;
         $("btn-abrir").setAttribute("aria-pressed", abierto ? "true" : "false");
         $("btn-abrir").textContent = abierto ? "Cerrar puertas y cajones" : "Abrir puertas y cajones";
         reconstruirMueble3D();
-        encuadrar(camTheta, camPhi);
+        if (pantalla !== "armar") encuadrar(camTheta, camPhi);
       });
     }
 
     $("btn-acero").addEventListener("click", () => {
+      detenerAnimacion();
       soloAcero = !soloAcero;
       $("btn-acero").setAttribute("aria-pressed", soloAcero ? "true" : "false");
       reconstruirMueble3D();
     });
 
-    $("btn-frente").addEventListener("click", () => encuadrar(0, 1.15));
-    $("btn-costado").addEventListener("click", () => encuadrar(Math.PI / 2, 1.15));
+    $("btn-frente").addEventListener("click", () => { detenerAnimacion(); encuadrar(0, 1.15); });
+    $("btn-costado").addEventListener("click", () => { detenerAnimacion(); encuadrar(Math.PI / 2, 1.15); });
     window.addEventListener("resize", ajustarTamano3D);
   }
 
@@ -947,6 +1123,102 @@ const PlanoPantalla = (() => {
     });
   }
 
+  function notaMesa(pasoInfo) {
+    if (!pasoInfo || !pasoInfo.enMesa) return "";
+    return info.tipo === "repisas" ? "El dibujo muestra los postes parados, como van a quedar. Esto se hace antes, en el taller." : "El dibujo muestra las piezas donde van a quedar en el ropero. Tú trabájalas acostadas, sobre la mesa.";
+  }
+
+  function htmlHojaPaso(idx, imgSrc) {
+    const pasos = despiece.pasos || [];
+    const p = pasos[idx];
+    const pasoInfo = pasoActual(idx);
+    const aMano = (p.usa || []).map(k => ((despiece.compras || {}).ferreteria || []).find(x => x.clave === k)).filter(Boolean);
+    const dibujos = info.tipo === "ropero" && typeof RoperoDibujos !== "undefined" ? RoperoDibujos.paso(despiece, idx) : [];
+    let html = `<article class="hoja-paso">`;
+    html += `<p class="hoja-paso-mueble">${esc(titulo)} · Paso ${idx + 1} de ${pasos.length}</p>`;
+    html += `<h2>${esc(limpiarTexto(p.titulo))}</h2>`;
+    if (imgSrc) {
+      html += `<figure class="hoja-paso-3d"><img src="${imgSrc}" alt="Vista 3D del paso ${idx + 1}"></figure>`;
+    }
+    if (pasoInfo && pasoInfo.tandas.length) {
+      html += `<ol class="hoja-paso-frases">${pasoInfo.tandas.map(t => `<li>${esc(t.frase)}</li>`).join("")}</ol>`;
+    } else if (pasoInfo && pasoInfo.nota) {
+      html += `<p class="paso-mano">${esc(pasoInfo.nota)}</p>`;
+    }
+    if (notaMesa(pasoInfo)) html += `<p class="paso-mano">${esc(notaMesa(pasoInfo))}</p>`;
+    if (aMano.length) {
+      html += `<p class="paso-mano"><strong>Ten a mano:</strong> ${esc(aMano.map(x => limpiarTexto(x.nombre).replace(" con tuerca M8 común", "")).join(" · "))}</p>`;
+    }
+    for (const [rot, tx] of [["Piezas", (p.trae || []).join(" · ")], ["Ya está puesto", p.puesto]]) {
+      if (tx) html += `<p class="paso-mano"><strong>${rot}:</strong> ${esc(limpiarTexto(tx))}.</p>`;
+    }
+    if (p.broca) html += `<p class="paso-mano"><strong>Broca:</strong> ${esc(limpiarTexto(p.broca))}.</p>`;
+    if (dibujos.length) {
+      html += `<div class="paso-dibujos">${dibujos.map(x => `<figure${((/viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"/.exec(x.svg) || []).slice(1).reduce((a, b) => b - a, 0)) > 0 ? ' class="alta"' : ""}><figcaption>${esc(x.titulo)}</figcaption>${x.svg}</figure>`).join("")}</div>`;
+    }
+    html += `<div class="paso-bloque"><h3>Qué hacer</h3><ul>${(p.hacer || []).map(txt => `<li>${esc(limpiarTexto(txt))}</li>`).join("")}</ul></div>`;
+    html += `<div class="paso-bloque"><h3>Cómo comprobar</h3><p>${esc(limpiarTexto(p.comprueba))}</p></div>`;
+    html += `<div class="paso-bloque"><p class="aviso-ambar">Cuidado: ${esc(limpiarTexto(p.cuidado))}</p></div>`;
+    html += `</article>`;
+    return html;
+  }
+
+  function imprimirArmar(indices) {
+    detenerAnimacion();
+    const contImp = $("impresion-armar");
+    if (!contImp) return;
+
+    const prevSoloAcero = soloAcero;
+    const prevTheta = camTheta;
+    const prevPhi = camPhi;
+    const prevDist = camDist;
+    const prevTarget = camTarget ? camTarget.clone() : null;
+
+    const fotos = new Map();
+    if (webglOk) {
+      soloAcero = false;
+      indices.forEach(idx => {
+        const pasoInfo = pasoActual(idx);
+        reconstruirMueble3D(idx);
+        if (pasoInfo && pasoInfo.tandas.length) {
+          const mapa = new Map(mallasPiezas.map(m => [m.userData.pieza.id, m]));
+          pasoInfo.tandas.forEach(t => t.ids.forEach(id => {
+            const m = mapa.get(id);
+            if (m) desplazarMalla(m, t.desde, 1);
+          }));
+        }
+        const vieneDeAtras = Boolean(pasoInfo && pasoInfo.tandas.some(t => t.desde[1] > 0));
+        if (!(pasoInfo && pasoInfo.tandas.length === 1 && encuadrarTanda(pasoInfo.tandas[0]))) encuadrarPaso(vieneDeAtras ? Math.PI - 0.45 : 0.45, 1.12, pasoInfo);
+        actualizarCamara();
+        renderer.render(scene, camera);
+        fotos.set(idx, renderer.domElement.toDataURL("image/png"));
+      });
+      soloAcero = prevSoloAcero;
+      reconstruirMueble3D(estado.paso);
+      camTheta = prevTheta;
+      camPhi = prevPhi;
+      camDist = prevDist;
+      if (prevTarget) camTarget.copy(prevTarget);
+      actualizarCamara();
+      renderer.render(scene, camera);
+    }
+
+    contImp.innerHTML = indices.map(idx => htmlHojaPaso(idx, fotos.get(idx) || "")).join("");
+    contImp.hidden = false;
+    document.body.classList.remove("imprimiendo-maderera", "imprimiendo-ferreteria", "imprimiendo-soldador");
+    document.body.classList.add("imprimiendo-armar");
+
+    const limpiar = () => {
+      document.body.classList.remove("imprimiendo-armar");
+      contImp.innerHTML = "";
+      contImp.hidden = true;
+      ajustarTamano3D();
+      solicitarDibujo();
+    };
+    window.addEventListener("afterprint", limpiar, { once: true });
+    window.print();
+  }
+
   function renderArmar() {
     const cont = $("vista-armar");
     cont.innerHTML = "";
@@ -957,6 +1229,7 @@ const PlanoPantalla = (() => {
     if (estado.paso >= pasos.length) estado.paso = pasos.length - 1;
     const idx = estado.paso;
     const p = pasos[idx];
+    const pasoInfo = pasoActual(idx);
 
     const h1 = document.createElement("h1");
     h1.textContent = "Armar";
@@ -967,13 +1240,15 @@ const PlanoPantalla = (() => {
     const btnAnt = document.createElement("button");
     btnAnt.type = "button";
     btnAnt.className = "btn-sec";
-    btnAnt.textContent = "Anterior";
+    btnAnt.textContent = "Paso anterior";
     btnAnt.disabled = idx === 0;
     btnAnt.addEventListener("click", () => {
+      detenerAnimacion();
       estado.paso = Math.max(0, idx - 1);
       guardarEstado();
       renderArmar();
       reconstruirMueble3D();
+      ajustarCamaraPaso();
     });
 
     const spanC = document.createElement("span");
@@ -983,17 +1258,52 @@ const PlanoPantalla = (() => {
     const btnSig = document.createElement("button");
     btnSig.type = "button";
     btnSig.className = "btn-sec";
-    btnSig.textContent = "Siguiente";
+    btnSig.textContent = "Siguiente paso";
     btnSig.disabled = idx === pasos.length - 1;
     btnSig.addEventListener("click", () => {
+      detenerAnimacion();
       estado.paso = Math.min(pasos.length - 1, idx + 1);
       guardarEstado();
       renderArmar();
       reconstruirMueble3D();
+      ajustarCamaraPaso();
     });
 
     nav.append(btnAnt, spanC, btnSig);
     cont.appendChild(nav);
+
+    const acciones = document.createElement("div");
+    acciones.className = "paso-acciones";
+    if (pasoInfo && pasoInfo.tandas.length > 0 && webglOk) {
+      const btnMov = document.createElement("button");
+      btnMov.type = "button";
+      btnMov.className = "btn-sec";
+      btnMov.id = "btn-movimiento";
+      btnMov.textContent = "Ver el movimiento";
+      btnMov.addEventListener("click", () => verMovimiento(pasoInfo));
+      acciones.appendChild(btnMov);
+    }
+    const btnImpUno = document.createElement("button");
+    btnImpUno.type = "button";
+    btnImpUno.className = "btn-sec";
+    btnImpUno.textContent = "Imprimir esta hoja";
+    btnImpUno.addEventListener("click", () => imprimirArmar([idx]));
+    const btnImpTodos = document.createElement("button");
+    btnImpTodos.type = "button";
+    btnImpTodos.className = "btn-sec";
+    btnImpTodos.textContent = "Imprimir todos los pasos";
+    btnImpTodos.addEventListener("click", () => imprimirArmar(pasos.map((_, i) => i)));
+    acciones.append(btnImpUno, btnImpTodos);
+    cont.appendChild(acciones);
+
+    if (pasoInfo && pasoInfo.tandas.length > 0 && webglOk) {
+      const pFrase = document.createElement("p");
+      pFrase.id = "frase-movimiento";
+      pFrase.className = "frase-movimiento";
+      pFrase.setAttribute("aria-live", "polite");
+      cont.appendChild(pFrase);
+      if (notaMesa(pasoInfo)) { const pm = document.createElement("p"); pm.className = "paso-mano"; pm.textContent = notaMesa(pasoInfo); cont.appendChild(pm); }
+    }
 
     const card = document.createElement("div");
     card.className = "tarjeta";
@@ -1083,7 +1393,7 @@ const PlanoPantalla = (() => {
       btnFin.type = "button";
       btnFin.className = "btn-sec";
       btnFin.style.cssText = "display:block;width:100%;margin-top:14px";
-      btnFin.textContent = "Siguiente";
+      btnFin.textContent = "Siguiente paso";
       btnFin.addEventListener("click", () => {
         btnSig.click();
         $("vista-armar").scrollIntoView({ block: "start" });
@@ -1128,12 +1438,15 @@ const PlanoPantalla = (() => {
   }
 
   function irA(destino) {
+    detenerAnimacion();
     pantalla = destino;
     document.querySelectorAll(".panel, .panel-cuerpo").forEach(e => { e.scrollTop = 0; });   // cada pantalla empieza por arriba
     $("vista-mueble").hidden = destino !== "mueble";
     $("vista-comprar").hidden = destino !== "comprar";
     $("vista-armar").hidden = destino !== "armar";
     $("vista-falta").hidden = destino !== "falta";
+    $("btn-abrir").hidden = destino === "armar" || info.tipo !== "ropero";   // en Armar cada pieza va donde dice su paso
+    document.body.classList.toggle("en-armar", destino === "armar");
 
     [
       ["mueble", "nav-mueble"],
@@ -1155,6 +1468,7 @@ const PlanoPantalla = (() => {
     else renderFalta();
 
     reconstruirMueble3D();
+    ajustarCamaraPaso();
   }
 
   $("nav-mueble").addEventListener("click", () => irA("mueble"));

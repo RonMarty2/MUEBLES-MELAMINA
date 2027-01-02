@@ -467,8 +467,36 @@ button, input, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
+}
+
+.paso-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.paso-acciones .btn-sec {
+  max-width: 100%;
+}
+
+.frase-movimiento {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--verde);
+  min-height: 1.4em;
+}
+
+.frase-movimiento:empty {
+  display: none;
+}
+
+.impresion-armar {
+  display: none;
 }
 
 .paso-contador {
@@ -590,6 +618,7 @@ button, input, select {
 }
 
 @page {
+  size: A4;
   margin: 14mm 12mm 16mm;
   @bottom-center {
     content: "Todavía no comprar: falta la prueba con un retazo y que un soldador revise la hoja. Página " counter(page) " de " counter(pages);
@@ -640,8 +669,75 @@ button, input, select {
   }
   body.imprimiendo-maderera .hoja-compra:not([data-lugar="maderera"]),
   body.imprimiendo-ferreteria .hoja-compra:not([data-lugar="ferreteria"]),
-  body.imprimiendo-soldador .hoja-compra:not([data-lugar="soldador"]) {
+  body.imprimiendo-soldador .hoja-compra:not([data-lugar="soldador"]),
+  body.imprimiendo-armar #vista-comprar {
     display: none !important;
+  }
+  body.imprimiendo-armar #impresion-armar {
+    display: block !important;
+  }
+  .hoja-paso {
+    break-before: page;
+    color: #000000;
+    background: #ffffff;
+  }
+  .hoja-paso:first-child {
+    break-before: auto;
+  }
+  .hoja-paso-mueble {
+    margin: 0 0 4px;
+    font-size: 11pt;
+    font-weight: 700;
+  }
+  .hoja-paso h2 {
+    margin: 0 0 8px;
+    font-size: 15pt;
+  }
+  .hoja-paso-3d {
+    margin: 0 0 10px;
+    break-inside: avoid;
+  }
+  .hoja-paso-3d img {
+    display: block;
+    max-width: 100%;
+    max-height: 58mm;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid #000000;
+    filter: grayscale(100%) contrast(1.1);
+  }
+  .hoja-paso-frases {
+    margin: 0 0 10px;
+    padding-left: 20px;
+    font-size: 10.5pt;
+  }
+  .hoja-paso .paso-mano,
+  .hoja-paso .paso-bloque p,
+  .hoja-paso .paso-bloque li {
+    font-size: 10.5pt;
+    color: #000000;
+  }
+  .hoja-paso .aviso-ambar {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #000000;
+    border-left-width: 4px;
+  }
+  .hoja-paso figure {
+    break-inside: avoid;
+  }
+  .hoja-paso .paso-mano { margin: 0 0 2mm; line-height: 1.35; }
+  .hoja-paso .paso-bloque { margin: 0 0 2mm; }
+  .hoja-paso .paso-bloque li { margin-bottom: 1mm; line-height: 1.35; }
+  .hoja-paso .paso-bloque h3 { margin: 0 0 1mm; }
+  .hoja-paso .paso-dibujos figure.alta svg { max-height: 118mm; }
+  .hoja-paso .paso-dibujos { margin: 0 0 3mm; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; }
+  .hoja-paso .paso-dibujos figcaption { font-size: 9.5pt; margin-bottom: 1mm; }
+  .hoja-paso .paso-dibujos svg {
+    max-width: 100%;
+    max-height: 68mm;
+    border-color: #000000;
   }
 }
 
@@ -655,6 +751,8 @@ button, input, select {
 .paso-dibujos svg { display: block; width: 100%; max-width: 420px; height: auto; background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); }
 .paso-bloque summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; text-decoration: underline; }
 .paso-mano { margin: 0 0 14px; font-size: 15px; }
+
+@media (max-width: 600px) { .en-armar .ayuda-visor { display: none; } }
 
 </style>
 </head>
@@ -693,6 +791,7 @@ button, input, select {
         <div id="vista-comprar" hidden></div>
         <div id="vista-armar" hidden></div>
         <div id="vista-falta" hidden></div>
+        <div id="impresion-armar" class="impresion-armar" hidden></div>
       </div>
     </aside>
   </main>
@@ -4492,6 +4591,307 @@ const RoperoDibujos = (() => {
 })();
 if (typeof module !== "undefined") module.exports = RoperoDibujos;
 
+const PlanoPasos = (() => {
+  "use strict";
+
+  const porPrefijos = (piezas, prefijos) =>
+    piezas.filter(p => prefijos.some(pre => p.id.startsWith(pre))).map(p => p.id);
+
+  const porRegex = (piezas, re) =>
+    piezas.filter(p => re.test(p.id)).map(p => p.id);
+
+  const tanda = (ids, desde, frase) => (ids.length ? [{ ids, desde, frase }] : []);
+
+  // Devuelve las piezas, desplazamientos y estado acumulado para un paso del ropero.
+  function pasoRopero(despiece, idx) {
+    const pasos = despiece.pasos || [];
+    const piezas = despiece.piezas || [];
+    if (idx < 0 || idx >= pasos.length) throw new Error("Paso fuera de rango: " + idx);
+
+    const acumulados = [];
+    const agregar = ids => ids.forEach(id => { if (!acumulados.includes(id)) acumulados.push(id); });
+
+    const herrajesIzq = porRegex(piezas, /^(correderaIzq|baseBisagraIzq)_/)
+      .concat(porRegex(piezas, /^(angPiso|horquilla|horquillaAsiento)_\d+_1$/))
+      .concat(porRegex(piezas, /^angRep_\d+_\d+_1$/));
+    const herrajesDer = porRegex(piezas, /^(correderaDer|baseBisagraDer)_/)
+      .concat(porRegex(piezas, /^(angPiso|horquilla|horquillaAsiento)_\d+_2$/))
+      .concat(porRegex(piezas, /^angRep_\d+_\d+_2$/));
+
+    const datosDe = titulo => {
+      switch (titulo) {
+        case "Medir tu cuarto y probar la pared":
+          return {
+            tandas: [],
+            enMesa: false,
+            nota: "Mides tu cuarto, pruebas la pared y confirmas con retazos que la puerta abra 90° sin rozar.",
+          };
+        case "Comprar las correderas antes de cortar las cajas":
+          return {
+            tandas: [],
+            enMesa: false,
+            nota: "Compras primero las correderas de 500 mm, mides su espesor real y encargas tablas y acero.",
+          };
+        case "Preparar los costados en la mesa": {
+          const costIzq = porRegex(piezas, /^costado_\d+_1$/);
+          const costDer = porRegex(piezas, /^costado_\d+_2$/);
+          return {
+            tandas: [
+              ...tanda([...costIzq, ...costDer], [0, 0, 260], "Apoya los costados sobre la mesa con la cara interior hacia arriba."),
+              ...tanda(porPrefijos(piezas, ["correderaIzq_"]), [120, 0, 0], "Atornilla las correderas en el costado izquierdo con 3 tornillos 4 × 16 mm cada una."),
+              ...tanda(porPrefijos(piezas, ["correderaDer_"]), [-120, 0, 0], "Atornilla las correderas en el costado derecho con 3 tornillos 4 × 16 mm cada una."),
+              ...tanda(porPrefijos(piezas, ["baseBisagraIzq_"]), [120, 0, 0], "Fija las bases de bisagra en el costado izquierdo con 2 tornillos cada una."),
+              ...tanda(porPrefijos(piezas, ["baseBisagraDer_"]), [-120, 0, 0], "Fija las bases de bisagra en el costado derecho con 2 tornillos cada una."),
+              ...tanda(porRegex(piezas, /^(angPiso_\d+_1|angRep_\d+_\d+_1)$/), [120, 0, 0], "Atornilla los ángulos de apoyo en el costado izquierdo con 3 tornillos cada uno."),
+              ...tanda(porRegex(piezas, /^(angPiso_\d+_2|angRep_\d+_\d+_2)$/), [-120, 0, 0], "Atornilla los ángulos de apoyo en el costado derecho con 3 tornillos cada uno."),
+              ...tanda(porRegex(piezas, /^(horquilla|horquillaAsiento)_\d+_1$/), [120, 0, 0], "Fija la horquilla de la barra en el costado izquierdo con 2 tornillos."),
+              ...tanda(porRegex(piezas, /^(horquilla|horquillaAsiento)_\d+_2$/), [-120, 0, 0], "Fija la horquilla de la barra en el costado derecho con 2 tornillos."),
+            ],
+            enMesa: true,
+            nota: "",
+          };
+        }
+        case "Entrar y parar cada marco":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["poste_", "tapaPata_", "rielLargo_", "rielCorto_"]), [0, -420, 0], "Este es cada marco soldado. Antes de pararlo, con el marco acostado, ponle las patas y los tapones."),
+              ...tanda(porPrefijos(piezas, ["pata_"]), [0, 0, -140], "Enrosca una pata regulable con rosca M8 en la base de cada poste."),
+              ...tanda(porPrefijos(piezas, ["tapon40_"]), [0, 0, 140], "Coloca un tapón plástico 40×40 mm en la punta superior de cada poste. Después entra el marco acostado y páralo entre dos personas."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Atornillar la tapa trasera":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["tapaTrasera_"]), [0, 420, 0], "Apoya la tapa trasera de fibrofácil de 3 mm desde atrás contra el marco y atornilla cada 25 cm."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Unir los dos módulos con pernos":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["perno_"]), [-120, 0, 0], "Pasa los 6 pernos M8 × 90 mm por los casquillos de los postes del medio y enrosca en las tuercas soldadas."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Arrimar a la pared, nivelar y anclar":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["anguloParedH_", "anguloParedV_"]), [0, 0, 130], "Coloca los 2 ángulos de cada módulo sobre el riel de atrás de arriba y ancla a la pared."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Colocar y atornillar los costados": {
+          const izq = [...porRegex(piezas, /^costado_\d+_1$/), ...herrajesIzq];
+          const der = [...porRegex(piezas, /^costado_\d+_2$/), ...herrajesDer];
+          return {
+            tandas: [
+              ...tanda(izq, [0, -450, 0], "Mete cada costado izquierdo con sus herrajes por el frente y atorníllalo a los postes."),
+              ...tanda(der, [0, -450, 0], "Mete cada costado derecho con sus herrajes por el frente y atorníllalo a los postes."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        }
+        case "Colocar el techo del módulo":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["techo_"]), [0, -450, 0], "Sube el techo por el frente contra los rieles superiores y fíjalo desde abajo con 6 tornillos."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Armar el piso de la ropa con su tubo de refuerzo":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["pisoRopa_", "refPiso_"]), [0, -450, 0], "Mete el piso de la ropa con su tubo de refuerzo atornillado abajo y apóyalo sobre los ángulos."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Colocar la barra de colgar":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["barra_", "tapon20_"]), [0, -350, 40], "Coloca los tapones 20×20 mm en la barra, acércala por el frente y bájala sobre las horquillas en U."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Colocar las repisas y sus tubos de refuerzo":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["repisa_", "refRep_"]), [0, 0, 260], "Baja cada repisa con su tubo de refuerzo atornillado debajo hasta apoyar sobre sus dos ángulos."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Armar las cajas de los cajones":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["fondoCaja_"]), [0, 0, 250], "Apoya cada fondo de cajón sobre la mesa."),
+              ...tanda(porPrefijos(piezas, ["ladoCajaIzq_", "ladoCajaDer_"]), [0, 0, 250], "Coloca los dos lados de cada caja encima del fondo."),
+              ...tanda(porPrefijos(piezas, ["frenteCaja_", "atrasCaja_"]), [0, 0, 250], "Cierra el frente y el atrás de cada caja y une todo con 16 tornillos confirmat 7 × 50 mm por cajón."),
+            ],
+            enMesa: true,
+            nota: "",
+          };
+        case "Colocar cajones, frentes y tiradores":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["fondoCaja_", "ladoCajaIzq_", "ladoCajaDer_", "frenteCaja_", "atrasCaja_"]), [0, -520, 0], "Mete cada caja armada por las correderas hasta que trabe en el fondo."),
+              ...tanda(porPrefijos(piezas, ["frenteCajon_", "tiradorCaj_"]), [0, -350, 0], "Presenta cada frente ya con sus tiradores y fíjalo desde adentro con 6 tornillos 4 × 30 mm."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Colgar y ajustar las puertas": {
+          const izq = [
+            ...porRegex(piezas, /^puerta_\d+_1$/),
+            ...porPrefijos(piezas, ["cazoletaIzq_"]),
+            ...porRegex(piezas, /^tiradorPta_\d+_1$/),
+          ];
+          const der = [
+            ...porRegex(piezas, /^puerta_\d+_2$/),
+            ...porPrefijos(piezas, ["cazoletaDer_"]),
+            ...porRegex(piezas, /^tiradorPta_\d+_2$/),
+          ];
+          return {
+            tandas: [
+              ...tanda(izq, [0, -400, 0], "Acerca cada puerta izquierda con sus 3 cazoletas y su tirador, y engánchala en las bases del costado."),
+              ...tanda(der, [0, -400, 0], "Acerca cada puerta derecha con sus 3 cazoletas y su tirador, y engánchala en las bases del costado."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        }
+        case "Cargar de a poco y revisar a la semana":
+          return {
+            tandas: [],
+            enMesa: false,
+            nota: "Empieza cargando ropa liviana y a la semana revisa que los ángulos de pared y las bisagras sigan firmes.",
+          };
+        default:
+          throw new Error("Paso de ropero no reconocido: " + titulo);
+      }
+    };
+
+    for (let i = 0; i <= idx; i++) {
+      const res = datosDe(pasos[i].titulo);
+      if (i === idx) {
+        return { tandas: res.tandas, estan: acumulados.slice(), enMesa: res.enMesa, nota: res.nota };
+      }
+      if (!res.enMesa) {
+        res.tandas.forEach(t => agregar(t.ids));
+      }
+    }
+    throw new Error("Paso no encontrado: " + idx);
+  }
+
+  // Devuelve las piezas, desplazamientos y estado acumulado para un paso de repisas.
+  function pasoRepisas(despiece, idx) {
+    const pasos = despiece.pasos || [];
+    const piezas = despiece.piezas || [];
+    if (idx < 0 || idx >= pasos.length) throw new Error("Paso fuera de rango: " + idx);
+
+    const acumulados = [];
+    const agregar = ids => ids.forEach(id => { if (!acumulados.includes(id)) acumulados.push(id); });
+
+    const datosDe = titulo => {
+      switch (titulo) {
+        case "Preparar: saber de qué es tu pared":
+          return {
+            tandas: [],
+            enMesa: false,
+            nota: "Pruebas la pared con broca de 6 mm sin percusión para confirmar que sea de ladrillo u hormigón.",
+          };
+        case "Preparar: probar un taco":
+          return {
+            tandas: [],
+            enMesa: false,
+            nota: "Pruebas un taco 8×40 y un tornillo 6×70 con arandela en un agujero que luego tapará un poste.",
+          };
+        case "Armar: probar un brazo":
+          return {
+            tandas: [],
+            enMesa: false,
+            nota: "El soldador suelda un brazo de prueba y le cuelgas 40 kg a 13 cm del poste antes de fabricar los demás.",
+          };
+        case "Armar: soldar y pintar los postes":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["poste", "brazo", "oreja"]), [0, -300, 0], "El soldador arma y pinta cada poste con sus 3 brazos y sus 3 orejas."),
+              ...tanda(porRegex(piezas, /^taponPoste\d+-2$/), [0, 0, 120], "Coloca a presión un tapón 40×40 en la punta de arriba de cada poste."),
+              ...tanda(porRegex(piezas, /^taponPoste\d+-1$/), [0, 0, -120], "Coloca a presión un tapón 40×40 en la punta de abajo de cada poste."),
+              ...tanda(porPrefijos(piezas, ["taponBrazo"]), [0, -120, 0], "Coloca a presión un tapón 20×20 en la punta de cada brazo."),
+            ],
+            enMesa: true,
+            nota: "",
+          };
+        case "Fijar a la pared: marcar y taladrar":
+          return {
+            tandas: [],
+            enMesa: false,
+            nota: "Marcas la línea a nivel y los centros de los postes, taladras con broca de 8 mm y metes los tacos.",
+          };
+        case "Fijar a la pared: atornillar los postes":
+          return {
+            tandas: [
+              ...tanda(porPrefijos(piezas, ["poste", "brazo", "oreja", "taponPoste", "taponBrazo"]), [0, -350, 0], "Apoya cada poste con sus brazos y tapones contra la pared, alineado con los tacos."),
+              ...tanda(porPrefijos(piezas, ["tornilloPared"]), [0, -120, 0], "Mete cada tornillo 6×70 con su arandela por el agujero de adelante, aploma con el nivel y aprieta todos."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Fijar a la pared: poner las tablas, de arriba hacia abajo":
+          return {
+            tandas: [
+              ...tanda(porRegex(piezas, /^tabla3$/), [0, 0, 260], "Apoya la tabla de arriba sobre los brazos superiores."),
+              ...tanda(porRegex(piezas, /^tornilloTabla\d+-3$/), [0, 0, -100], "Atornilla desde abajo un tornillo 5×16 por oreja en la tabla de arriba."),
+              ...tanda(porRegex(piezas, /^tabla2$/), [0, 0, 260], "Apoya la tabla del medio sobre los brazos centrales."),
+              ...tanda(porRegex(piezas, /^tornilloTabla\d+-2$/), [0, 0, -100], "Atornilla desde abajo un tornillo 5×16 por oreja en la tabla del medio."),
+              ...tanda(porRegex(piezas, /^tabla1$/), [0, 0, 260], "Apoya la tabla de abajo sobre los brazos inferiores."),
+              ...tanda(porRegex(piezas, /^tornilloTabla\d+-1$/), [0, 0, -100], "Atornilla desde abajo un tornillo 5×16 por oreja en la tabla de abajo."),
+            ],
+            enMesa: false,
+            nota: "",
+          };
+        case "Fijar a la pared: cargar de a poco":
+          return {
+            tandas: [],
+            enMesa: false,
+            nota: "Carga de a poco respetando el peso máximo y a la semana reaprieta los tornillos con el destornillador.",
+          };
+        default:
+          throw new Error("Paso de repisas no reconocido: " + titulo);
+      }
+    };
+
+    for (let i = 0; i <= idx; i++) {
+      const res = datosDe(pasos[i].titulo);
+      if (i === idx) {
+        return { tandas: res.tandas, estan: acumulados.slice(), enMesa: res.enMesa, nota: res.nota };
+      }
+      if (!res.enMesa) {
+        res.tandas.forEach(t => agregar(t.ids));
+      }
+    }
+    throw new Error("Paso no encontrado: " + idx);
+  }
+
+  function paso(tipo, despiece, idx) {
+    if (tipo === "ropero") return pasoRopero(despiece, idx);
+    if (tipo === "repisas") return pasoRepisas(despiece, idx);
+    throw new Error("Tipo de mueble no reconocido: " + tipo);
+  }
+
+  return { paso };
+})();
+if (typeof module !== "undefined") module.exports = PlanoPasos;
+
 </script>
 <script>
 const PlanoPantalla = (() => {
@@ -4508,6 +4908,10 @@ const PlanoPantalla = (() => {
 
   function obtenerRepisasMod() {
     return typeof RepisasMetal !== "undefined" ? RepisasMetal : require("./repisas_metal.js");
+  }
+
+  function obtenerPasosMod() {
+    return typeof PlanoPasos !== "undefined" ? PlanoPasos : require("./plano_pasos.js");
   }
 
   function esc(texto) {
@@ -4781,47 +5185,12 @@ const PlanoPantalla = (() => {
       + `<p>Medidas en mm. Postes y rieles son de tubo 40×40×2.${pernos.length ? " Los puntos negros son los agujeros de 13 mm de los postes del medio, medidos desde la punta de abajo del tubo; van igual en los postes de atrás." : ""}</p>`;
   }
 
-  function piezasDePaso(paso, piezas) {
-    if (!paso || !Array.isArray(piezas)) return null;
-    const texto = `${paso.titulo || ""} ${(paso.hacer || []).join(" ")} ${paso.comprueba || ""}`.toLowerCase();
-    const grupos = [
-      ["costado", p => /costado/i.test(p.nombre)],
-      ["techo", p => /techo/i.test(p.nombre)],
-      ["piso de la ropa", p => /piso de la ropa/i.test(p.nombre)],
-      ["tapa trasera", p => /tapa trasera/i.test(p.nombre)],
-      ["barra de colgar", p => /barra de colgar|horquilla/i.test(p.nombre)],
-      ["repisa", p => /repisa/i.test(p.nombre)],
-      ["cajón", p => /caj[oó]n/i.test(p.nombre)],
-      ["frente", p => /frente de caj[oó]n|tirador/i.test(p.nombre)],
-      ["puerta", p => /puerta|bisagra/i.test(p.nombre)],
-      ["perno", p => /perno/i.test(p.nombre)],
-      ["marco", p => /poste|riel|pata|tap[oó]n 40/i.test(p.nombre)],
-      ["brazo", p => /brazo|oreja/i.test(p.nombre)],
-      ["poste", p => /poste/i.test(p.nombre)],
-      ["tabla", p => /tabla/i.test(p.nombre)],
-      ["taco", p => /tornillo 6×70|ángulo a la pared/i.test(p.nombre)],
-    ];
-    const seleccion = new Set();
-    let huboCoincidencia = false;
-    grupos.forEach(([clavePalabra, pred]) => {
-      if (texto.includes(clavePalabra)) {
-        huboCoincidencia = true;
-        piezas.forEach(p => {
-          if (pred(p)) seleccion.add(p.id);
-        });
-      }
-    });
-    if (!huboCoincidencia || seleccion.size === 0) return null;
-    return seleccion;
-  }
-
   const puro = {
     leerDireccion,
     hojas,
     fraseCuenta,
     clave,
     tituloMueble,
-    piezasDePaso,
     esc,
   };
 
@@ -4891,6 +5260,41 @@ const PlanoPantalla = (() => {
   let camTarget = null;
   let dibujoPendiente = false;
   let mallasPiezas = [];
+  let animToken = 0;
+  let animRafId = null;
+  let animTimerId = null;
+  let vistaAtras = false;
+  let camAntesAtras = null;
+  const DURACION_TANDA = 1200;
+
+  function pasoActual(idx = estado.paso) {
+    const pasos = despiece.pasos || [];
+    if (!pasos.length || idx < 0 || idx >= pasos.length) return null;
+    return obtenerPasosMod().paso(info.tipo, despiece, idx);
+  }
+
+  function desplazarMalla(mesh, desde, frac) {
+    const b = mesh.userData.posFinal;
+    if (!b) return;
+    mesh.position.set(
+      b.x + (desde[0] / 1000) * frac,
+      b.y + (desde[2] / 1000) * frac,
+      b.z - (desde[1] / 1000) * frac
+    );
+  }
+
+  function detenerAnimacion() {
+    animToken++;
+    if (animRafId !== null) { cancelAnimationFrame(animRafId); animRafId = null; }
+    if (animTimerId !== null) { clearTimeout(animTimerId); animTimerId = null; }
+    const suelo = scene && scene.getObjectByName("suelo");
+    if (suelo) suelo.visible = true;
+    for (let i = 0; i < mallasPiezas.length; i++) {
+      const b = mallasPiezas[i].userData.posFinal;
+      if (b) { mallasPiezas[i].position.set(b.x, b.y, b.z); mallasPiezas[i].visible = true; }
+    }
+    solicitarDibujo();
+  }
 
   const colorLineal = hex => new THREE.Color(hex).convertSRGBToLinear();
 
@@ -5013,7 +5417,7 @@ const PlanoPantalla = (() => {
     piso.rotation.x = -Math.PI / 2;
     piso.position.set(info.ancho / 2000, -0.001, -info.fondo / 2000);
     piso.receiveShadow = true;
-    scene.add(piso);
+    piso.name = "suelo"; scene.add(piso);
 
     grupoMueble = new THREE.Group();
     scene.add(grupoMueble);
@@ -5033,13 +5437,14 @@ const PlanoPantalla = (() => {
     mallasPiezas = [];
   }
 
-  function reconstruirMueble3D() {
+  function reconstruirMueble3D(idxPaso = estado.paso) {
     if (!webglOk) return;
     limpiarMueble();
 
-    const resaltadas = pantalla === "armar"
-      ? piezasDePaso((despiece.pasos || [])[estado.paso], despiece.piezas)
-      : null;
+    const pasoInfo = pantalla === "armar" ? pasoActual(idxPaso) : null;
+    const idsTandas = pasoInfo ? new Set(pasoInfo.tandas.flatMap(t => t.ids)) : new Set();
+    const idsEstan = pasoInfo ? new Set(pasoInfo.estan) : new Set();
+    const filtrar = pantalla === "armar" && (idsTandas.size > 0 || idsEstan.size > 0);
 
     const matMetalBase = new THREE.MeshStandardMaterial({
       color: colorLineal("#1d1f21"),
@@ -5072,6 +5477,7 @@ const PlanoPantalla = (() => {
       const esMetal = p.material === "metal";
       const esHerraje = p.material === "herraje";
       if (soloAcero && !esMetal) continue;
+      if (filtrar && !idsTandas.has(p.id) && !idsEstan.has(p.id)) continue;
 
       const dx = Math.max(0.004, p.dim[0] / 1000);
       const dy = Math.max(0.004, p.dim[2] / 1000);
@@ -5082,7 +5488,7 @@ const PlanoPantalla = (() => {
       let pz = -(p.pos[1] + p.dim[1] / 2) / 1000;
       let rotY = 0;
 
-      if (abierto && info.tipo === "ropero") {
+      if (abierto && info.tipo === "ropero" && pantalla !== "armar") {
         const nom = p.nombre || "";
         if (/caj[oó]n/i.test(nom) || /Corredera/i.test(nom)) {
           pz += 0.4;
@@ -5093,13 +5499,13 @@ const PlanoPantalla = (() => {
       }
 
       let mat;
-      const esResaltada = resaltadas && resaltadas.has(p.id);
+      const esResaltada = filtrar && idsTandas.has(p.id);
       if (esResaltada) {
         mat = matResalte.clone();
       } else {
         const base = esMetal ? matMetalBase : (esHerraje ? matHerrajeBase : (dy > 0.5 ? matParadaBase : matMelaminaBase));
         mat = base.clone();
-        if (resaltadas) {
+        if (filtrar) {
           mat.transparent = true;
           mat.opacity = 0.28;
         }
@@ -5111,6 +5517,7 @@ const PlanoPantalla = (() => {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.userData.pieza = p;
+      mesh.userData.posFinal = { x: px, y: py, z: pz };
       grupoMueble.add(mesh);
       mallasPiezas.push(mesh);
     }
@@ -5143,7 +5550,8 @@ const PlanoPantalla = (() => {
     const H = info.alto / 1000;
     camTarget.set(A / 2, H * 0.5, -F / 2);
     const puntos = [];
-    [0, A].forEach(x => [abierto ? 0.6 : 0, -F].forEach(z => [0, H].forEach(y => puntos.push(new THREE.Vector3(x, y, z)))));
+    const abrir = abierto && pantalla !== "armar";
+    [0, A].forEach(x => [abrir ? 0.6 : 0, -F].forEach(z => [0, H].forEach(y => puntos.push(new THREE.Vector3(x, y, z)))));
     for (camDist = 1.2; camDist < 24; camDist += 0.15) {
       actualizarCamara();
       camera.updateMatrixWorld(true);
@@ -5153,6 +5561,169 @@ const PlanoPantalla = (() => {
       })) break;
     }
     solicitarDibujo();
+  }
+
+  // De cerca: herrajes chicos, uno de ejemplo; piezas largas y finas, toda la pieza. Devuelve false si conviene ver el mueble entero.
+  function encuadrarTanda(tanda) {
+    const mapa = new Map((despiece.piezas || []).map(p => [p.id, p])), ps = tanda.ids.map(id => mapa.get(id)).filter(Boolean);
+    const largo = p => Math.max(...p.dim), medio = p => [...p.dim].sort((a, b) => a - b)[1];
+    if (!webglOk || !ps.length || ps.some(p => medio(p) > 120)) return false;
+    const chica = ps.every(p => largo(p) < 620), ver = chica ? [ps.reduce((a, b) => b.pos[1] < a.pos[1] - 1 || Math.abs(b.pos[1] - a.pos[1]) <= 1 && b.pos[2] > a.pos[2] ? b : a)] : ps;
+    const caja = new THREE.Box3(), d = tanda.desde;
+    ver.forEach(p => [[0, 0, 0], d].forEach(q => { const o = [0, 1, 2].map(i => p.pos[i] + q[i]); caja.expandByPoint(new THREE.Vector3(o[0] / 1000, o[2] / 1000, -o[1] / 1000)); caja.expandByPoint(new THREE.Vector3((o[0] + p.dim[0]) / 1000, (o[2] + p.dim[2]) / 1000, -(o[1] + p.dim[1]) / 1000)); }));
+    caja.expandByScalar(chica ? 0.09 : 0.05);
+    camTheta = d[0] > 0 ? 0.6 : d[0] < 0 ? -0.6 : d[1] > 0 ? Math.PI - 0.45 : 0.45;
+    camPhi = d[2] < 0 ? 1.45 : 1.12;
+    caja.getCenter(camTarget);
+    const r = caja.getSize(new THREE.Vector3()).length() / 2, v = camera.fov * Math.PI / 360;
+    camDist = Math.max(0.35, r / Math.sin(Math.min(v, Math.atan(Math.tan(v) * camera.aspect))));
+    return chica && ps.length > 1 ? "uno" : true;
+  }
+
+  function encuadrarPaso(theta, phi, pasoInfo) {
+    if (!webglOk) return;
+    if (!pasoInfo || (!pasoInfo.tandas.length && !pasoInfo.estan.length)) {
+      encuadrar(theta, phi);
+      return;
+    }
+    const mapa = new Map((despiece.piezas || []).map(p => [p.id, p]));
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    let minZ = Infinity, maxZ = -Infinity;
+    const sumarCaja = (p, d) => {
+      const dx = (d ? d[0] : 0) / 1000;
+      const dy = (d ? d[2] : 0) / 1000;
+      const dz = -(d ? d[1] : 0) / 1000;
+      const x0 = p.pos[0] / 1000 + dx, x1 = (p.pos[0] + p.dim[0]) / 1000 + dx;
+      const y0 = p.pos[2] / 1000 + dy, y1 = (p.pos[2] + p.dim[2]) / 1000 + dy;
+      const z0 = -(p.pos[1] + p.dim[1]) / 1000 + dz, z1 = -p.pos[1] / 1000 + dz;
+      minX = Math.min(minX, x0); maxX = Math.max(maxX, x1);
+      minY = Math.min(minY, y0); maxY = Math.max(maxY, y1);
+      minZ = Math.min(minZ, z0); maxZ = Math.max(maxZ, z1);
+    };
+    pasoInfo.estan.forEach(id => { const p = mapa.get(id); if (p) sumarCaja(p, null); });
+    pasoInfo.tandas.forEach(t => t.ids.forEach(id => {
+      const p = mapa.get(id);
+      if (p) { sumarCaja(p, null); sumarCaja(p, t.desde); }
+    }));
+    if (!Number.isFinite(minX)) { encuadrar(theta, phi); return; }
+    camTheta = theta;
+    camPhi = phi;
+    camTarget.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
+    const puntos = [];
+    [minX, maxX].forEach(x => [minY, maxY].forEach(y => [minZ, maxZ].forEach(z => puntos.push(new THREE.Vector3(x, y, z)))));
+    for (camDist = 0.8; camDist < 24; camDist += 0.15) {
+      actualizarCamara();
+      camera.updateMatrixWorld(true);
+      if (puntos.every(q => {
+        const n = q.clone().project(camera);
+        return n.z < 1 && Math.abs(n.x) < 0.88 && Math.abs(n.y) < 0.84;
+      })) break;
+    }
+    solicitarDibujo();
+  }
+
+  function ajustarCamaraPaso() {
+    if (!webglOk) return;
+    if (pantalla === "armar") {
+      const pasoInfo = pasoActual(estado.paso);
+      const vieneDeAtras = Boolean(pasoInfo && pasoInfo.tandas.some(t => t.desde[1] > 0));
+      if (vieneDeAtras) {
+        if (!vistaAtras) {
+          camAntesAtras = { theta: camTheta, phi: camPhi };
+          vistaAtras = true;
+        }
+        encuadrarPaso(Math.PI - 0.45, 1.12, pasoInfo);
+      } else if (vistaAtras) {
+        const prev = camAntesAtras || { theta: 0.45, phi: 1.12 };
+        vistaAtras = false;
+        camAntesAtras = null;
+        encuadrarPaso(prev.theta, prev.phi, pasoInfo);
+      } else {
+        encuadrarPaso(camTheta, camPhi, pasoInfo);
+      }
+    } else if (vistaAtras) {
+      const prev = camAntesAtras || { theta: 0.45, phi: 1.12 };
+      vistaAtras = false;
+      camAntesAtras = null;
+      encuadrar(prev.theta, prev.phi);
+    }
+  }
+
+  function verMovimiento(pasoInfo) {
+    detenerAnimacion();
+    if (!webglOk || !pasoInfo || !pasoInfo.tandas.length) return;
+    const token = animToken;
+    const mapa = new Map(mallasPiezas.map(m => [m.userData.pieza.id, m]));
+    const fraseEl = $("frase-movimiento");
+    const reducido = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    pasoInfo.tandas.forEach(t => t.ids.forEach(id => {
+      const m = mapa.get(id);
+      if (m) desplazarMalla(m, t.desde, 1);
+    }));
+
+    const antes = { theta: camTheta, phi: camPhi };
+    const sigue = k => pasoInfo.tandas.forEach((t, i) => t.ids.forEach(id => { const m = mapa.get(id); if (m) m.visible = i <= k || pasoInfo.tandas.slice(0, k + 1).some(x => x.ids.includes(id)); }));
+    const empieza = k => {
+      sigue(k);
+      const suelo = scene.getObjectByName("suelo");
+      if (suelo) suelo.visible = pasoInfo.tandas[k].desde[2] >= 0;   // lo que entra desde abajo no queda tapado por el suelo
+      const ver = encuadrarTanda(pasoInfo.tandas[k]);
+      if (!ver) encuadrarPaso(antes.theta, antes.phi, pasoInfo);
+      if (fraseEl) fraseEl.textContent = pasoInfo.tandas[k].frase + (ver === "uno" ? " Aquí ves uno de cerca; los demás van igual." : "");
+    };
+    const termina = () => { const suelo = scene.getObjectByName("suelo"); if (suelo) suelo.visible = true; encuadrarPaso(antes.theta, antes.phi, pasoInfo); };
+
+    if (reducido) {
+      let k = 0;
+      const mostrar = () => {
+        if (token !== animToken) return;
+        const tanda = pasoInfo.tandas[k];
+        empieza(k);
+        actualizarCamara();
+        renderer.render(scene, camera);
+        animTimerId = setTimeout(() => {
+          if (token !== animToken) return;
+          tanda.ids.forEach(id => { const m = mapa.get(id); if (m) desplazarMalla(m, tanda.desde, 0); });
+          actualizarCamara();
+          renderer.render(scene, camera);
+          k++;
+          if (k < pasoInfo.tandas.length) animTimerId = setTimeout(mostrar, 350);
+          else animTimerId = setTimeout(() => { if (token === animToken) { animTimerId = null; termina(); } }, 1500);
+        }, 1500);
+      };
+      mostrar();
+      return;
+    }
+
+    let k = 0;
+    let inicio = 0;
+    const cuadro = ahora => {
+      if (token !== animToken) return;
+      if (!inicio) {
+        inicio = ahora;
+        empieza(k);
+      }
+      const pasado = ahora - inicio, t = Math.min(1, Math.max(0, pasado - 600) / DURACION_TANDA);   // quieta un momento, se mueve y se queda puesta para leer
+      const suave = 1 - (1 - t) ** 3;
+      const tanda = pasoInfo.tandas[k];
+      tanda.ids.forEach(id => {
+        const m = mapa.get(id);
+        if (m) desplazarMalla(m, tanda.desde, 1 - suave);
+      });
+      actualizarCamara();
+      renderer.render(scene, camera);
+      if (pasado < DURACION_TANDA + 1500) {
+        animRafId = requestAnimationFrame(cuadro);
+      } else {
+        k++;
+        inicio = 0;
+        if (k < pasoInfo.tandas.length) animRafId = requestAnimationFrame(cuadro);
+        else { animRafId = null; termina(); }
+      }
+    };
+    animRafId = requestAnimationFrame(cuadro);
   }
 
   function ajustarTamano3D() {
@@ -5185,6 +5756,7 @@ const PlanoPantalla = (() => {
     let distPinch = 0;
 
     lienzo.addEventListener("pointerdown", e => {
+      detenerAnimacion();
       arrastrando = true;
       inicioX = ultX = e.clientX;
       inicioY = ultY = e.clientY;
@@ -5223,12 +5795,14 @@ const PlanoPantalla = (() => {
 
     lienzo.addEventListener("wheel", e => {
       e.preventDefault();
+      detenerAnimacion();
       camDist = Math.max(0.8, Math.min(20, camDist + e.deltaY * 0.003));
       solicitarDibujo();
     }, { passive: false });
 
     lienzo.addEventListener("touchstart", e => {
       if (e.touches.length === 2) {
+        detenerAnimacion();
         arrastrando = false;
         distPinch = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
@@ -5253,22 +5827,24 @@ const PlanoPantalla = (() => {
     if (info.tipo === "ropero") {
       $("btn-abrir").hidden = false;
       $("btn-abrir").addEventListener("click", () => {
+        detenerAnimacion();
         abierto = !abierto;
         $("btn-abrir").setAttribute("aria-pressed", abierto ? "true" : "false");
         $("btn-abrir").textContent = abierto ? "Cerrar puertas y cajones" : "Abrir puertas y cajones";
         reconstruirMueble3D();
-        encuadrar(camTheta, camPhi);
+        if (pantalla !== "armar") encuadrar(camTheta, camPhi);
       });
     }
 
     $("btn-acero").addEventListener("click", () => {
+      detenerAnimacion();
       soloAcero = !soloAcero;
       $("btn-acero").setAttribute("aria-pressed", soloAcero ? "true" : "false");
       reconstruirMueble3D();
     });
 
-    $("btn-frente").addEventListener("click", () => encuadrar(0, 1.15));
-    $("btn-costado").addEventListener("click", () => encuadrar(Math.PI / 2, 1.15));
+    $("btn-frente").addEventListener("click", () => { detenerAnimacion(); encuadrar(0, 1.15); });
+    $("btn-costado").addEventListener("click", () => { detenerAnimacion(); encuadrar(Math.PI / 2, 1.15); });
     window.addEventListener("resize", ajustarTamano3D);
   }
 
@@ -5443,6 +6019,102 @@ const PlanoPantalla = (() => {
     });
   }
 
+  function notaMesa(pasoInfo) {
+    if (!pasoInfo || !pasoInfo.enMesa) return "";
+    return info.tipo === "repisas" ? "El dibujo muestra los postes parados, como van a quedar. Esto se hace antes, en el taller." : "El dibujo muestra las piezas donde van a quedar en el ropero. Tú trabájalas acostadas, sobre la mesa.";
+  }
+
+  function htmlHojaPaso(idx, imgSrc) {
+    const pasos = despiece.pasos || [];
+    const p = pasos[idx];
+    const pasoInfo = pasoActual(idx);
+    const aMano = (p.usa || []).map(k => ((despiece.compras || {}).ferreteria || []).find(x => x.clave === k)).filter(Boolean);
+    const dibujos = info.tipo === "ropero" && typeof RoperoDibujos !== "undefined" ? RoperoDibujos.paso(despiece, idx) : [];
+    let html = `<article class="hoja-paso">`;
+    html += `<p class="hoja-paso-mueble">${esc(titulo)} · Paso ${idx + 1} de ${pasos.length}</p>`;
+    html += `<h2>${esc(limpiarTexto(p.titulo))}</h2>`;
+    if (imgSrc) {
+      html += `<figure class="hoja-paso-3d"><img src="${imgSrc}" alt="Vista 3D del paso ${idx + 1}"></figure>`;
+    }
+    if (pasoInfo && pasoInfo.tandas.length) {
+      html += `<ol class="hoja-paso-frases">${pasoInfo.tandas.map(t => `<li>${esc(t.frase)}</li>`).join("")}</ol>`;
+    } else if (pasoInfo && pasoInfo.nota) {
+      html += `<p class="paso-mano">${esc(pasoInfo.nota)}</p>`;
+    }
+    if (notaMesa(pasoInfo)) html += `<p class="paso-mano">${esc(notaMesa(pasoInfo))}</p>`;
+    if (aMano.length) {
+      html += `<p class="paso-mano"><strong>Ten a mano:</strong> ${esc(aMano.map(x => limpiarTexto(x.nombre).replace(" con tuerca M8 común", "")).join(" · "))}</p>`;
+    }
+    for (const [rot, tx] of [["Piezas", (p.trae || []).join(" · ")], ["Ya está puesto", p.puesto]]) {
+      if (tx) html += `<p class="paso-mano"><strong>${rot}:</strong> ${esc(limpiarTexto(tx))}.</p>`;
+    }
+    if (p.broca) html += `<p class="paso-mano"><strong>Broca:</strong> ${esc(limpiarTexto(p.broca))}.</p>`;
+    if (dibujos.length) {
+      html += `<div class="paso-dibujos">${dibujos.map(x => `<figure${((/viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"/.exec(x.svg) || []).slice(1).reduce((a, b) => b - a, 0)) > 0 ? ' class="alta"' : ""}><figcaption>${esc(x.titulo)}</figcaption>${x.svg}</figure>`).join("")}</div>`;
+    }
+    html += `<div class="paso-bloque"><h3>Qué hacer</h3><ul>${(p.hacer || []).map(txt => `<li>${esc(limpiarTexto(txt))}</li>`).join("")}</ul></div>`;
+    html += `<div class="paso-bloque"><h3>Cómo comprobar</h3><p>${esc(limpiarTexto(p.comprueba))}</p></div>`;
+    html += `<div class="paso-bloque"><p class="aviso-ambar">Cuidado: ${esc(limpiarTexto(p.cuidado))}</p></div>`;
+    html += `</article>`;
+    return html;
+  }
+
+  function imprimirArmar(indices) {
+    detenerAnimacion();
+    const contImp = $("impresion-armar");
+    if (!contImp) return;
+
+    const prevSoloAcero = soloAcero;
+    const prevTheta = camTheta;
+    const prevPhi = camPhi;
+    const prevDist = camDist;
+    const prevTarget = camTarget ? camTarget.clone() : null;
+
+    const fotos = new Map();
+    if (webglOk) {
+      soloAcero = false;
+      indices.forEach(idx => {
+        const pasoInfo = pasoActual(idx);
+        reconstruirMueble3D(idx);
+        if (pasoInfo && pasoInfo.tandas.length) {
+          const mapa = new Map(mallasPiezas.map(m => [m.userData.pieza.id, m]));
+          pasoInfo.tandas.forEach(t => t.ids.forEach(id => {
+            const m = mapa.get(id);
+            if (m) desplazarMalla(m, t.desde, 1);
+          }));
+        }
+        const vieneDeAtras = Boolean(pasoInfo && pasoInfo.tandas.some(t => t.desde[1] > 0));
+        if (!(pasoInfo && pasoInfo.tandas.length === 1 && encuadrarTanda(pasoInfo.tandas[0]))) encuadrarPaso(vieneDeAtras ? Math.PI - 0.45 : 0.45, 1.12, pasoInfo);
+        actualizarCamara();
+        renderer.render(scene, camera);
+        fotos.set(idx, renderer.domElement.toDataURL("image/png"));
+      });
+      soloAcero = prevSoloAcero;
+      reconstruirMueble3D(estado.paso);
+      camTheta = prevTheta;
+      camPhi = prevPhi;
+      camDist = prevDist;
+      if (prevTarget) camTarget.copy(prevTarget);
+      actualizarCamara();
+      renderer.render(scene, camera);
+    }
+
+    contImp.innerHTML = indices.map(idx => htmlHojaPaso(idx, fotos.get(idx) || "")).join("");
+    contImp.hidden = false;
+    document.body.classList.remove("imprimiendo-maderera", "imprimiendo-ferreteria", "imprimiendo-soldador");
+    document.body.classList.add("imprimiendo-armar");
+
+    const limpiar = () => {
+      document.body.classList.remove("imprimiendo-armar");
+      contImp.innerHTML = "";
+      contImp.hidden = true;
+      ajustarTamano3D();
+      solicitarDibujo();
+    };
+    window.addEventListener("afterprint", limpiar, { once: true });
+    window.print();
+  }
+
   function renderArmar() {
     const cont = $("vista-armar");
     cont.innerHTML = "";
@@ -5453,6 +6125,7 @@ const PlanoPantalla = (() => {
     if (estado.paso >= pasos.length) estado.paso = pasos.length - 1;
     const idx = estado.paso;
     const p = pasos[idx];
+    const pasoInfo = pasoActual(idx);
 
     const h1 = document.createElement("h1");
     h1.textContent = "Armar";
@@ -5463,13 +6136,15 @@ const PlanoPantalla = (() => {
     const btnAnt = document.createElement("button");
     btnAnt.type = "button";
     btnAnt.className = "btn-sec";
-    btnAnt.textContent = "Anterior";
+    btnAnt.textContent = "Paso anterior";
     btnAnt.disabled = idx === 0;
     btnAnt.addEventListener("click", () => {
+      detenerAnimacion();
       estado.paso = Math.max(0, idx - 1);
       guardarEstado();
       renderArmar();
       reconstruirMueble3D();
+      ajustarCamaraPaso();
     });
 
     const spanC = document.createElement("span");
@@ -5479,17 +6154,52 @@ const PlanoPantalla = (() => {
     const btnSig = document.createElement("button");
     btnSig.type = "button";
     btnSig.className = "btn-sec";
-    btnSig.textContent = "Siguiente";
+    btnSig.textContent = "Siguiente paso";
     btnSig.disabled = idx === pasos.length - 1;
     btnSig.addEventListener("click", () => {
+      detenerAnimacion();
       estado.paso = Math.min(pasos.length - 1, idx + 1);
       guardarEstado();
       renderArmar();
       reconstruirMueble3D();
+      ajustarCamaraPaso();
     });
 
     nav.append(btnAnt, spanC, btnSig);
     cont.appendChild(nav);
+
+    const acciones = document.createElement("div");
+    acciones.className = "paso-acciones";
+    if (pasoInfo && pasoInfo.tandas.length > 0 && webglOk) {
+      const btnMov = document.createElement("button");
+      btnMov.type = "button";
+      btnMov.className = "btn-sec";
+      btnMov.id = "btn-movimiento";
+      btnMov.textContent = "Ver el movimiento";
+      btnMov.addEventListener("click", () => verMovimiento(pasoInfo));
+      acciones.appendChild(btnMov);
+    }
+    const btnImpUno = document.createElement("button");
+    btnImpUno.type = "button";
+    btnImpUno.className = "btn-sec";
+    btnImpUno.textContent = "Imprimir esta hoja";
+    btnImpUno.addEventListener("click", () => imprimirArmar([idx]));
+    const btnImpTodos = document.createElement("button");
+    btnImpTodos.type = "button";
+    btnImpTodos.className = "btn-sec";
+    btnImpTodos.textContent = "Imprimir todos los pasos";
+    btnImpTodos.addEventListener("click", () => imprimirArmar(pasos.map((_, i) => i)));
+    acciones.append(btnImpUno, btnImpTodos);
+    cont.appendChild(acciones);
+
+    if (pasoInfo && pasoInfo.tandas.length > 0 && webglOk) {
+      const pFrase = document.createElement("p");
+      pFrase.id = "frase-movimiento";
+      pFrase.className = "frase-movimiento";
+      pFrase.setAttribute("aria-live", "polite");
+      cont.appendChild(pFrase);
+      if (notaMesa(pasoInfo)) { const pm = document.createElement("p"); pm.className = "paso-mano"; pm.textContent = notaMesa(pasoInfo); cont.appendChild(pm); }
+    }
 
     const card = document.createElement("div");
     card.className = "tarjeta";
@@ -5579,7 +6289,7 @@ const PlanoPantalla = (() => {
       btnFin.type = "button";
       btnFin.className = "btn-sec";
       btnFin.style.cssText = "display:block;width:100%;margin-top:14px";
-      btnFin.textContent = "Siguiente";
+      btnFin.textContent = "Siguiente paso";
       btnFin.addEventListener("click", () => {
         btnSig.click();
         $("vista-armar").scrollIntoView({ block: "start" });
@@ -5624,12 +6334,15 @@ const PlanoPantalla = (() => {
   }
 
   function irA(destino) {
+    detenerAnimacion();
     pantalla = destino;
     document.querySelectorAll(".panel, .panel-cuerpo").forEach(e => { e.scrollTop = 0; });   // cada pantalla empieza por arriba
     $("vista-mueble").hidden = destino !== "mueble";
     $("vista-comprar").hidden = destino !== "comprar";
     $("vista-armar").hidden = destino !== "armar";
     $("vista-falta").hidden = destino !== "falta";
+    $("btn-abrir").hidden = destino === "armar" || info.tipo !== "ropero";   // en Armar cada pieza va donde dice su paso
+    document.body.classList.toggle("en-armar", destino === "armar");
 
     [
       ["mueble", "nav-mueble"],
@@ -5651,6 +6364,7 @@ const PlanoPantalla = (() => {
     else renderFalta();
 
     reconstruirMueble3D();
+    ajustarCamaraPaso();
   }
 
   $("nav-mueble").addEventListener("click", () => irA("mueble"));

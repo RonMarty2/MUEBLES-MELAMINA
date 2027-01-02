@@ -1,8 +1,8 @@
 "use strict";
 
-const RoperoMetal = require("./ropero_metal.js");
-const RepisasMetal = require("./repisas_metal.js");
-const PlanoPasos = require("./plano_pasos.js");
+const RoperoMetal = require("../app/ropero_metal.js");
+const RepisasMetal = require("../app/repisas_metal.js");
+const PlanoPasos = require("../app/plano_pasos.js");
 
 const TOL = 2; // tolerancia en mm para choques en el recorrido
 const PUNTOS = 20;
