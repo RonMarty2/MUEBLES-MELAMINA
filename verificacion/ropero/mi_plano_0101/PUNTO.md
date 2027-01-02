@@ -1,7 +1,6 @@
-# Punto de control: completar MI_PLANO.html (ropero de metal y repisas). 01-01-2027, 22:08
-EN COPIA, SIN INSTALAR: Ronald lo ve antes. No tocar software/app ni MI_PLANO.html.
-- Hecho: mapa de pasos y piezas comprobado en 6 medidas (15 pasos, 16 si son dos modulos; repisas 8).
-- En curso: agy escribe plano_pasos.js (que pieza se mueve en cada paso y desde donde), el boton Ver el movimiento, las hojas para imprimir y test_plano_pasos.js. Entrega en _AGENTES_CENTRAL/_TRABAJO_AGY/20270101-22*_codigo.
-- Pedido completo: PEDIDO.md de esta carpeta. Mapa: _TRABAJO_AGY/20270101-213136_lectura/RESPUESTA.md.
-- Sigue: correr la prueba, armar la pagina en la copia (construir_plano.py con salida en la copia), mirar en 390 y 1366 px, imprimir, correr las pruebas viejas (test_plano_pantalla, test_ropero_metal, test_repisas_metal, test_ropero_dibujos) y skills/foto-a-planos/mueble_completo.py; imagenes y total a PADRE.
-- Regla: los tornillos del ropero no tienen posicion en los datos; no se dibujan en un lugar inventado.
+# MI_PLANO.html (ropero de metal y repisas): pasos con movimiento y hojas para imprimir. 01-01-2027
+TERMINADO EN COPIA, SIN INSTALAR. Ronald lo mira antes: abrir VER_AQUI.html. En esta copia «Volver a mi cuarto» no abre (MI_CUARTO.html esta en la carpeta de arriba).
+- codigo/: los 6 archivos cambiados. Para instalar, con el si de Ronald: respaldar software/app, comparar que no hayan cambiado, copiarlos (la prueba va a software/tests), correr construir_plano.py y las pruebas.
+- Pruebas: test_plano_pasos (61.328 controles), plano_pantalla, ropero_metal, repisas_metal y ropero_dibujos en verde; mueble_completo COMPLETO; 390 y 1366 px y PDF mirados.
+- Los tornillos del ropero estan contados, pero el plano no guarda su punto en 3D: no se dibujan; cada paso trae sus dibujos con medidas.
+- Sigue faltando una persona: union de prueba con retazo y soldador que revise la hoja.
