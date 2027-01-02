@@ -28,7 +28,7 @@
     {
      "que": "Nada sale cortado en 1024, 1280, 1366, 1536 ni en celular",
      "valor": 75,
-     "prueba": "Comprar, Preparar, Armar y Terminado medidas en 360, 1024, 1280, 1366 y 1536: nada cortado; falta un celular real"
+     "prueba": "Comprar, Preparar, Armar y Terminado medidas en 360, 1024, 1280, 1366 y 1536. 02-01-2027: corregidos los botones cortados de «Mi mueble», mirado instalado en 390 y 1366; falta un celular real"
     }
    ],
    "no_entra": "Pedir el mueble por voz o con IA"
@@ -107,7 +107,7 @@
     {
      "que": "Pasó por usuarios simulados y se corrigió lo que encontraron, sin nada cambiado que falte repasar",
      "valor": 50,
-     "prueba": "28-12: 3 rondas y 7 personas (ropero, repisas, Mi cuarto y 16 pasos). Falta repasar los 6 pasos del ropero corregidos al final: 1, 3, 7, 8, 10 y 15 (lista: _AGENTES_CENTRAL/skills/probar-como-usuario/pruebas_hechas/muebles.md)"
+     "prueba": "02-01-2027: los 6 pasos del ropero que faltaban ya se repasaron (3 personas simuladas y agy) y se instalaron 6 arreglos con 13 pruebas bien. Falta que alguien lea los textos nuevos instalados ese día"
     }
    ],
    "no_entra": "Enseñar a soldar: eso lo hace el soldador con su hoja"
@@ -152,7 +152,7 @@
     {
      "que": "Planos, materiales, compras y pasos salen solo de lo marcado «Me interesa», con su verificar-mueble propio; de lo demás, nada",
      "valor": 50,
-     "prueba": "«Fabricar» abre planos, compras y pasos del escritorio (5 tamaños), el ropero (6 anchos) y las repisas (3). 28-12: hoja del soldador del ropero en versión 5, repisas en versión 3, dibujos por paso y 14 de 14 pruebas. Baja de 75 a 50 porque quedó a medias: 6 pasos del ropero sin repasar, broca del confirmat sin hoja de fabricante, comprobar que el tornillo de cabeza plana no roce en la corredera, tienda, soldador, retazo y medidas del cuarto"
+     "prueba": "«Fabricar» abre planos, compras y pasos del escritorio (5 tamaños), el ropero (6 anchos) y las repisas (3). 28-12: hoja del soldador del ropero en versión 5, repisas en versión 3, dibujos por paso y 14 de 14 pruebas. Baja de 75 a 50 porque quedó a medias: textos nuevos del 02-01 sin leer por nadie, broca del confirmat sin hoja de fabricante, comprobar que el tornillo de cabeza plana no roce en la corredera, tienda, soldador, retazo y medidas del cuarto"
     }
    ],
    "no_entra": "Otros muebles (cama, cocina), foto del cuarto, precios, varios cuartos a la vez"
@@ -184,7 +184,8 @@
   "27-12-2026: «Fabricar» encendido para el escritorio marcado de 180, 160 y 140 cm (MI_MUEBLE.html, dice «todavía no comprar»)",
   "27-12-2026: «Fabricar» también en 120 y 100 cm; en escritorios de menos de 140 cm la bandeja de cables es más corta y sus tornillos salen bien ubicados (desde 140 cm nada cambió)",
   "27-12-2026: «Fabricar» encendido también en ropero y repisas (MI_PLANO.html), con aviso «Todavía no comprar» en pantalla y en cada hoja impresa",
-  "01-01-2027: se pasa aquí lo hecho el 28-12 y se suma la condición de usuarios simulados. El total baja porque se cuenta lo que faltaba repasar; no se perdió trabajo"
+  "01-01-2027: se pasa aquí lo hecho el 28-12 y se suma la condición de usuarios simulados. El total baja porque se cuenta lo que faltaba repasar; no se perdió trabajo",
+  "02-01-2027: instalados 6 arreglos del ropero de metal (costados del medio, bisagra y enchufes en el paso 1, placas de fibrofácil, botones en celular, carga máxima y bisagra sin cifras que se contradigan)"
  ],
  "decide_ronald": [
   "¿Te gusta cómo quedó la guía? ¿Qué cambiarías?"

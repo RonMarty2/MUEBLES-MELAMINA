@@ -1514,7 +1514,6 @@ const RoperoDibujos = (() => {
     let body = "";
     a.modulos.forEach((mod, idx) => {
       const mx = x0 + idx * wMod;
-      const kilos = porMetro => Math.floor(porMetro * a.porId(`repisa_${idx + 1}_1`).dim[0] / 1000);   // lo que aguanta entera
       body += rect(mx, yTop, wMod, hTot, "rd-tabla");
       const yPiso = yBot - 76;
       const yCajMid = yBot - 38;
@@ -1529,14 +1528,14 @@ const RoperoDibujos = (() => {
       if (mod.tipo === "A") {
         const yRep = yTop + 46;
         body += linea(mx + 4, yRep, mx + wMod - 4, yRep, "det-linea");
-        body += txt(mx + wMod / 2, yRep - 10, `Repisa: ${kilos(a.cargas.repisa)} kg`, fs, "middle", "rd-txt-b");
+        body += txt(mx + wMod / 2, yRep - 10, `Repisa: ${a.cargas.repisa} kg`, fs, "middle", "rd-txt-b");
         const yBar = yRep + 28;
         body += linea(mx + 12, yBar, mx + wMod - 12, yBar, "rd-flecha");
-        body += txt(mx + wMod / 2, yBar + 26, `Barra: ${kilos(a.cargas.barra)} kg`, fs, "middle", "rd-txt-b");
+        body += txt(mx + wMod / 2, yBar + 26, `Barra: ${a.cargas.barra} kg`, fs, "middle", "rd-txt-b");
       } else {
         [yTop + 44, yTop + 94, yTop + 144].forEach(yR => {
           body += linea(mx + 4, yR, mx + wMod - 4, yR, "det-linea");
-          body += txt(mx + wMod / 2, yR - 8, `Repisa: ${kilos(a.cargas.repisa)} kg`, fs, "middle", "rd-txt-b");
+          body += txt(mx + wMod / 2, yR - 8, `Repisa: ${a.cargas.repisa} kg`, fs, "middle", "rd-txt-b");
         });
       }
     });

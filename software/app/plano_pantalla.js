@@ -3,8 +3,8 @@ const PlanoPantalla = (() => {
 
   const ANCHOS_ROPERO = [2400, 1800, 1500, 1200, 900, 800];
   const ANCHOS_REPISAS = [1200, 900, 600];
-  const FECHA_HOJA = { ropero: "28-12-2026", repisas: "28-12-2026" };
-  const VERSION_HOJA = { ropero: 5, repisas: 3 };   // ropero 4: agujeros, U de la barra y tapas; repisas 3: dibujo del poste y qué se suelda; repisas 2: la de 90 cm lleva 3 postes
+  const FECHA_HOJA = { ropero: "02-01-2027", repisas: "28-12-2026" };
+  const VERSION_HOJA = { ropero: 6, repisas: 3 };   // ropero 4: agujeros, U de la barra y tapas; repisas 3: dibujo del poste y qué se suelda; repisas 2: la de 90 cm lleva 3 postes
 
   function obtenerRoperoMod() {
     return typeof RoperoMetal !== "undefined" ? RoperoMetal : require("./ropero_metal.js");
@@ -832,9 +832,10 @@ const PlanoPantalla = (() => {
 
   function ajustarTamano3D() {
     if (!webglOk) return;
+    const lienzo = $("lienzo");
     const cont = $("visor");
-    const w = cont.clientWidth || 300;
-    const h = cont.clientHeight || 300;
+    const w = (lienzo && lienzo.clientWidth) || cont.clientWidth || 300;
+    const h = (lienzo && lienzo.clientHeight) || cont.clientHeight || 300;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);

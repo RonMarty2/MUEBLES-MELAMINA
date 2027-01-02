@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuarto</title>
+<style>
+@font-face {
+  font-family: "Atkinson";
+  src: url("__LETRA_400__") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson";
+  src: url("__LETRA_700__") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+__CUARTO_CSS__
+</style>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="Pasos">
+    <ol class="camino">
+      <li class="activo"><button type="button" class="paso" id="nav-cuarto" aria-current="step">Mi cuarto</button></li>
+      <li><button type="button" class="paso" id="nav-propuestas">Propuestas</button></li>
+      <li><button type="button" class="paso" id="nav-interesa">Me interesa</button></li>
+    </ol>
+  </nav>
+
+  <main class="contenido">
+    <section class="visor" id="visor" aria-label="Vista en tres dimensiones del cuarto">
+      <canvas id="lienzo"></canvas>
+      <div class="ayuda-visor" id="ayuda-visor" role="status" aria-live="polite">Arrastra para girar. Acerca con la rueda o dos dedos.</div>
+      <div class="sin-webgl" id="sin-webgl" hidden>Tu navegador no pudo abrir la vista en 3D, pero puedes usar todas las medidas y propuestas aquí al lado.</div>
+      <div class="controles-visor" id="controles-visor">
+        <button type="button" class="btn-visor" id="btn-arriba">Desde arriba</button>
+        <button type="button" class="btn-visor" id="btn-puerta">Desde la puerta</button>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Datos y propuestas">
+      <div class="panel-cuerpo">
+        <div id="vista-cuarto"></div>
+        <div id="vista-propuestas" hidden></div>
+        <div id="vista-interesa" hidden></div>
+      </div>
+      <div class="panel-pie" id="pie-cuarto">
+        <button type="button" class="btn-principal" id="btn-necesito">¿Qué necesito?</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+__THREE_JS__
+</script>
+<script>
+__MOTOR_METAL__
+__ESTILO_X__
+__FABRICACION__
+__ROPERO_METAL__
+__REPISAS_METAL__
+__CUARTO_JS__
+</script>
+<script>
+__CUARTO_PANTALLA_JS__
+</script>
+</body>
+</html>

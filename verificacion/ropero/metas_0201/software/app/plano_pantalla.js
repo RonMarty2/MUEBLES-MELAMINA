@@ -832,9 +832,10 @@ const PlanoPantalla = (() => {
 
   function ajustarTamano3D() {
     if (!webglOk) return;
+    const lienzo = $("lienzo");
     const cont = $("visor");
-    const w = cont.clientWidth || 300;
-    const h = cont.clientHeight || 300;
+    const w = (lienzo && lienzo.clientWidth) || cont.clientWidth || 300;
+    const h = (lienzo && lienzo.clientHeight) || cont.clientHeight || 300;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);

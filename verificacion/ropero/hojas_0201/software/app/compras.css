@@ -1,0 +1,226 @@
+/* Pantalla «Qué comprar». Usa las variables de la guía (--tinta, --gris, --linea, --papel, --verde, --verde-claro, --rojo, --radio). */
+
+.pantalla-compras {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--papel);
+  -webkit-overflow-scrolling: touch;
+}
+.pantalla-compras[hidden] { display: none; }
+
+.compras-cuerpo {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 24px 8px;
+}
+.compras-titulo { margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
+.compras-intro { margin: 0 0 6px; font-size: 17px; }
+.compras-sinprecio { margin: 0 0 14px; color: var(--gris); font-size: 14px; }
+
+.compras-pestanas {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--linea);
+  margin-bottom: 16px;
+}
+.pestana {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--linea);
+  border-bottom: 0;
+  border-radius: var(--radio) var(--radio) 0 0;
+  background: var(--papel);
+  color: var(--gris);
+  cursor: pointer;
+  font-size: 16px;
+}
+.pestana[aria-selected="true"] {
+  color: var(--tinta);
+  font-weight: 700;
+  background: var(--verde-claro);
+  border-color: var(--verde);
+}
+
+.hoja[hidden] { display: none !important; }
+.hoja-cabeza h2 { margin: 0 0 6px; font-size: 22px; }
+.frase { margin: 0 0 10px; }
+.frase-quien { color: var(--gris); font-size: 14px; }
+.nota { margin: 4px 0 10px; color: var(--gris); font-size: 14px; }
+.seccion-titulo { margin: 22px 0 8px; font-size: 18px; }
+.marco-titulo { margin: 14px 0 4px; font-size: 16px; }
+
+/* Renglones de cada hoja */
+.renglon {
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  padding: 12px;
+  margin: 0 0 10px;
+  break-inside: avoid;
+}
+.renglon.listo { background: var(--verde-claro); }
+.ya-lo-tengo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ya-lo-tengo input { width: 22px; height: 22px; margin: 0; }
+.renglon-cuerpo { display: flex; gap: 14px; align-items: flex-start; }
+.dibujo { flex: none; width: 64px; }
+.icono { width: 64px; height: 64px; display: block; }
+.icono rect, .icono polygon, .icono circle, .icono ellipse, .icono polyline, .icono path {
+  fill: none; stroke: var(--tinta); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round;
+}
+.icono .fino { stroke: var(--gris); stroke-width: 1.6; }
+.texto { min-width: 0; flex: 1; }
+.renglon-nombre { margin: 0 0 4px; font-size: 18px; }
+.cantidad { margin: 0 0 6px; }
+.cantidad .numero { font-size: 30px; font-weight: 700; margin-right: 6px; }
+.cantidad .unidad { font-size: 17px; color: var(--gris); }
+.renglon p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.precio { display: none; }
+
+.btn-secundario {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--verde);
+  border-radius: var(--radio);
+  background: var(--papel);
+  color: var(--verde);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Tablas, listas y dibujos */
+.bloque { margin: 0 0 18px; }
+.tabla-wrap { overflow-x: visible; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tabla th, .tabla td {
+  border: 1px solid var(--linea);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.tabla th { background: var(--verde-claro); white-space: nowrap; }
+.tabla td:first-child { min-width: 92px; }
+.lista { margin: 0 0 8px; padding-left: 22px; }
+.lista li { margin: 0 0 6px; overflow-wrap: anywhere; }
+.figura { margin: 10px 0 16px; break-inside: avoid; }
+.figura figcaption { font-weight: 700; margin: 0 0 4px; }
+.svg-wrap { width: 100%; }
+.svg-wrap svg { display: block; width: 100%; height: auto; }
+.svg-wrap.chica svg { max-width: 640px; max-height: 340px; }
+.marco { margin: 0 0 16px; break-inside: avoid; }
+.placa { fill: #fff; stroke: var(--gris); stroke-width: 6; }
+.corte { fill: var(--verde-claro); stroke: var(--tinta); stroke-width: 4; }
+.corte.fuera { fill: #f3d9d3; stroke: var(--rojo); }
+.tubo { fill: #dfe6e4; stroke: var(--tinta); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.plaquita { fill: #fff; stroke: var(--tinta); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.tapa { fill: #fff; stroke: var(--tinta); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.agujero { fill: #fff; stroke: var(--rojo); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.chico { fill: #fff; stroke: var(--gris); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chapa { fill: none; stroke: var(--tinta); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.marca { fill: #fff; stroke: var(--verde); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.txt, .letra, .cota-txt { font-family: "Atkinson", system-ui, sans-serif; fill: var(--tinta); }
+.letra { fill: var(--verde); font-weight: 700; text-anchor: middle; }
+.cota { fill: none; stroke: var(--gris); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cota-txt { fill: var(--gris); }
+
+/* Pie: un botón principal y uno secundario */
+.compras-pie {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 12px 24px 20px;
+  border-top: 1px solid var(--linea);
+}
+
+/* Celular de 360 px: nada se sale a los lados */
+@media (max-width: 600px) {
+  .compras-cuerpo { padding: 14px 12px 6px; }
+  .compras-titulo { font-size: 22px; }
+  .renglon-cuerpo { flex-direction: column; gap: 8px; }
+  .dibujo { width: 56px; }
+  .pestana { flex: 1 1 0; padding: 8px 6px; font-size: 15px; }
+  .tabla { font-size: 14px; }
+  .tabla th, .tabla td { padding: 5px 4px; white-space: normal; }
+  .tabla th, .tabla td, .tabla td:first-child { min-width: 0; overflow-wrap: break-word; hyphens: manual; } /* nunca partir un numero: 1960 se leia 196 y 0 */
+  .tabla th { font-size: 12.5px; }
+  .compras-pie { padding: 12px; }
+  .compras-pie button { flex: 1 1 100%; }
+}
+
+/* Impresión: solo la hoja elegida, en A4, negro sobre blanco, sin botones ni camino */
+@page { size: A4; margin: 12mm; }
+@media print {
+  html, body, .app {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+    display: block !important;
+  }
+  .camino, .contenido, .compras-pie, .compras-pestanas, .compras-intro, .compras-sinprecio, .ya-lo-tengo,
+  .pestana, .btn-principal, .btn-secundario, .pantalla-compras > .compras-pie { display: none !important; }
+  .pantalla-compras { overflow: visible !important; background: #fff !important; }
+  .compras-cuerpo { max-width: none; padding: 0; }
+  .compras-titulo { font-size: 20pt; }
+  .hoja:not([hidden]) { display: block !important; }
+  .hoja[hidden] { display: none !important; }
+  .hoja-cabeza h2 { font-size: 16pt; }
+  .frase-quien, .nota { color: #000; }
+  .renglon { border: 1px solid #000; background: #fff !important; break-inside: avoid; }
+  .renglon.listo { background: #fff !important; }
+  .icono rect, .icono polygon, .icono circle, .icono ellipse, .icono polyline, .icono path { stroke: #000; }
+  .icono .fino { stroke: #000; }
+  .texto { position: relative; }
+  .renglon p.precio { display: block; position: absolute; top: 0; right: 0; margin: 0; font-size: 11pt; }
+  .hoja, .hoja p, .lista li, .tabla { font-size: 10.5pt; line-height: 1.3; }
+  .renglon { padding: 6px 10px; margin: 0 0 6px; }
+  .renglon p { margin: 2px 0; }
+  .renglon-nombre { font-size: 12pt; margin: 0; padding-right: 38mm; }
+  .cantidad .numero { font-size: 16pt; }
+  .dibujo, .icono { width: 44px; height: 44px; }
+  h2, h3, h4, figcaption { break-after: avoid; }
+  .figura { margin: 0 0 8px; }
+  .svg-wrap svg { max-height: 82mm; }
+  .svg-wrap.chica svg { max-width: 130mm; max-height: 66mm; }
+  .bloque > .svg-wrap.chica svg { max-height: 30mm; }
+  .seccion-titulo { margin: 10px 0 6px; }
+  .bloque { margin: 0 0 8px; }
+  .lista li { margin: 0 0 3px; }
+  .tabla th, .tabla td { padding: 3px 6px; }
+  .tabla th { background: #fff !important; }
+  .tabla th, .tabla td, .lista li { color: #000; }
+  .corte { fill: #fff; stroke: #000; }
+  .corte.fuera { fill: #fff; stroke: #000; }
+  .placa, .tubo, .plaquita, .tapa, .agujero, .chico, .chapa, .marca { fill: #fff; stroke: #000; }
+  .txt, .letra, .cota-txt { fill: #000; }
+  .letra { fill: #000; }
+  .cota { stroke: #000; }
+  .figura, .renglon, .tabla tr, .lista li, .svg-wrap { break-inside: avoid; page-break-inside: avoid; }
+  .renglon-cuerpo { display: flex; }
+}
+
+/* Pasos del camino (Mi mueble y Qué comprar son botones; los demás, «pronto») */
+.contenido[hidden] { display: none !important; }
+.camino .paso {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.camino li.pronto { color: var(--gris); opacity: 0.85; }
+.camino li.pronto small { font-size: 12px; font-weight: 400; color: var(--gris); }

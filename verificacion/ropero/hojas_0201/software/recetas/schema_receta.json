@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Receta de mueble de melamina",
+  "description": "Contrato central del sistema. Explicación humana en AI_OPERATING_SYSTEM/04_ESQUEMA_RECETA_JSON.md (escritorio), 11_REGLAS_Y_MEDIDAS_ROPERO.md (ropero) y 13_ESCRITORIO_DE_METAL.md (escritorio_metal). Los campos comunes están arriba; cada tipo_mueble valida sus propias secciones en el oneOf de abajo.",
+  "type": "object",
+  "required": ["version", "tipo_mueble"],
+  "properties": {
+    "version": { "type": "string", "enum": ["1.0"] },
+    "tipo_mueble": { "type": "string", "enum": ["escritorio_gamer", "escritorio_metal", "ropero"] },
+    "nombre": { "type": "string" },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": { "type": "string" },
+        "espesor": { "type": "integer", "enum": [15, 18] },
+        "espesor_fondo": { "type": "integer", "enum": [3] }
+      }
+    },
+    "uniones": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tipo": { "type": "string", "enum": ["confirmat", "excentrica"] }
+      }
+    },
+    "calidad": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nivel": { "type": "string", "enum": ["economico", "estandar", "premium"] }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "tipo_mueble": { "const": "escritorio_gamer" },
+        "dimensiones": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ancho": { "type": "integer", "minimum": 900, "maximum": 2400 },
+            "profundidad": { "type": "integer", "minimum": 500, "maximum": 900 },
+            "alto": { "type": "integer", "minimum": 700, "maximum": 800 }
+          }
+        },
+        "tapa": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tipo": { "type": "string", "enum": ["auto", "simple_18", "doble_18", "simple_25"] }
+          }
+        },
+        "cajonera": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "posicion": { "type": "string", "enum": ["derecha", "izquierda", "ninguna"] },
+            "ancho": { "type": "integer", "minimum": 300, "maximum": 600 },
+            "cantidad_cajones": { "type": "integer", "minimum": 1, "maximum": 4 }
+          }
+        },
+        "soporte_cpu": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "incluir": { "type": "boolean" },
+            "ancho": { "type": "integer", "minimum": 200, "maximum": 350 }
+          }
+        },
+        "pasacables": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cantidad": { "type": "integer", "minimum": 0, "maximum": 4 },
+            "diametro": { "type": "integer", "enum": [60, 80] }
+          }
+        },
+        "elevacion_monitor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "incluir": { "type": "boolean" },
+            "ancho": { "type": "integer", "minimum": 500, "maximum": 1200 },
+            "profundidad": { "type": "integer", "minimum": 200, "maximum": 350 }
+          }
+        },
+        "forma": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "R-31: 'L' agrega un retorno (módulo autoportante unido al escritorio)",
+          "properties": {
+            "tipo": { "type": "string", "enum": ["recto", "L"] },
+            "lado": { "type": "string", "enum": ["derecha", "izquierda"] },
+            "largo_retorno": { "type": "integer", "minimum": 600, "maximum": 1600 },
+            "profundidad_retorno": { "type": "integer", "minimum": 400, "maximum": 700 }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "tipo_mueble": { "const": "escritorio_metal" },
+        "dimensiones": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ancho": { "type": "integer", "minimum": 900, "maximum": 2000 },
+            "profundidad": { "type": "integer", "minimum": 500, "maximum": 900 },
+            "alto": { "type": "integer", "minimum": 700, "maximum": 800 }
+          }
+        },
+        "tapa": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tipo": { "type": "string", "enum": ["doble_18", "simple_18"] }
+          }
+        },
+        "pasacables": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cantidad": { "type": "integer", "minimum": 0, "maximum": 4 },
+            "diametro": { "type": "integer", "enum": [60, 80] }
+          }
+        },
+        "bandeja": { "type": "boolean" },
+        "brazo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lado": { "type": "string", "enum": ["der", "izq"] },
+            "largo": { "type": "integer", "minimum": 900, "maximum": 1400 },
+            "fondo": { "type": "integer", "minimum": 500, "maximum": 700 }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "tipo_mueble": { "const": "ropero" },
+        "dimensiones": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ancho": { "type": "integer", "minimum": 600, "maximum": 3600,
+                       "description": "Ancho TOTAL; cada cuerpo debe quedar entre 600 y 1200 (R-30)" },
+            "profundidad": { "type": "integer", "minimum": 550, "maximum": 620 },
+            "alto": { "type": "integer", "minimum": 2000, "maximum": 2600 }
+          }
+        },
+        "cuerpos": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cantidad": { "type": "integer", "minimum": 1, "maximum": 3,
+                          "description": "Módulos independientes atornillados entre sí (R-30)" }
+          }
+        },
+        "puertas": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tipo": { "type": "string", "enum": ["batiente", "corrediza", "ninguna"] },
+            "cantidad": { "type": "integer", "minimum": 2, "maximum": 4 }
+          }
+        },
+        "cajones": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "incluir": { "type": "boolean" },
+            "ancho": { "type": "integer", "minimum": 300, "maximum": 600 },
+            "cantidad_cajones": { "type": "integer", "minimum": 1, "maximum": 4 }
+          }
+        },
+        "estante_inferior": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "incluir": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  ]
+}

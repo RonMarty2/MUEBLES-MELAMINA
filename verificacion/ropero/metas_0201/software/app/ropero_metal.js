@@ -34,6 +34,7 @@ const RoperoMetal = (() => {
   };
 
   const red = (v, n = 1) => Math.round(v * 10 ** n) / 10 ** n;
+  const num = (v, n = 1) => String(red(v, n)).replace(".", ",");
   const cm = mm => String(red(mm / 10, 1)).replace(".", ",");
 
   function altoMaximo(techo) {
@@ -433,7 +434,8 @@ const RoperoMetal = (() => {
         `${t.cantos}. Para ${t.para}. Entra en placa de ${PLACA_LARGO} × ${PLACA_ANCHO} mm.`)
     );
     const nPlacas = placasDe(tablas.filter(t => t.espesor === ESPESOR));
-    const clavesTablas = [...madereraTablas.map(x => x.clave), "mad_placas"];
+    const nPlacasFibro = placasDe(tablas.filter(t => t.espesor === TAPA_TRASERA));
+    const clavesTablas = [...madereraTablas.map(x => x.clave), "mad_placas", "mad_placas_fibro"];
 
     const metrosPlanchuela = red(
       (totalPatas * (40 + SIERRA) + totalHorquillas * (120 + SIERRA) + totalAngulosPared * (103 + SIERRA)) / 1000,
@@ -461,8 +463,10 @@ const RoperoMetal = (() => {
         ...madereraTablas,
         c("mad_placas", `Placas enteras de melamina de 18 mm (${PLACA_LARGO} × ${PLACA_ANCHO} mm)`, nPlacas, "u",
           "De aquí salen todas las tablas de 18 mm de esta lista, con la veta a lo largo. Pide el precio por placas, no por metro cuadrado, y que la maderera confirme el número con su plano de corte."),
+        c("mad_placas_fibro", `Placas enteras de fibrofácil de 3 mm (${PLACA_LARGO} × ${PLACA_ANCHO} mm)`, nPlacasFibro, "u",
+          "De aquí sale todo el fibrofácil de 3 mm de esta lista (la tapa trasera). Pide que la maderera confirme el número según la medida de placa que trabaje."),
         c("mad_canto", "Canto PVC pegado en los bordes visibles", 1, "servicio",
-          `Lo pega la maderera según el detalle de cada tabla (total ${red(areaMelamina, 1)} m² de melamina 18 mm y ${red(areaFibro, 1)} m² de fibrofácil 3 mm).`),
+          `Lo pega la maderera según el detalle de cada tabla (total ${num(areaMelamina, 1)} m² de melamina 18 mm y ${num(areaFibro, 1)} m² de fibrofácil 3 mm).`),
         c("mad_cazoleta", "Hueco Ø35 mm para bisagra en las puertas", totalBisagras, "u",
           `3 en cada puerta, por la cara de adentro. Centro a ${red(cazo.pos[0] + 17.5 - puertaUno.pos[0], 1).toString().replace(".", ",")} mm del borde donde va la bisagra, y a ${alturasCazo.join(", ")} mm desde abajo de la puerta. Hondura: la que pida la bisagra que compres (${cazo.dim[1]} mm en el dibujo). Una puerta es espejo de la otra. Lleva una bisagra a la maderera.`),
         ...(totalHuecos35 > 0 ? [
@@ -495,7 +499,7 @@ const RoperoMetal = (() => {
       ],
       soldador: [
         ...barras.map((b, i) =>
-          c(`sol_barra_${i + 1}`, `Perfil de acero ${b.tubo} mm (barras de 6 m)`, b.barras, "barra", `Total ${b.metros} m.`)
+          c(`sol_barra_${i + 1}`, `Perfil de acero ${b.tubo} mm (barras de 6 m)`, b.barras, "barra", `Total ${num(b.metros, 1)} m.`)
         ),
         c("sol_planchuela", "Planchuela de acero 40 × 3 mm", metrosPlanchuela, "m",
           `${totalPatas} tapas de 40 mm con agujero al centro, ${totalHorquillas} horquillas de 60 mm con asiento en U y ${totalAngulosPared} ángulos a la pared de 103 mm doblados en L: 43 mm abajo, con 2 agujeros de 5, y 60 mm hacia arriba, con 1 agujero de 9 mm a 30 mm de la punta. El total ya cuenta los asientos en U y lo que se come la sierra.`),
@@ -533,7 +537,7 @@ const RoperoMetal = (() => {
     const marcas = [
       {
         pieza: "Costados: son tablas de melamina. Estas marcas las hace el cliente, no el soldador (medido desde la punta de abajo de la tabla)",
-        texto: `Correderas: ejes a 87 y 292 mm. Ángulos de apoyo del piso de la ropa: cara de abajo a 388 mm (ocupa hasta 408 mm). Ángulos de repisas: cara de abajo a ${repMarcas}.${notaRep} Horquillas de la barra (módulo A): de ${H - 520 - zCostado} a ${H - 460 - zCostado} mm. Bases de bisagra: centros a ${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm. Desde el borde de adelante de la tabla: bases de bisagra ${enTabla("baseBisagraIzq_")}; ángulos del piso ${enTabla("angPiso_")}${hayRepisa ? `; ángulos de repisa ${enTabla("angRep_")}` : ""}${horq ? `; horquillas ${enTabla("horquilla_")}` : ""}; las correderas van ${saleCorredera === 0 ? "al ras de ese borde" : `a ${-saleCorredera} mm de ese borde`}.`,
+        texto: `Correderas: ejes a 87 y 292 mm. Ángulos de apoyo del piso de la ropa: cara de abajo a 388 mm (ocupa hasta 408 mm). Ángulos de repisas: cara de abajo a ${repMarcas}.${notaRep} Horquillas de la barra (módulo A): de ${H - 520 - zCostado} a ${H - 460 - zCostado} mm. Bases de bisagra: centros a ${576 - zCostado}, ${num((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm. Desde el borde de adelante de la tabla: bases de bisagra ${enTabla("baseBisagraIzq_")}; ángulos del piso ${enTabla("angPiso_")}${hayRepisa ? `; ángulos de repisa ${enTabla("angRep_")}` : ""}${horq ? `; horquillas ${enTabla("horquilla_")}` : ""}; las correderas van ${saleCorredera === 0 ? "al ras de ese borde" : `a ${-saleCorredera} mm de ese borde`}.`,
       },
       {
         pieza: "Tornillos de los costados en los postes (los pone el cliente; medido desde el piso)",
@@ -590,6 +594,10 @@ const RoperoMetal = (() => {
     };
 
     // ---- PASOS (15 en simple, 16 en doble; orden del diseño; sin nombres internos ni '_') ----
+    const kgBarraMax = Math.floor(25 * (mods[0].M - 124) / 1000);
+    const kgRepisaMax = Math.floor(20 * (mods[0].M - 118) / 1000);
+    const kgPisoMax = 40;
+    const kgCajonMax = 15;
     const paso = (titulo, hacer, comprueba, cuidado, usa) => ({ titulo, hacer, comprueba, cuidado, usa });
     const pasos = [
       paso(
@@ -620,8 +628,9 @@ const RoperoMetal = (() => {
         [
           "Trabaja cómodo sobre una mesa: mide siempre desde la punta de abajo de cada costado (que queda a 58 mm del piso).",
           "Son dos costados por módulo, uno izquierdo y uno derecho. Separa cada bisagra de su base: la base, la placa chica, va en el costado; el resto se guarda para la puerta. Separa cada corredera: estírala hasta el final, aprieta la palanquita y tira. La parte de afuera va en el costado y la de adentro en la caja del cajón.",
+          ...(nMod === 2 ? ["Los 2 costados con huecos Ø35 × 10 mm (hechos por la maderera) son los del medio: esos huecos miran al otro módulo, por eso todos los herrajes van en la cara sin huecos."] : []),
           "Atornilla las correderas telescópicas con 3 tornillos para madera 4 × 16 mm cada una, a 87 mm y 292 mm de eje, " + `al ras del borde de adelante de la tabla, y las bases de bisagra, con 2 tornillos cada una (${enTabla("baseBisagraIzq_")} desde ese borde), a ` +
-            `${576 - zCostado}, ${red((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm.`,
+            `${576 - zCostado}, ${num((456 + H) / 2 - zCostado, 1)} y ${H - 120 - zCostado} mm.`,
           `Fija con tornillo para madera 4 × 16 mm los ángulos de acero 20×20×3 del piso de la ropa a 388 mm (${enTabla("angPiso_")} desde el borde de adelante de la tabla) y los de las repisas a ${repMarcas}${hayRepisa ? ` (${enTabla("angRep_")} desde ese borde)` : ""}.${notaRep} Cada ángulo lleva 3 tornillos.` +
             (mods.some(m => m.tipo === "A") ? ` En el módulo A fija también las horquillas de la barra, con 2 tornillos cada una, entre ${H - 520 - zCostado} y ${H - 460 - zCostado} mm.` : ""),
         ],
@@ -676,6 +685,7 @@ const RoperoMetal = (() => {
         "Colocar y atornillar los costados",
         [
           "Mete cada costado preparado por el frente del módulo, apoyándolo sobre el riel corto inferior (a 58 mm del piso) y pegado al interior de los postes.",
+          ...(nMod === 2 ? ["Pon en el medio los 2 costados con huecos Ø35 × 10 mm (hechos por la maderera): los huecos miran al otro módulo (encajan sobre los pernos) y los herrajes quedan en la cara sin huecos, mirando hacia adentro de cada módulo."] : []),
           "Atornilla desde adentro hacia los postes delantero y trasero con tornillo autoperforante avellanado 4,8 × 32 mm a 80, 700, 1400 y " + `${H - 80} mm del piso.`,
         ],
         "Los costados asientan parejos sobre los rieles y no se mueven al empujar.",
@@ -756,7 +766,7 @@ const RoperoMetal = (() => {
       paso(
         "Cargar de a poco y revisar a la semana",
         [
-          "Empieza cargando ropa liviana y respeta los topes: 25 kg por metro en la barra, 20 kg por metro en cada repisa, 40 kg en el piso de la ropa y 15 kg por cajón.",
+          `Empieza cargando ropa liviana y respeta los topes: ${kgBarraMax} kg en la barra, ${kgRepisaMax} kg en cada repisa, ${kgPisoMax} kg en el piso de la ropa y ${kgCajonMax} kg por cajón.`,
           "A la semana de uso, revisa que los ángulos de anclaje a la pared y las bisagras sigan firmes y reaprieta a mano si hace falta.",
         ],
         "Ningún estante cede ni el ropero se separa de la pared.",
@@ -767,7 +777,7 @@ const RoperoMetal = (() => {
     // Cada paso dice su broca; ninguno queda callado
     const GUIA = "2,5 mm, 10 mm de hondo (marca el tope con cinta)", SOLO = "ninguna en el metal: el tornillo trae punta de broca";
     const BROCAS = [
-      [/^Medir tu cuarto/, "de pared de 8 mm, sin golpe, 40 mm de hondo, en un lugar que tape el ropero. Polvo rojo: ladrillo. Gris y duro: cemento. Blanco y blando: yeso", ["fer_broca_pared"]],
+      [/^Medir tu cuarto/, "de pared de 8 mm, sin golpe, 40 mm de hondo, en un lugar que tape el ropero. Antes de taladrar: no taladres en línea con un enchufe, una llave de agua o un grifo. Polvo rojo: ladrillo. Gris y duro: cemento. Blanco y blando: yeso", ["fer_broca_pared"]],
       [/^Comprar las correderas/, "ninguna"],
       [/^Preparar los costados/, GUIA, ["fer_broca25"]],
       [/^Entrar y parar/, "ninguna"],
@@ -792,14 +802,14 @@ const RoperoMetal = (() => {
     // Qué piezas de la maderera y del soldador lleva cada paso, contadas del diseño, y qué quedó puesto antes
     const hay = (re, uno, varios) => { const n = piezas.filter(p => re.test(p.id)).length; return n ? `${n} ${n === 1 ? uno : varios}` : ""; };
     const PIEZAS = [
-      [/^Medir tu cuarto/, ["un retazo de tubo, uno de costado y uno de puerta"]],
+      [/^Medir tu cuarto/, ["un retazo de tubo, uno de costado y uno de puerta", "1 bisagra cazoleta Ø35 mm recta con su base (compra una primero para probar)"]],
       [/^Comprar las correderas/, []],
-      [/^Preparar los costados/, [hay(/^costado_/, "costado", "costados"), hay(/^angPiso_/, "ángulo para el piso de la ropa", "ángulos para el piso de la ropa"), hay(/^angRep_/, "ángulo para repisas", "ángulos para repisas"), hay(/^horquilla_/, "horquilla de la barra", "horquillas de la barra"), hay(/^corredera(Izq|Der)_/, "corredera", "correderas"), hay(/^baseBisagra/, "base de bisagra", "bases de bisagra"), `${piezas.reduce((n, p) => n + (/^(corredera(Izq|Der)|angPiso|angRep)_/.test(p.id) ? 3 : /^(baseBisagra|horquilla_)/.test(p.id) ? 2 : 0), 0)} tornillos 4 × 16`]],
+      [/^Preparar los costados/, [hay(/^costado_/, "costado", "costados") + (nMod === 2 ? " (los 2 con huecos van al medio: herrajes en la cara sin huecos)" : ""), hay(/^angPiso_/, "ángulo para el piso de la ropa", "ángulos para el piso de la ropa"), hay(/^angRep_/, "ángulo para repisas", "ángulos para repisas"), hay(/^horquilla_/, "horquilla de la barra", "horquillas de la barra"), hay(/^corredera(Izq|Der)_/, "corredera", "correderas"), hay(/^baseBisagra/, "base de bisagra", "bases de bisagra"), `${piezas.reduce((n, p) => n + (/^(corredera(Izq|Der)|angPiso|angRep)_/.test(p.id) ? 3 : /^(baseBisagra|horquilla_)/.test(p.id) ? 2 : 0), 0)} tornillos 4 × 16`]],
       [/^Entrar y parar/, [nMod === 1 ? "1 marco soldado" : `${nMod} marcos soldados`]],
       [/^Atornillar la tapa/, [hay(/^tapaTrasera_/, "tapa trasera", "tapas traseras")]],
       [/^Unir los dos/, [], "los marcos, parados uno al lado del otro"],
       [/^Arrimar a la pared/, [hay(/^anguloParedH_/, "ángulo de pared", "ángulos de pared") + ", del soldador", "un nivel (regla con burbuja)"], `las patas, ${piezas.filter(p => /^pata_1_/.test(p.id)).length} por módulo: aquí solo se regulan`],
-      [/^Colocar y atornillar los costados/, [hay(/^costado_/, "costado", "costados") + " con sus herrajes"]],
+      [/^Colocar y atornillar los costados/, [hay(/^costado_/, "costado", "costados") + " con sus herrajes" + (nMod === 2 ? " (los 2 con huecos van al medio, huecos mirando al otro módulo)" : "")]],
       [/^Colocar el techo/, [hay(/^techo_/, "techo", "techos")]],
       [/^Armar el piso/, [hay(/^pisoRopa_/, "piso de la ropa", "pisos de la ropa"), hay(/^refPiso_/, "tubo de refuerzo", "tubos de refuerzo")], "sus ángulos, en los costados"],
       [/^Colocar la barra/, [hay(/^barra_/, "barra de colgar", "barras de colgar")], "las horquillas, en los costados"],
@@ -832,7 +842,7 @@ const RoperoMetal = (() => {
       cu("Tuerca y punta del perno dentro del hueco del costado", 90 - 80 - 1.6, 10, "mm");
     }
 
-    const cargaTexto = "Por cada metro: 25 kg en la barra y 20 kg en cada repisa. Además, 40 kg en el piso de la ropa y 15 kg por cajón.";
+    const cargaTexto = `${kgBarraMax} kg en la barra, ${kgRepisaMax} kg en cada repisa, ${kgPisoMax} kg en el piso de la ropa y ${kgCajonMax} kg por cajón.`;
     const avisos = [
       `Todavía no comprar: este diseño de ${cm(ancho)} × ${cm(F)} × ${cm(H)} cm no está probado en taller ni con retazos.`,
       "Es obligatorio anclar el ropero a la pared antes de cargar o abrir los cajones.",
@@ -840,7 +850,7 @@ const RoperoMetal = (() => {
     ];
 
     faltan.push(
-      "Medidas de catálogo sin comprobar en tienda: cazoleta Ø35×13, base de bisagra 10×60×50 (de 25 a 85 mm), corredera 13×500×46, horquilla 40×60×3, tirador 160×12×28.",
+      `Medidas de catálogo sin comprobar en tienda: cazoleta Ø35×13, base de bisagra 10×60×50 (${enTabla("baseBisagraIzq_")} desde el borde de adelante del costado), corredera 13×500×46, horquilla 40×60×3, tirador 160×12×28.`,
       "De qué es tu pared, si tiene zócalo y medidas reales de techo, puerta y pasillo.",
       "Prueba con retazo de poste, costado y puerta para confirmar que la bisagra recta no roza el poste al abrir 90°.",
       "Confirmar si la maderera hace los huecos Ø35×10 mm en los costados del medio (si es doble).",

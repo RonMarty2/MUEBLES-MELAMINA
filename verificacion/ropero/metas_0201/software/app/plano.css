@@ -567,9 +567,28 @@ button, input, select {
     top: 0;
     z-index: 10;
     flex: none;
-    height: 44dvh;
-    max-height: 50dvh;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    max-height: none;
     width: 100%;
+  }
+  .visor canvas {
+    flex: none;
+    height: 30dvh;
+    min-height: 190px;
+    max-height: 280px;
+    touch-action: none;
+  }
+  .ayuda-visor {
+    order: -1;
+    position: static;
+    max-width: none;
+    border: 0;
+    border-bottom: 1px solid var(--linea);
+    border-radius: 0;
+    padding: 6px 12px;
+    font-size: 13px;
   }
   .panel {
     width: 100%;
@@ -583,17 +602,21 @@ button, input, select {
     padding: 14px;
   }
   .controles-visor {
-    left: 0;
-    right: 0;
-    bottom: 8px;
-    padding: 0 12px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    position: static;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    overflow-x: visible;
     pointer-events: auto;
-    touch-action: pan-x;
-    scrollbar-width: none;
+    touch-action: auto;
+    background: var(--papel);
+    border-top: 1px solid var(--linea);
   }
-  .btn-visor { flex: none; }
+  .btn-visor {
+    flex: none;
+    padding: 6px 12px;
+  }
 }
 
 @page {
